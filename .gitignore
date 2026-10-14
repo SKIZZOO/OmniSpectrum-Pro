@@ -1,0 +1,13 @@
+# OS generated files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+
+# Temporary logs & node
+node_modules/
+*.log
+log_out.txt
+log_err.txt
+*.tmp

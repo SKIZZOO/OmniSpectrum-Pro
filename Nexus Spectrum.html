@@ -1,0 +1,334 @@
+<head>
+  <title>Nexus Spectrum</title>
+  <meta description="Ultra-fluid, highly customizable audio frequency spectrum visualizer with floating gravity peak caps, sub-bass pulse, and multiple dynamic color engines." />
+  <meta publisher="SignalRGB" />
+
+  <meta property="styleMode" label="Visualizer Style" type="combobox" values="Center Mirror,Left to Right,Dual Mirror,Pulse Rings" default="Center Mirror" tooltip="Layout orientation of the frequency bars" />
+  <meta property="colorMode" label="Color Theme" type="combobox" values="Cyberpunk,Neon Flame,Matrix,Rainbow,Custom Gradient,Solid" default="Cyberpunk" tooltip="Color palette theme for the visualizer" />
+
+  <meta property="color1" label="Color 1" type="color" min="0" max="360" default="#00F0FF" tooltip="Primary color for Custom Gradient and Solid modes" />
+  <meta property="color2" label="Color 2" type="color" min="0" max="360" default="#FF007F" tooltip="Secondary color for Custom Gradient mode" />
+  <meta property="topperColor" label="Peak Topper Color" type="color" min="0" max="360" default="#FFFFFF" tooltip="Color of the floating peak caps" />
+  <meta property="bgColor" label="Background Color" type="color" min="0" max="360" default="#000000" tooltip="Background canvas color" />
+
+  <meta property="barSens" label="Sound Sensitivity" type="number" min="5" max="100" default="40" tooltip="Adjusts responsiveness to audio levels" />
+  <meta property="volumeBoost" label="Volume Boost" type="number" min="1" max="25" default="6" tooltip="Amplifies low volume or quiet audio sources" />
+  <meta property="decay" label="Drop Speed" type="number" min="1" max="10" default="4" tooltip="How quickly bars return to baseline" />
+  <meta property="barCount" label="Number of Bars" type="number" min="12" max="48" default="24" tooltip="Number of frequency columns across the canvas" />
+  <meta property="barGap" label="Bar Spacing" type="number" min="0" max="8" default="2" tooltip="Gap between adjacent bars in pixels" />
+
+  <meta property="showToppers" label="Show Peak Caps" type="boolean" default="1" tooltip="Toggle floating gravity peak topper caps" />
+  <meta property="bassPulse" label="Bass Beat Flash" type="boolean" default="1" tooltip="Subtle background pulse on heavy bass hits" />
+  <meta property="rainbowSpeed" label="Rainbow Speed" type="number" min="1" max="100" default="35" tooltip="Cycle speed for Rainbow color mode" />
+</head>
+
+<body style="margin: 0; padding: 0; background: #000">
+  <canvas id="exCanvas" width="320" height="200"></canvas>
+</body>
+
+<script>
+  console.clear();
+
+  var canvas, ctx;
+  var width = 320;
+  var height = 200;
+
+  var MAX_BARS = 64;
+  var barsData = new Float32Array(MAX_BARS);
+  var peaksData = new Float32Array(MAX_BARS);
+  var peakVelData = new Float32Array(MAX_BARS);
+
+  var animTime = 0;
+  var lastTime = Date.now();
+  var bassSmoothed = 0;
+  var isEngineActive = false;
+
+  function onEngineReady() {
+    canvas = document.getElementById("exCanvas");
+    ctx = canvas.getContext("2d");
+    isEngineActive = true;
+    window.requestAnimationFrame(update);
+  }
+
+  // Backup starter for browser preview
+  setTimeout(function() {
+    if (!isEngineActive) {
+      onEngineReady();
+    }
+  }, 350);
+
+  function hexToRgb(hex) {
+    if (!hex || hex[0] !== '#') return { r: 0, g: 240, b: 255 };
+    var c = hex.substring(1);
+    if (c.length === 3) c = c.split('').map(function(x) { return x + x; }).join('');
+    var num = parseInt(c, 16);
+    return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+  }
+
+  function getBarColor(normPos, normHeight, cMode, c1, c2, rSpeed) {
+    switch (cMode) {
+      case "Neon Flame":
+        if (normHeight < 0.4) {
+          var t = normHeight / 0.4;
+          return "rgb(" + Math.round(180 + t * 75) + "," + Math.round(t * 70) + ",0)";
+        } else if (normHeight < 0.8) {
+          var t = (normHeight - 0.4) / 0.4;
+          return "rgb(255," + Math.round(70 + t * 160) + ",0)";
+        } else {
+          var t = (normHeight - 0.8) / 0.2;
+          return "rgb(255,255," + Math.round(t * 220) + ")";
+        }
+
+      case "Matrix":
+        var g = Math.round(110 + normHeight * 145);
+        var rb = Math.round(normHeight * 100);
+        return "rgb(" + rb + "," + g + "," + rb + ")";
+
+      case "Rainbow":
+        var hue = Math.floor((animTime * rSpeed * 1.5 + normPos * 360) % 360);
+        return "hsl(" + hue + ", 100%, 55%)";
+
+      case "Custom Gradient":
+        var r = Math.round(c1.r + (c2.r - c1.r) * normHeight);
+        var g = Math.round(c1.g + (c2.g - c1.g) * normHeight);
+        var b = Math.round(c1.b + (c2.b - c1.b) * normHeight);
+        return "rgb(" + r + "," + g + "," + b + ")";
+
+      case "Solid":
+        return "rgb(" + c1.r + "," + c1.g + "," + c1.b + ")";
+
+      case "Cyberpunk":
+      default:
+        var r = Math.round(normHeight * 255);
+        var g = Math.round((1.0 - normHeight) * 230);
+        var b = 255;
+        return "rgb(" + r + "," + g + "," + b + ")";
+    }
+  }
+
+  function update() {
+    var now = Date.now();
+    var delta = Math.min(0.1, (now - lastTime) / 1000);
+    lastTime = now;
+    animTime += delta;
+
+    if (!ctx) {
+      canvas = document.getElementById("exCanvas");
+      if (canvas) ctx = canvas.getContext("2d");
+      if (!ctx) {
+        window.requestAnimationFrame(update);
+        return;
+      }
+    }
+
+    // Read bound parameters directly (with safe fallbacks)
+    var _style = (typeof styleMode !== 'undefined') ? styleMode : 'Center Mirror';
+    var _cMode = (typeof colorMode !== 'undefined') ? colorMode : 'Cyberpunk';
+    var _c1Hex = (typeof color1 !== 'undefined') ? color1 : '#00F0FF';
+    var _c2Hex = (typeof color2 !== 'undefined') ? color2 : '#FF007F';
+    var _topColor = (typeof topperColor !== 'undefined') ? topperColor : '#FFFFFF';
+    var _bgHex = (typeof bgColor !== 'undefined') ? bgColor : '#000000';
+    var _sens = (typeof barSens !== 'undefined') ? Number(barSens) : 40;
+    var _boost = (typeof volumeBoost !== 'undefined') ? Number(volumeBoost) : 6;
+    var _decay = (typeof decay !== 'undefined') ? Number(decay) : 4;
+    var _count = (typeof barCount !== 'undefined') ? Math.min(MAX_BARS, Math.max(12, Number(barCount))) : 24;
+    var _gap = (typeof barGap !== 'undefined') ? Number(barGap) : 2;
+    var _showTop = (typeof showToppers !== 'undefined') ? Boolean(Number(showToppers)) : true;
+    var _bPulse = (typeof bassPulse !== 'undefined') ? Boolean(Number(bassPulse)) : true;
+    var _rbSpeed = (typeof rainbowSpeed !== 'undefined') ? Number(rainbowSpeed) : 35;
+
+    var c1 = hexToRgb(_c1Hex);
+    var c2 = hexToRgb(_c2Hex);
+    var bg = hexToRgb(_bgHex);
+
+    // Read live audio from SignalRGB
+    var rawFreqs = null;
+    var bassSum = 0;
+    if (typeof engine !== 'undefined' && engine.audio && engine.audio.freq) {
+      rawFreqs = new Uint8Array(engine.audio.freq);
+      for (var b = 0; b < 10; b++) {
+        bassSum += rawFreqs[b];
+      }
+    }
+
+    // Compute bass pulse kick
+    var bassRatio = (bassSum / (10 * 255)) * (_boost / 5);
+    var bassHit = Math.max(0, bassRatio - 0.45) * 2.0;
+    bassSmoothed += (bassHit - bassSmoothed) * 0.25;
+
+    // Clear background
+    ctx.fillStyle = "rgb(" + bg.r + "," + bg.g + "," + bg.b + ")";
+    ctx.fillRect(0, 0, width, height);
+
+    // Background bass glow pulse
+    if (_bPulse && bassSmoothed > 0.05) {
+      var pulseAlpha = Math.min(0.28, bassSmoothed * 0.35);
+      ctx.fillStyle = "rgba(" + c1.r + "," + c1.g + "," + c1.b + "," + pulseAlpha + ")";
+      ctx.fillRect(0, 0, width, height);
+    }
+
+    // Process frequency bins using logarithmic curve
+    var totalBins = rawFreqs ? rawFreqs.length : 200;
+    var sensMul = (_sens / 30) * (_boost / 5);
+
+    var targets = [];
+    for (var i = 0; i < _count; i++) {
+      var p0 = Math.pow(i / _count, 1.55);
+      var p1 = Math.pow((i + 1) / _count, 1.55);
+      var startBin = Math.floor(p0 * totalBins);
+      var endBin = Math.max(startBin + 1, Math.floor(p1 * totalBins));
+      endBin = Math.min(totalBins, endBin);
+
+      var maxVal = 0;
+      if (rawFreqs) {
+        for (var b = startBin; b < endBin; b++) {
+          if (rawFreqs[b] > maxVal) maxVal = rawFreqs[b];
+        }
+      }
+
+      var norm = (maxVal / 255) * sensMul;
+      if (norm > 1.0) norm = 1.0;
+      targets.push(norm);
+    }
+
+    // Update bar heights with rise smoothing and drop decay
+    var dropSpeed = (0.015 + (_decay / 10) * 0.06) * (delta * 60);
+    var riseSpeed = 0.45;
+
+    for (var i = 0; i < _count; i++) {
+      var target = targets[i];
+      if (target >= barsData[i]) {
+        barsData[i] += (target - barsData[i]) * riseSpeed;
+      } else {
+        barsData[i] = Math.max(0, barsData[i] - dropSpeed);
+      }
+
+      // Physics-based peak toppers
+      if (barsData[i] >= peaksData[i]) {
+        peaksData[i] = barsData[i];
+        peakVelData[i] = 0;
+      } else {
+        peakVelData[i] += 0.0025 * (delta * 60);
+        peaksData[i] = Math.max(0, peaksData[i] - peakVelData[i]);
+      }
+    }
+
+    // Render bars based on selected style
+    if (_style === "Center Mirror" || _style === "Left to Right") {
+      var totalGaps = (_count - 1) * _gap;
+      var barW = Math.max(1, (width - totalGaps) / _count);
+      var maxH = height - 16;
+
+      for (var i = 0; i < _count; i++) {
+        var srcIdx = i;
+        if (_style === "Center Mirror") {
+          var half = _count / 2;
+          if (i < half) {
+            srcIdx = Math.floor((1 - (i / half)) * (_count - 1));
+          } else {
+            srcIdx = Math.floor(((i - half) / half) * (_count - 1));
+          }
+        }
+
+        var hVal = barsData[srcIdx] * maxH;
+        var pVal = peaksData[srcIdx] * maxH;
+        var x = i * (barW + _gap);
+        var y = height - hVal - 2;
+
+        var color = getBarColor(srcIdx / _count, barsData[srcIdx], _cMode, c1, c2, _rbSpeed);
+        ctx.fillStyle = color;
+        ctx.fillRect(x, y, barW, hVal);
+
+        // Peak topper cap
+        if (_showTop && pVal > 2) {
+          ctx.fillStyle = _topColor;
+          ctx.fillRect(x, height - pVal - 5, barW, 2);
+        }
+      }
+
+      // Sleek baseline floor
+      ctx.fillStyle = "rgba(" + c1.r + "," + c1.g + "," + c1.b + ",0.35)";
+      ctx.fillRect(0, height - 2, width, 2);
+    }
+
+    else if (_style === "Dual Mirror") {
+      var totalGaps = (_count - 1) * _gap;
+      var barW = Math.max(1, (width - totalGaps) / _count);
+      var halfH = (height / 2) - 8;
+
+      for (var i = 0; i < _count; i++) {
+        var half = _count / 2;
+        var srcIdx = (i < half) ? Math.floor((1 - (i / half)) * (_count - 1)) : Math.floor(((i - half) / half) * (_count - 1));
+
+        var hVal = barsData[srcIdx] * halfH;
+        var pVal = peaksData[srcIdx] * halfH;
+        var x = i * (barW + _gap);
+
+        var color = getBarColor(srcIdx / _count, barsData[srcIdx], _cMode, c1, c2, _rbSpeed);
+        ctx.fillStyle = color;
+
+        // Top bar
+        ctx.fillRect(x, 0, barW, hVal);
+        // Bottom bar
+        ctx.fillRect(x, height - hVal, barW, hVal);
+
+        if (_showTop && pVal > 2) {
+          ctx.fillStyle = _topColor;
+          ctx.fillRect(x, pVal + 2, barW, 2);
+          ctx.fillRect(x, height - pVal - 4, barW, 2);
+        }
+      }
+
+      // Center separator line
+      ctx.fillStyle = "rgba(255,255,255,0.4)";
+      ctx.fillRect(0, (height / 2) - 1, width, 2);
+    }
+
+    else if (_style === "Pulse Rings") {
+      var cx = width / 2;
+      var cy = height / 2;
+      var maxR = Math.min(cx, cy) - 10;
+      var numSpokes = Math.min(36, _count);
+      var angleStep = (Math.PI * 2) / numSpokes;
+      var coreR = 18 + bassSmoothed * 15;
+
+      // Center core
+      ctx.beginPath();
+      ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
+      ctx.fillStyle = getBarColor(0.2, 0.7, _cMode, c1, c2, _rbSpeed);
+      ctx.fill();
+
+      // Radiating equalizer spokes
+      for (var s = 0; s < numSpokes; s++) {
+        var ang = s * angleStep - Math.PI / 2;
+        var srcIdx = Math.floor((s / numSpokes) * _count);
+        var spokeH = barsData[srcIdx] * (maxR - coreR);
+        var peakH = peaksData[srcIdx] * (maxR - coreR);
+
+        var x1 = cx + Math.cos(ang) * coreR;
+        var y1 = cy + Math.sin(ang) * coreR;
+        var x2 = cx + Math.cos(ang) * (coreR + spokeH);
+        var y2 = cy + Math.sin(ang) * (coreR + spokeH);
+
+        var color = getBarColor(s / numSpokes, barsData[srcIdx], _cMode, c1, c2, _rbSpeed);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = Math.max(2, (Math.PI * 2 * coreR) / (numSpokes * 1.5));
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        if (_showTop && peakH > 3) {
+          var px = cx + Math.cos(ang) * (coreR + peakH + 3);
+          var py = cy + Math.sin(ang) * (coreR + peakH + 3);
+          ctx.fillStyle = _topColor;
+          ctx.beginPath();
+          ctx.arc(px, py, 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    window.requestAnimationFrame(update);
+  }
+</script>
