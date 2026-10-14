@@ -1,5 +1,6 @@
 const fs = require('fs');
-const html = fs.readFileSync('g:/AntiGraivty/Playground/OmniSpectrum Pro.html', 'utf8');
+const targetPath = process.argv[2] || 'g:/AntiGraivty/Playground/SpectraPulse Studio.html';
+const html = fs.readFileSync(targetPath, 'utf8');
 const head = html.substring(0, html.indexOf('</head>'));
 
 const lines = head.split('\n');
