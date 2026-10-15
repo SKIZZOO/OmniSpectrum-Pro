@@ -13,12 +13,16 @@
   <meta property="colorSaturation" label="Color Saturation and Contrast" type="number" min="50" max="150" default="120" tooltip="Enhances color purity and richness so colors look deep, punchy, and vibrant rather than pale or milky" />
   <meta property="colorCycle" label="Dynamic Color Cycle" type="boolean" default="0" tooltip="Smoothly shifts active colors across the spectrum over time" />
   <meta property="colorCycleSpeed" label="Color Cycle Speed" type="number" min="5" max="100" default="25" tooltip="Velocity of spectrum color cycling" />
+  <meta property="colorCycleSpeedBackground" label="Color Cycle Speed - Background" type="number" min="0" max="100" default="0" tooltip="Color cycling velocity for background void (0 to disable)" />
+  <meta property="colorCycleSpeedWave" label="Color Cycle Speed - Wave" type="number" min="0" max="100" default="0" tooltip="Color cycling velocity for wave and hero accents (0 to disable)" />
 
   <meta property="audioOn" label="Audio Reactivity Toggle" type="boolean" default="1" tooltip="Syncs power surges, sun breathing, web vibration, and lightning in sync with music or microphone" />
   <meta property="audioSens" label="Sound Sensitivity" type="number" min="5" max="100" default="50" tooltip="Sensitivity multiplier for incoming audio frequencies" />
   <meta property="volumeBoost" label="Audio Volume Boost" type="number" min="1" max="25" default="6" tooltip="Amplifies low volume or quiet audio sources (higher values make quiet songs punchy)" />
   <meta property="audioDecay" label="Audio Drop Speed" type="number" min="1" max="10" default="4" tooltip="How quickly power surges and audio meters return to baseline (1 = floaty dreamy decay, 10 = instantaneous snappy drop)" />
   <meta property="bassTrigger" label="Hero Power Beat Surge" type="boolean" default="1" tooltip="Triggers superhero power surges (lightning, unibeam, web bursts, symbiote spikes) on music bass drops" />
+  <meta property="bassSunPulse" label="Bass Sun Reactor Flash" type="boolean" default="1" tooltip="Triggers dramatic sun expansion flares on sub-bass drops" />
+  <meta property="bassRipple" label="Bass Beat Water Ripples" type="boolean" default="1" tooltip="Bass drops trigger expanding water ripples across the keyboard" />
 
   <meta property="bassPulse" label="Bass Beat Flash" type="boolean" default="1" tooltip="Dynamic visual flash triggered on heavy sub-bass hits" />
   <meta property="bassFlashColor" label="Bass Flash Custom Color" type="color" min="0" max="360" default="#FF007F" tooltip="Custom color for the bass beat flash" />
@@ -33,22 +37,38 @@
   <meta property="strobeColorSource" label="Strobe Color Mode" type="combobox" values="White Hot,Primary Color,Secondary Color,Custom Color,Rainbow Strobe" default="White Hot" tooltip="Color selection engine for concert rave strobe flashes" />
   <meta property="strobeIntensity" label="Strobe Brightness" type="number" min="10" max="100" default="65" tooltip="Peak brightness of the concert rave strobe" />
 
+  <meta property="gridSpeed" label="3D Grid Travel Velocity" type="number" min="10" max="100" default="50" tooltip="Controls the speed at which the 3D cyber grid glides forward" />
+  <meta property="gridDensity" label="Grid Line Density" type="number" min="10" max="100" default="50" tooltip="Number of perspective columns and crossbar segments" />
+  <meta property="gridHeight" label="Horizon Vertical Elevation" type="number" min="20" max="80" default="50" tooltip="Vertical placement percentage of the horizon vanishing point" />
+  <meta property="sunSize" label="Horizon Sun Scale" type="number" min="20" max="100" default="50" tooltip="Diameter of the stylized neon synthwave sun" />
+  <meta property="mountainsOn" label="Wireframe Neon Mountains" type="boolean" default="1" tooltip="Renders procedural wireframe mountain silhouettes along the horizon" />
+  <meta property="starsOn" label="Cosmic Stars and Embers" type="boolean" default="1" tooltip="Renders twinkling background stars and rising neon embers" />
+
   <meta property="engineSpeed" label="Animation Speed" type="number" min="5" max="150" default="35" tooltip="Controls the overall animation and motion speed across all characters and effects when audio reactivity is off or idle" />
   <meta property="engineDensity" label="Detail and Element Density" type="number" min="10" max="100" default="50" tooltip="Number of web strands, grid lines, tendrils, or sparks" />
   <meta property="engineScale" label="Hero Power Energy Scale" type="number" min="20" max="100" default="50" tooltip="Scale of sun, arc reactor, shield size, or lightning width" />
   <meta property="secondaryFX" label="Secondary Particles and Accents" type="boolean" default="1" tooltip="Enables secondary details (embers, stars, spider-sense radar waves, sparks, targeting brackets)" />
   <meta property="modeStyle" label="Aesthetic Style Variation" type="combobox" values="Style A - Harmonic Flow,Style B - High Energy Combat,Style C - Deep Obsidian Ambient" default="Style A - Harmonic Flow" tooltip="Selects visual style curve: smooth harmonic flow, intense high energy combat, or deep obsidian ambient" />
 
+  <meta property="minimalMode" label="Minimal Mode" type="boolean" default="0" tooltip="Hides background stars, embers, and secondary clutter for a pure minimalist look" />
+  <meta property="vertical" label="Vertical Orientation" type="boolean" default="0" tooltip="Orient visualizer vertically" />
+  <meta property="startFromCenter" label="Start From Center" type="boolean" default="0" tooltip="Radiate visual energy outward symmetrically from center" />
+  <meta property="barSpacing" label="Bar and Wave Spacing" type="number" min="0" max="20" default="0" tooltip="Horizontal spacing and separation between visualizer segments" />
+  <meta property="showPeakCaps" label="Show Peak Caps" type="boolean" default="1" tooltip="Renders floating reactive peak caps over frequency waves" />
+  <meta property="peakTopperColor" label="Peak Topper Color" type="color" min="0" max="360" default="#C0C0C0" tooltip="Color of floating audio peak caps" />
+
   <meta property="waveThickness" label="Wave Thickness (Sine Mode)" type="number" min="1" max="60" default="28" tooltip="Width of sine wave ribbon" />
   <meta property="amplitude" label="Wave Amplitude (Sine Mode)" type="number" min="10" max="100" default="55" tooltip="Height of wave peaks" />
   <meta property="frequency" label="Wave Frequency (Sine Mode)" type="number" min="10" max="100" default="45" tooltip="Wavelength frequency across screen" />
   <meta property="fadeRate" label="Wave Fade Trails (Sine Mode)" type="number" min="1" max="10" default="6" tooltip="Governs trailing echo duration (1 = longest dreamy trails, 10 = instant erase)" />
   <meta property="rainbow" label="Wave Rainbow Flow (Sine Mode)" type="boolean" default="0" tooltip="Flowing dynamic rainbow spectrum across the sine wave" />
+  <meta property="rainbowGranularity" label="Rainbow Granularity" type="number" min="1" max="50" default="50" tooltip="Rainbow smoothness and color transition steps (Rainbow must be enabled)" />
   <meta property="reverse" label="Wave Reverse Flow (Sine Mode)" type="boolean" default="0" tooltip="Reverses wave travel direction" />
 
   <meta property="tapEnable" label="Interactive Keyboard Tap Effects" type="boolean" default="1" tooltip="Triggers reactive animations directly from the physical keys you type on" />
   <meta property="tapStyle" label="Keyboard Tap Style" type="combobox" values="Auto Character Power,Water Ripple,Spider Web Blast,Bio-Electric Sparks,Concussive Shockwave,Laser Crossbeams" default="Auto Character Power" tooltip="Visual effect style generated under your fingertips (Auto Character Power picks the hero power)" />
-  <meta property="tapColorMode" label="Tap Effect Color Engine" type="combobox" values="Character Accent,Web White,Electric Cyan,Crimson Red,Rainbow Burst" default="Character Accent" tooltip="Color selection engine for keypress ripple animations" />
+  <meta property="tapColorMode" label="Tap Effect Color Engine" type="combobox" values="Character Accent,Web White,Electric Cyan,Crimson Red,Rainbow Burst,Custom Tap Color" default="Character Accent" tooltip="Color selection engine for keypress ripple animations" />
+  <meta property="tapColor" label="Custom Tap Ripple Color" type="color" min="0" max="360" default="#FFFFFF" tooltip="Custom color of keypress ripples when Custom Tap Color is selected" />
   <meta property="tapSpeed" label="Tap Ripple Expansion Speed" type="number" min="10" max="100" default="50" tooltip="Velocity at which ripples expand outward across the keyboard" />
   <meta property="tapDuration" label="Tap Ripple Lifespan" type="number" min="10" max="100" default="50" tooltip="How long tap ripples linger before fading completely" />
 
@@ -214,6 +234,8 @@
       rCol = { r: 235, g: 20, b: 40 };
     } else if (cMode === 'Rainbow Burst') {
       rCol = hslToRgb((animTime * 120 + Math.random() * 60) % 360, 1.0, 0.55);
+    } else if (cMode === 'Custom Tap Color' || cMode === 'Custom Color') {
+      rCol = hexToRgb(window.tapColor || '#FFFFFF');
     } else {
       rCol = currentThemeAccents[Math.floor(Math.random() * currentThemeAccents.length)] || { r: 255, g: 0, b: 127 };
     }
@@ -500,6 +522,11 @@
       lastBassKick = now;
     }
 
+    // Trigger Water Ripple on Bass Drops
+    if (isBassKick && (window.bassRipple !== false && window.bassRipple !== 0 && window.bassRipple !== '0')) {
+      spawnTapRipple(width * 0.5 + (Math.random() - 0.5) * 80, height * 0.5 + (Math.random() - 0.5) * 40);
+    }
+
     var bassHit = Math.max(0, curBass - 0.30) * 1.8;
 
     // Screen Impact Shake on sub-bass drops
@@ -510,8 +537,20 @@
       shakeY = (Math.random() - 0.5) * sMag;
     }
 
+    // Independent Background and Wave Color Cycle
+    var bgHueShift = 0;
+    if (window.colorCycleSpeedBackground) {
+      bgHueShift = (animTime * Number(window.colorCycleSpeedBackground) * 3) % 360;
+    }
+    var waveHueShift = 0;
+    if (window.colorCycleSpeedWave) {
+      waveHueShift = (animTime * Number(window.colorCycleSpeedWave) * 3) % 360;
+    }
+
     // Reset Canvas
     var bg = hexToRgb(window.bgColor || '#000000');
+    if (bgHueShift !== 0) bg = applyHueShift(bg, bgHueShift);
+
     var tTheme = window.themePreset || 'Outrun Synthwave';
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -525,7 +564,7 @@
     }
     ctx.fillRect(0, 0, width, height);
 
-    // Screen Geometry Transforms (with shake displacement)
+    // Screen Geometry Transforms (with shake displacement & vertical layout)
     var zoom = (window.screenZoom !== undefined ? window.screenZoom : 100) / 100.0;
     var posX = window.screenPosX !== undefined ? window.screenPosX : 0;
     var posY = window.screenPosY !== undefined ? window.screenPosY : 0;
@@ -540,6 +579,7 @@
 
     ctx.translate(cx + posX + shakeX, cy + posY + shakeY);
     if (rotation !== 0) ctx.rotate(rotation);
+    if (Boolean(Number(window.vertical))) ctx.rotate(Math.PI * 0.5);
     ctx.scale(zoom * stretchX * flipH, zoom * stretchY * flipV);
     ctx.translate(-cx, -cy);
 
@@ -558,6 +598,7 @@
     function getColor(t) {
       var c = getThemeColor(t, tTheme, c1, c2, tint);
       if (hueShift !== 0) c = applyHueShift(c, hueShift);
+      if (waveHueShift !== 0) c = applyHueShift(c, waveHueShift);
       if (masterS !== 1.0) c = adjustColor(c, 1.0, masterS);
       return c;
     }
@@ -613,7 +654,7 @@
     renderEdgeVignette(ctx);
 
     // RETRO CRT SCANLINES
-    if (window.scanlines) {
+    if (window.scanlines && !Boolean(Number(window.minimalMode))) {
       ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
       for (var sc = 0; sc < height; sc += 3) {
         ctx.fillRect(0, sc, width, 1.2);
@@ -759,13 +800,19 @@
     var freq = (0.00035 * (101 - rawFreq) + mid * 0.004) * density;
     var rev = window.reverse ? -1 : 1;
     var isRainbow = window.rainbow !== undefined ? Boolean(Number(window.rainbow)) : false;
+    var rGran = window.rainbowGranularity !== undefined ? Number(window.rainbowGranularity) : 50;
+    var rainbowStep = Math.max(4, Math.round((51 - rGran) * 0.6) * 4);
+    var isCenter = Boolean(Number(window.startFromCenter));
+    var spacing = (window.barSpacing !== undefined ? Number(window.barSpacing) : 0);
+    var showCaps = (window.showPeakCaps !== false && window.showPeakCaps !== 0 && window.showPeakCaps !== '0');
+    var capColor = hexToRgb(window.peakTopperColor || '#C0C0C0');
 
     for (var w = numWaves; w >= 1; w--) {
       var wAlpha = (w === 1) ? 0.95 : (0.18 + (numWaves - w) * 0.12);
       var col = getColor(0.05 + (w / numWaves) * 0.7);
-      var phase = (time * rev * (1.2 + bass * 0.8)) - w * 0.15;
+      var phase = (time * rev * (1.2 + bass * 0.8)) - w * (0.15 + spacing * 0.02);
 
-      ctx.lineWidth = waveThick + (numWaves - w) * 4;
+      ctx.lineWidth = waveThick + (numWaves - w) * (4 + spacing * 0.5);
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       ctx.shadowColor = 'rgb(' + col.r + ',' + col.g + ',' + col.b + ')';
@@ -773,16 +820,27 @@
 
       ctx.beginPath();
       for (var x = 0; x <= width; x += 4) {
-        var y = height * 0.5 + Math.sin(x * freq + phase) * baseAmp;
+        var xDist = isCenter ? Math.abs(x - width * 0.5) : x;
+        var y = height * 0.5 + Math.sin(xDist * freq + phase) * baseAmp;
         if (x === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
 
-        if (isRainbow && (x % 16 === 0)) {
+        if (isRainbow && (x % rainbowStep === 0)) {
           var hueX = ((x / width) * 360 + time * 60) % 360;
           ctx.strokeStyle = 'hsl(' + hueX + ', 100%, 50%)';
           ctx.stroke();
           ctx.beginPath();
           ctx.moveTo(x, y);
+        }
+
+        // Floating Audio Peak Caps
+        if (showCaps && w === 1 && Math.abs(Math.cos(xDist * freq + phase)) < 0.08 && (x % 16 === 0)) {
+          ctx.save();
+          ctx.fillStyle = 'rgb(' + capColor.r + ',' + capColor.g + ',' + capColor.b + ')';
+          ctx.shadowColor = '#FFFFFF';
+          ctx.shadowBlur = 6;
+          ctx.fillRect(x - 2, y - 2, 4, 4);
+          ctx.restore();
         }
       }
       if (!isRainbow) {
@@ -1146,12 +1204,78 @@
     ctx.restore();
   }
 
+  // WIREFRAME NEON MOUNTAINS (HORIZON SILHOUETTE)
+  function renderMountains(ctx, horizonY, getColor, midAudio) {
+    var mCol = getColor(0.3);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(' + mCol.r + ',' + mCol.g + ',' + mCol.b + ',0.9)';
+    ctx.lineWidth = 1.4;
+    ctx.shadowColor = 'rgb(' + mCol.r + ',' + mCol.g + ',' + mCol.b + ')';
+    ctx.shadowBlur = 6;
+
+    var peaks = [
+      { x: 0, y: horizonY - 8 },
+      { x: 35, y: horizonY - 28 - midAudio * 15 },
+      { x: 65, y: horizonY - 14 },
+      { x: 105, y: horizonY - 45 - midAudio * 25 },
+      { x: 140, y: horizonY - 12 },
+      { x: 180, y: horizonY - 10 },
+      { x: 215, y: horizonY - 48 - midAudio * 25 },
+      { x: 255, y: horizonY - 18 },
+      { x: 285, y: horizonY - 32 - midAudio * 15 },
+      { x: 320, y: horizonY - 8 }
+    ];
+
+    ctx.beginPath();
+    ctx.moveTo(peaks[0].x, peaks[0].y);
+    for (var i = 1; i < peaks.length; i++) {
+      ctx.lineTo(peaks[i].x, peaks[i].y);
+    }
+    ctx.stroke();
+
+    // Internal Wireframe Mountain Ridge Lines
+    ctx.lineWidth = 0.8;
+    ctx.strokeStyle = 'rgba(' + mCol.r + ',' + mCol.g + ',' + mCol.b + ',0.4)';
+    for (var p = 1; p < peaks.length - 1; p += 2) {
+      var peak = peaks[p];
+      for (var r = -2; r <= 2; r++) {
+        ctx.beginPath();
+        ctx.moveTo(peak.x, peak.y);
+        ctx.lineTo(peak.x + r * 15, horizonY);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
   // 8. CLASSIC OUTRUN 3D CYBER GRID ENGINE
   function renderSynthwaveGridEngine(ctx, time, getColor, density, scale, showSecondary, bass, mid, bg, isKick, isCombat, isObsidian) {
-    var horizonY = height * 0.5;
+    var rawHeight = window.gridHeight !== undefined ? Number(window.gridHeight) : 50;
+    var horizonY = height * (rawHeight / 100.0);
+    var isMinimal = Boolean(Number(window.minimalMode));
 
-    // Horizon Sun (expands dynamically with music bass)
-    var sunR = (36 + bass * 35) * scale;
+    // 1. Twinkling Background Stars (Sky above horizon)
+    if (!isMinimal && (window.starsOn !== false && window.starsOn !== 0 && window.starsOn !== '0')) {
+      for (var s = 0; s < MAX_STARS; s++) {
+        var star = stars[s];
+        if (star.y < horizonY) {
+          var alpha = 0.3 + 0.7 * Math.sin(time * star.twinkle + star.phase);
+          ctx.fillStyle = 'rgba(255,255,255,' + alpha.toFixed(2) + ')';
+          ctx.beginPath();
+          ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    // 2. Horizon Sun (with sunSize and bassSunPulse)
+    var sunUserScale = (window.sunSize !== undefined ? Number(window.sunSize) : 50) / 50.0;
+    var sunR = 36 * sunUserScale * scale;
+    var allowSunPulse = (window.bassSunPulse === undefined || Boolean(Number(window.bassSunPulse)));
+    if (allowSunPulse) {
+      sunR += bass * 35 * sunUserScale * scale;
+    }
+
     var sunCol1 = getColor(0.75);
     var sunCol2 = getColor(0.15);
     var sunGrad = ctx.createLinearGradient(160, horizonY - sunR, 160, horizonY + sunR * 0.2);
@@ -1160,39 +1284,50 @@
 
     ctx.save();
     ctx.shadowColor = 'rgb(' + sunCol1.r + ',' + sunCol1.g + ',' + sunCol1.b + ')';
-    ctx.shadowBlur = 8 + bass * 10;
+    ctx.shadowBlur = (isObsidian ? 4 : 8) + bass * 10;
     ctx.beginPath();
     ctx.arc(160, horizonY, Math.max(10, sunR), Math.PI, 0, false);
     ctx.fillStyle = sunGrad;
     ctx.fill();
 
-    // Slices
+    // Slices on Sun
     ctx.fillStyle = 'rgb(' + bg.r + ',' + bg.g + ',' + bg.b + ')';
-    for (var sl = 0; sl < 6; sl++) {
-      var slY = horizonY - sunR * 0.75 + sl * (sunR * 0.75 / 6);
+    var numSlices = isObsidian ? 8 : 6;
+    for (var sl = 0; sl < numSlices; sl++) {
+      var slY = horizonY - sunR * 0.75 + sl * (sunR * 0.75 / numSlices);
       ctx.fillRect(160 - sunR - 10, slY, (sunR + 10) * 2, 1.2 + sl * 0.6);
     }
     ctx.restore();
 
-    // 3D Grid
+    // 3. Wireframe Neon Mountains
+    if (!isMinimal && (window.mountainsOn !== false && window.mountainsOn !== 0 && window.mountainsOn !== '0')) {
+      renderMountains(ctx, horizonY, getColor, mid);
+    }
+
+    // 4. 3D Perspective Cyber Grid
     var gCol = getColor(0.85);
+    var userGridDensity = (window.gridDensity !== undefined ? Number(window.gridDensity) : 50) / 50.0;
+    var userGridSpeed = (window.gridSpeed !== undefined ? Number(window.gridSpeed) : 50) / 50.0;
+    var bSpacing = (window.barSpacing !== undefined ? Number(window.barSpacing) : 0);
+
     ctx.save();
     ctx.lineWidth = 1.2 + bass * 1.2;
     ctx.strokeStyle = 'rgba(' + gCol.r + ',' + gCol.g + ',' + gCol.b + ',0.85)';
     ctx.shadowColor = 'rgb(' + gCol.r + ',' + gCol.g + ',' + gCol.b + ')';
-    ctx.shadowBlur = 3 + bass * 4;
+    ctx.shadowBlur = (isObsidian ? 2 : 4) + bass * 4;
 
-    var numV = Math.floor(12 * density) + 4;
+    var numV = Math.floor(12 * density * userGridDensity) + 4;
+    var vpX = width * 0.5;
     for (var i = -numV; i <= numV; i++) {
-      var bx = 160 + i * (width / numV) * 1.6;
+      var bx = vpX + i * ((width / numV) + bSpacing * 0.2) * 1.6;
       ctx.beginPath();
-      ctx.moveTo(160, horizonY);
+      ctx.moveTo(vpX, horizonY);
       ctx.lineTo(bx, height);
       ctx.stroke();
     }
 
     var numH = 11;
-    var gridOffset = (time * (0.35 + bass * 0.6)) % 1.0;
+    var gridOffset = (time * (0.35 * userGridSpeed + bass * 0.6)) % 1.0;
     for (var h = 0; h < numH; h++) {
       var frac = ((h + gridOffset) / numH);
       if (frac < 0 || frac > 1) continue;
@@ -1204,6 +1339,24 @@
       ctx.stroke();
     }
     ctx.restore();
+
+    // 5. Rising Neon Embers
+    if (!isMinimal && (window.starsOn !== false && window.starsOn !== 0 && window.starsOn !== '0')) {
+      var emberCol = getColor(0.85);
+      for (var em = 0; em < MAX_EMBERS; em++) {
+        var emb = embers[em];
+        emb.y += emb.speedY;
+        emb.x += emb.speedX;
+        if (emb.y < horizonY - 30) {
+          emb.y = height + 5;
+          emb.x = Math.random() * width;
+        }
+        ctx.fillStyle = 'rgba(' + emberCol.r + ',' + emberCol.g + ',' + emberCol.b + ',0.75)';
+        ctx.beginPath();
+        ctx.arc(emb.x, emb.y, emb.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
   }
 
   // TAP RIPPLES & WEB BLASTS
