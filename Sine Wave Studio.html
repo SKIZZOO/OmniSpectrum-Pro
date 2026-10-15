@@ -20,7 +20,10 @@
 
   <meta property="tapEnable" label="Interactive Keyboard Tap Ripples" type="boolean" default="1" tooltip="Generates expanding water ripples under your fingertips when typing on the keyboard" />
   <meta property="tapColor" label="Tap Ripple Color" type="color" min="0" max="360" default="#FFFFFF" tooltip="Color of keypress ripple waves" />
-  <meta property="audioReact" label="Audio Reactivity Toggle" type="boolean" default="0" tooltip="Pushes wave amplitude and frequency in sync with music audio" />
+  <meta property="audioReact" label="Audio Reactivity" type="boolean" default="1" tooltip="Wave amplitude, thickness, and ripples dance dynamically to music" />
+  <meta property="audioSens" label="Sound Sensitivity" type="number" min="5" max="100" default="50" tooltip="How strongly the wave reacts to music" />
+  <meta property="volumeBoost" label="Audio Volume Boost" type="number" min="1" max="25" default="6" tooltip="Amplifies low volume or quiet audio sources" />
+  <meta property="bassRipple" label="Bass Beat Water Ripples" type="boolean" default="1" tooltip="Bass drops trigger expanding water ripples on the wave" />
 
   <meta property="pixelRes" label="Pixel Resolution / LED Matrix" type="number" min="5" max="100" default="100" tooltip="Downsamples canvas into crisp pixel blocks for keyboards, RAM sticks, and low-LED devices (100% = Smooth Full Res, 10% = Keyboard Matrix, 5% = Chunky Blocks)" />
 </head>
@@ -52,6 +55,9 @@
 
   var isReady = false;
   var lastTick = Date.now();
+  var bassSmoothed = 0;
+  var midSmoothed = 0;
+  var lastBassKick = 0;
 
   // Cached Hex Parser
   var _hexCache = {};
@@ -154,22 +160,89 @@
     lastTick = now;
     if (dt > 0.1) dt = 0.1;
 
-    // Audio reactivity multiplier
-    var audioAmpBoost = 0;
-    if (window.audioReact && window.audioData && window.audioData.length) {
-      var bSum = 0;
-      for (var b = 0; b < 8; b++) bSum += window.audioData[b];
-      audioAmpBoost = (bSum / 8.0 / 255.0) * 35;
+    // Live Audio Ingestion (SignalRGB engine.audio + fallback)
+    var isAudio = (window.audioReact !== undefined) ? Boolean(Number(window.audioReact)) : true;
+    var rawFreqs = null;
+    var engineLevel = 0;
+
+    if (isAudio) {
+      if (typeof engine !== 'undefined' && engine.audio) {
+        if (engine.audio.freq) {
+          try {
+            rawFreqs = new Uint8Array(engine.audio.freq);
+          } catch (e) {
+            rawFreqs = engine.audio.freq;
+          }
+        }
+        if (typeof engine.audio.level === 'number') {
+          engineLevel = engine.audio.level;
+        }
+      } else if (typeof window.audioData !== 'undefined' && window.audioData.length) {
+        rawFreqs = window.audioData;
+      }
     }
+
+    var boost = (window.volumeBoost !== undefined ? Number(window.volumeBoost) : 6) / 5.0;
+    var sensMul = ((window.audioSens !== undefined ? Number(window.audioSens) : 50) / 45.0) * boost;
+
+    var curBass = 0, curMid = 0;
+    var hasSignal = false;
+
+    if (rawFreqs && rawFreqs.length > 0) {
+      var len = rawFreqs.length;
+      var bCount = Math.min(10, len);
+      var bSum = 0;
+      for (var b = 0; b < bCount; b++) bSum += rawFreqs[b];
+      curBass = (bSum / bCount / 255.0) * sensMul;
+
+      var mStart = Math.min(10, len);
+      var mEnd = Math.min(45, len);
+      var mCount = Math.max(1, mEnd - mStart);
+      var mSum = 0;
+      for (var m = mStart; m < mEnd; m++) mSum += rawFreqs[m];
+      curMid = (mSum / mCount / 255.0) * sensMul;
+
+      if ((bSum + mSum) > 4 || engineLevel > 1) {
+        hasSignal = true;
+      }
+    }
+
+    if (engineLevel > 0) {
+      var normLvl = (engineLevel / 100.0) * sensMul;
+      if (normLvl > curBass * 0.4) {
+        curBass = Math.max(curBass, normLvl * 1.2);
+        curMid = Math.max(curMid, normLvl * 0.9);
+        hasSignal = true;
+      }
+    }
+
+    if (hasSignal) {
+      bassSmoothed += (curBass - bassSmoothed) * 0.38;
+      midSmoothed += (curMid - midSmoothed) * 0.30;
+    } else {
+      bassSmoothed += (0 - bassSmoothed) * 0.15;
+      midSmoothed += (0 - midSmoothed) * 0.15;
+    }
+
+    // Trigger ripple on bass kick
+    if (hasSignal && (window.bassRipple !== false && window.bassRipple !== 0)) {
+      if ((curBass > 0.42 || (curBass - bassSmoothed) > 0.14) && (now - lastBassKick > 220)) {
+        lastBassKick = now;
+        onCanvasTapped(canvasWidth * 0.5 + (Math.random() - 0.5) * 80, verticalShift + (Math.random() - 0.5) * 40);
+      }
+    }
+
+    var audioAmpBoost = bassSmoothed * 40 + midSmoothed * 25;
+    var audioThickBoost = bassSmoothed * 14;
 
     // Parameters
     var _bgHex = window.backgroundColor || '#021157';
     var _wHex = window.waveColor || '#EF0000';
     var _fadeIdx = Math.max(0, Math.min(9, (window.fadeRate !== undefined ? window.fadeRate : 6) - 1));
-    var _thick = window.waveThickness !== undefined ? window.waveThickness : 28;
+    var _thick = (window.waveThickness !== undefined ? window.waveThickness : 28) + audioThickBoost;
     var _amp = (window.amplitude !== undefined ? window.amplitude : 55) + audioAmpBoost;
     var _freq = window.frequency !== undefined ? window.frequency : 45;
-    var _spd = window.speed !== undefined ? window.speed : 50;
+    var _spd = (window.speed !== undefined ? window.speed : 50) + bassSmoothed * 20;
     var _rev = window.reverse ? -1 : 1;
     var _isRainbow = window.rainbow !== undefined ? Boolean(Number(window.rainbow)) : false;
     var _rGran = window.rainbowGranularity !== undefined ? window.rainbowGranularity : 50;

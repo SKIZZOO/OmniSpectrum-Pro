@@ -13,7 +13,9 @@
   <meta property="colorCycleSpeed" label="Color Cycle Speed" type="number" min="5" max="100" default="25" tooltip="Velocity of spectrum color cycling" />
 
   <meta property="audioOn" label="Audio Reactivity Toggle" type="boolean" default="1" tooltip="Syncs power surges, sun breathing, web vibration, and lightning in sync with music or microphone" />
-  <meta property="audioSens" label="Sound Sensitivity" type="number" min="5" max="100" default="45" tooltip="Sensitivity multiplier for incoming audio frequencies" />
+  <meta property="audioSens" label="Sound Sensitivity" type="number" min="5" max="100" default="50" tooltip="Sensitivity multiplier for incoming audio frequencies" />
+  <meta property="volumeBoost" label="Audio Volume Boost" type="number" min="1" max="25" default="6" tooltip="Amplifies low volume or quiet audio sources (higher values make quiet songs punchy)" />
+  <meta property="bassTrigger" label="Hero Power Beat Surge" type="boolean" default="1" tooltip="Triggers superhero power surges (lightning, unibeam, web bursts, symbiote spikes) on music bass drops" />
 
   <meta property="engineSpeed" label="Motion and Flight Speed" type="number" min="10" max="100" default="50" tooltip="Controls velocity of grid travel, web swinging, lightning strikes, or wave motion" />
   <meta property="engineDensity" label="Detail and Element Density" type="number" min="10" max="100" default="50" tooltip="Number of web strands, grid lines, tendrils, or sparks" />
@@ -62,6 +64,9 @@
   var bassSmoothed = 0;
   var midSmoothed = 0;
   var trebSmoothed = 0;
+  var isBassKick = false;
+  var lastBassKick = 0;
+  var liveAudioActive = false;
 
   // Cached Hex Parser
   var _hexCache = {};
@@ -351,31 +356,96 @@
     var velocity = (window.engineSpeed !== undefined ? window.engineSpeed : 50) / 50.0;
     animTime += dt * velocity;
 
-    // Audio Reactivity Engine
+    // Audio Reactivity Engine (SignalRGB native engine.audio + fallback)
     var isAudio = window.audioOn !== undefined ? Boolean(Number(window.audioOn)) : true;
-    var sens = (window.audioSens !== undefined ? window.audioSens : 45) / 50.0;
+    var sens = (window.audioSens !== undefined ? Number(window.audioSens) : 50) / 45.0;
+    var boost = (window.volumeBoost !== undefined ? Number(window.volumeBoost) : 6) / 5.0;
+    var sensMul = sens * boost;
 
-    var rawBass = 0, rawMid = 0, rawTreb = 0;
-    if (isAudio && window.audioData && window.audioData.length) {
-      var aData = window.audioData;
-      var len = aData.length;
-      for (var b = 0; b < Math.min(6, len); b++) rawBass += aData[b];
-      rawBass = (rawBass / 6.0 / 255.0) * sens;
+    var rawFreqs = null;
+    var engineLevel = 0;
+    var engineDensity = 0;
 
-      for (var m = 6; m < Math.min(20, len); m++) rawMid += aData[m];
-      rawMid = (rawMid / 14.0 / 255.0) * sens;
-
-      for (var tr = 20; tr < Math.min(40, len); tr++) rawTreb += aData[tr];
-      rawTreb = (rawTreb / 20.0 / 255.0) * sens;
-    } else {
-      rawBass = 0.15 + 0.12 * Math.sin(animTime * 2.0);
-      rawMid = 0.15 + 0.10 * Math.sin(animTime * 1.5 + 1.0);
-      rawTreb = 0.15 + 0.10 * Math.sin(animTime * 2.5 + 2.0);
+    if (isAudio) {
+      if (typeof engine !== 'undefined' && engine.audio) {
+        if (engine.audio.freq) {
+          try {
+            rawFreqs = new Uint8Array(engine.audio.freq);
+          } catch (e) {
+            rawFreqs = engine.audio.freq;
+          }
+        }
+        if (typeof engine.audio.level === 'number') {
+          engineLevel = engine.audio.level;
+        }
+        if (typeof engine.audio.density === 'number') {
+          engineDensity = engine.audio.density;
+        }
+      } else if (typeof window.audioData !== 'undefined' && window.audioData.length) {
+        rawFreqs = window.audioData;
+      }
     }
 
-    bassSmoothed += (rawBass - bassSmoothed) * 0.22;
-    midSmoothed += (rawMid - midSmoothed) * 0.20;
-    trebSmoothed += (rawTreb - trebSmoothed) * 0.25;
+    var curBass = 0, curMid = 0, curTreb = 0;
+    var hasSignal = false;
+
+    if (rawFreqs && rawFreqs.length > 0) {
+      var len = rawFreqs.length;
+      var bCount = Math.min(10, len);
+      var bSum = 0;
+      for (var b = 0; b < bCount; b++) bSum += rawFreqs[b];
+      curBass = (bSum / bCount / 255.0) * sensMul;
+
+      var mStart = Math.min(10, len);
+      var mEnd = Math.min(45, len);
+      var mCount = Math.max(1, mEnd - mStart);
+      var mSum = 0;
+      for (var m = mStart; m < mEnd; m++) mSum += rawFreqs[m];
+      curMid = (mSum / mCount / 255.0) * sensMul;
+
+      var tStart = Math.min(45, len);
+      var tEnd = Math.min(100, len);
+      var tCount = Math.max(1, tEnd - tStart);
+      var tSum = 0;
+      for (var t = tStart; t < tEnd; t++) tSum += rawFreqs[t];
+      curTreb = (tSum / tCount / 255.0) * sensMul;
+
+      if ((bSum + mSum + tSum) > 5 || engineLevel > 1) {
+        hasSignal = true;
+      }
+    }
+
+    if (engineLevel > 0) {
+      var normLvl = (engineLevel / 100.0) * sensMul;
+      if (normLvl > curBass * 0.4) {
+        curBass = Math.max(curBass, normLvl * 1.2);
+        curMid = Math.max(curMid, normLvl * 0.9);
+        curTreb = Math.max(curTreb, normLvl * 0.7);
+        hasSignal = true;
+      }
+    }
+
+    if (hasSignal) {
+      liveAudioActive = true;
+      bassSmoothed += (curBass - bassSmoothed) * 0.38;
+      midSmoothed += (curMid - midSmoothed) * 0.30;
+      trebSmoothed += (curTreb - trebSmoothed) * 0.32;
+    } else {
+      liveAudioActive = false;
+      var idleB = 0.08 + 0.06 * Math.sin(animTime * 2.0);
+      var idleM = 0.08 + 0.05 * Math.sin(animTime * 1.5 + 1.0);
+      var idleT = 0.08 + 0.05 * Math.sin(animTime * 2.5 + 2.0);
+      bassSmoothed += (idleB - bassSmoothed) * 0.12;
+      midSmoothed += (idleM - midSmoothed) * 0.10;
+      trebSmoothed += (idleT - trebSmoothed) * 0.10;
+    }
+
+    isBassKick = false;
+    var bassDiff = curBass - bassSmoothed;
+    if (hasSignal && (curBass > 0.40 || bassDiff > 0.12) && (now - lastBassKick > 180)) {
+      isBassKick = true;
+      lastBassKick = now;
+    }
 
     // Reset Canvas
     var bg = hexToRgb(window.bgColor || '#06020E');
@@ -420,7 +490,7 @@
     }
 
     if (window.glowBloom) {
-      ctx.shadowBlur = window.glowRadius !== undefined ? window.glowRadius : 10;
+      ctx.shadowBlur = (window.glowRadius !== undefined ? window.glowRadius : 10) + bassSmoothed * 8;
     } else {
       ctx.shadowBlur = 0;
     }
@@ -431,22 +501,22 @@
 
     // DEDICATED CHARACTER VISUAL ENGINE DISPATCHER
     if (tTheme === 'Sine Wave Ribbon') {
-      renderSineWaveEngine(ctx, animTime, getColor, density, scale);
+      renderSineWaveEngine(ctx, animTime, getColor, density, scale, bassSmoothed, midSmoothed, isBassKick);
     } else if (tTheme === 'Spider-Man Classic') {
-      renderSpiderManWebEngine(ctx, animTime, getColor, density, scale, showSecondary, bassSmoothed);
+      renderSpiderManWebEngine(ctx, animTime, getColor, density, scale, showSecondary, bassSmoothed, midSmoothed, isBassKick);
     } else if (tTheme === 'Miles Morales (Spider-Verse)') {
-      renderMilesMoralesGlitchEngine(ctx, animTime, getColor, density, scale, showSecondary, bassSmoothed);
+      renderMilesMoralesGlitchEngine(ctx, animTime, getColor, density, scale, showSecondary, bassSmoothed, midSmoothed, isBassKick);
     } else if (tTheme === 'Venom Symbiote') {
-      renderVenomSymbioteEngine(ctx, animTime, getColor, density, scale, showSecondary, bassSmoothed);
+      renderVenomSymbioteEngine(ctx, animTime, getColor, density, scale, showSecondary, bassSmoothed, midSmoothed, isBassKick);
     } else if (tTheme === 'Iron Man (Mark 85)') {
-      renderIronManArcReactorEngine(ctx, animTime, getColor, density, scale, showSecondary, bassSmoothed);
+      renderIronManArcReactorEngine(ctx, animTime, getColor, density, scale, showSecondary, bassSmoothed, midSmoothed, isBassKick);
     } else if (tTheme === 'Thor (Asgardian)') {
-      renderThorThunderstormEngine(ctx, animTime, getColor, density, scale, showSecondary, bassSmoothed);
+      renderThorThunderstormEngine(ctx, animTime, getColor, density, scale, showSecondary, bassSmoothed, midSmoothed, isBassKick);
     } else if (tTheme === 'Captain America') {
-      renderCaptainAmericaShieldEngine(ctx, animTime, getColor, density, scale, showSecondary);
+      renderCaptainAmericaShieldEngine(ctx, animTime, getColor, density, scale, showSecondary, bassSmoothed, midSmoothed, isBassKick);
     } else {
       // Outrun Synthwave, Cyberpunk 2077, Miami Hotline, Sunset Vaporwave
-      renderSynthwaveGridEngine(ctx, animTime, getColor, density, scale, showSecondary, bassSmoothed, midSmoothed, bg);
+      renderSynthwaveGridEngine(ctx, animTime, getColor, density, scale, showSecondary, bassSmoothed, midSmoothed, bg, isBassKick);
     }
 
     // INTERACTIVE KEYBOARD TAP RIPPLES & WEB BLASTS
@@ -485,23 +555,23 @@
   }
 
   // 1. SINE WAVE RIBBON ENGINE (MATCHING THE SCREENSHOT)
-  function renderSineWaveEngine(ctx, time, getColor, density, scale) {
-    var waveThick = 26 * scale;
+  function renderSineWaveEngine(ctx, time, getColor, density, scale, bass, mid, isKick) {
+    var waveThick = (26 + bass * 16) * scale;
     var numWaves = 4;
-    var baseAmp = 48 * scale;
-    var freq = 0.016 * density;
+    var baseAmp = (48 + bass * 35 + mid * 20) * scale;
+    var freq = (0.016 + mid * 0.006) * density;
 
     for (var w = numWaves; w >= 1; w--) {
       var wAlpha = (w === 1) ? 0.95 : (0.18 + (numWaves - w) * 0.12);
       var col = getColor(0.1 + (w / numWaves) * 0.8);
-      var phase = time * 2.8 - w * 0.15;
+      var phase = time * (2.8 + bass * 1.5) - w * 0.15;
 
       ctx.strokeStyle = 'rgba(' + col.r + ',' + col.g + ',' + col.b + ',' + wAlpha + ')';
       ctx.lineWidth = waveThick + (numWaves - w) * 4;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       ctx.shadowColor = 'rgb(' + col.r + ',' + col.g + ',' + col.b + ')';
-      ctx.shadowBlur = (w === 1) ? 14 : 6;
+      ctx.shadowBlur = (w === 1) ? (14 + bass * 12) : 6;
 
       ctx.beginPath();
       for (var x = 0; x <= width; x += 4) {
@@ -514,21 +584,22 @@
   }
 
   // 2. SPIDER-MAN CLASSIC WEB-SLINGER ENGINE
-  function renderSpiderManWebEngine(ctx, time, getColor, density, scale, showSecondary, bass) {
+  function renderSpiderManWebEngine(ctx, time, getColor, density, scale, showSecondary, bass, mid, isKick) {
     var spiderRed = getColor(0.0);
     var spiderBlue = getColor(0.35);
     var webWhite = getColor(0.65);
 
-    // Spider-Sense Radar Ring Pulses from center
     var cx = width * 0.5;
     var cy = height * 0.5;
 
+    // Spider-Sense Radar Ring Pulses from center
     if (showSecondary) {
+      var ringSpeed = 45 + bass * 60;
       for (var p = 0; p < 3; p++) {
-        var pR = ((time * 45 + p * 40) % 120) * scale;
-        var pA = Math.max(0, 1 - pR / 120);
-        ctx.strokeStyle = 'rgba(' + spiderRed.r + ',' + spiderRed.g + ',' + spiderRed.b + ',' + (pA * 0.6) + ')';
-        ctx.lineWidth = 1.6;
+        var pR = ((time * ringSpeed + p * 40) % (120 + bass * 40)) * scale;
+        var pA = Math.max(0, 1 - pR / (120 + bass * 40));
+        ctx.strokeStyle = 'rgba(' + spiderRed.r + ',' + spiderRed.g + ',' + spiderRed.b + ',' + (pA * (0.6 + bass * 0.4)) + ')';
+        ctx.lineWidth = 1.6 + bass * 2.0;
         ctx.beginPath();
         ctx.arc(cx, cy, pR, 0, Math.PI * 2);
         ctx.stroke();
@@ -543,13 +614,13 @@
     ];
 
     ctx.strokeStyle = 'rgba(' + webWhite.r + ',' + webWhite.g + ',' + webWhite.b + ',0.85)';
-    ctx.lineWidth = 1.4;
+    ctx.lineWidth = 1.4 + bass * 1.5;
     ctx.shadowColor = '#FFFFFF';
-    ctx.shadowBlur = 8;
+    ctx.shadowBlur = 8 + bass * 14;
 
     for (var a = 0; a < anchors.length; a++) {
       var anc = anchors[a];
-      var sag = Math.sin(time * 2.0 + a) * 12;
+      var sag = Math.sin(time * 2.0 + a) * (12 + mid * 24);
       ctx.beginPath();
       ctx.moveTo(anc.x, anc.y);
       ctx.quadraticCurveTo(cx + sag, cy + sag, cx, cy);
@@ -559,7 +630,7 @@
     // Interconnected Concentric Web Spirals
     var numRings = Math.floor(5 * density) + 2;
     for (var r = 1; r <= numRings; r++) {
-      var rRadius = (r * 18 + bass * 15) * scale;
+      var rRadius = (r * 18 + bass * 35) * scale;
       ctx.beginPath();
       for (var s = 0; s < anchors.length; s++) {
         var aAng = Math.atan2(anchors[s].y - cy, anchors[s].x - cx);
@@ -569,46 +640,47 @@
         else ctx.lineTo(wx, wy);
       }
       ctx.closePath();
-      ctx.strokeStyle = 'rgba(' + webWhite.r + ',' + webWhite.g + ',' + webWhite.b + ',0.65)';
+      ctx.strokeStyle = 'rgba(' + webWhite.r + ',' + webWhite.g + ',' + webWhite.b + ',' + Math.min(1.0, 0.65 + bass * 0.35) + ')';
       ctx.stroke();
     }
 
     // Center Spider Emblem Glow
     var embCol = spiderRed;
+    var embR = (14 + bass * 18) * scale;
     ctx.fillStyle = 'rgb(' + embCol.r + ',' + embCol.g + ',' + embCol.b + ')';
     ctx.shadowColor = 'rgb(' + spiderBlue.r + ',' + spiderBlue.g + ',' + spiderBlue.b + ')';
-    ctx.shadowBlur = 18;
+    ctx.shadowBlur = 18 + bass * 25;
     ctx.beginPath();
-    ctx.arc(cx, cy, 14 * scale, 0, Math.PI * 2);
+    ctx.arc(cx, cy, embR, 0, Math.PI * 2);
     ctx.fill();
   }
 
   // 3. MILES MORALES SPIDER-VERSE GLITCH & VENOM STRIKE
-  function renderMilesMoralesGlitchEngine(ctx, time, getColor, density, scale, showSecondary, bass) {
+  function renderMilesMoralesGlitchEngine(ctx, time, getColor, density, scale, showSecondary, bass, mid, isKick) {
     var venomGold = getColor(0.35);
     var venomRed = getColor(0.0);
     var glitchCyan = getColor(0.65);
 
-    // Spider-Verse Chromatic Aberration RGB Glitch Bars
+    // Spider-Verse Chromatic Aberration RGB Glitch Bars (Surging on bass/mids)
     var numSlices = Math.floor(5 * density) + 2;
     for (var sl = 0; sl < numSlices; sl++) {
       var sy = (sl / numSlices) * height + Math.sin(time * 8.0 + sl) * 10;
-      var sh = 8 + Math.sin(time * 5.0 + sl * 2) * 6;
-      var offset = (Math.sin(time * 15.0 + sl * 4) > 0.4) ? (Math.sin(time * 20.0) * 15) : 0;
+      var sh = (8 + bass * 18) + Math.sin(time * 5.0 + sl * 2) * 6;
+      var offset = (Math.sin(time * 15.0 + sl * 4) > (0.4 - bass * 0.3)) ? (Math.sin(time * 20.0) * (15 + bass * 35)) : 0;
 
-      ctx.fillStyle = 'rgba(' + glitchCyan.r + ',' + glitchCyan.g + ',' + glitchCyan.b + ',0.25)';
+      ctx.fillStyle = 'rgba(' + glitchCyan.r + ',' + glitchCyan.g + ',' + glitchCyan.b + ',' + (0.25 + bass * 0.35) + ')';
       ctx.fillRect(offset, sy, width, sh);
 
-      ctx.fillStyle = 'rgba(' + venomRed.r + ',' + venomRed.g + ',' + venomRed.b + ',0.25)';
+      ctx.fillStyle = 'rgba(' + venomRed.r + ',' + venomRed.g + ',' + venomRed.b + ',' + (0.25 + bass * 0.35) + ')';
       ctx.fillRect(-offset, sy + 2, width, sh);
     }
 
-    // Bio-Electric Venom Arcs leaping across the canvas
-    var arcs = Math.floor(4 * density) + 2;
+    // Bio-Electric Venom Arcs leaping across the canvas on bass & kicks
+    var arcs = Math.floor((4 + bass * 6) * density);
     ctx.strokeStyle = 'rgb(' + venomGold.r + ',' + venomGold.g + ',' + venomGold.b + ')';
-    ctx.lineWidth = 2.0;
+    ctx.lineWidth = (2.0 + bass * 2.5) * scale;
     ctx.shadowColor = '#FFD700';
-    ctx.shadowBlur = 14;
+    ctx.shadowBlur = 14 + bass * 20;
 
     for (var a = 0; a < arcs; a++) {
       var startX = Math.random() * width;
@@ -618,8 +690,8 @@
       var curX = startX;
       var curY = startY;
       for (var seg = 0; seg < 6; seg++) {
-        curX += (Math.random() - 0.5) * 45;
-        curY += (Math.random() - 0.5) * 35;
+        curX += (Math.random() - 0.5) * (45 + bass * 30);
+        curY += (Math.random() - 0.5) * (35 + bass * 25);
         ctx.lineTo(curX, curY);
       }
       ctx.stroke();
@@ -627,46 +699,49 @@
   }
 
   // 4. VENOM SYMBIOTE ENGINE
-  function renderVenomSymbioteEngine(ctx, time, getColor, density, scale, showSecondary, bass) {
+  function renderVenomSymbioteEngine(ctx, time, getColor, density, scale, showSecondary, bass, mid, isKick) {
     var vPurple = getColor(0.0);
     var vCrimson = getColor(0.35);
     var vWhite = getColor(0.65);
 
     // Crawling Viscous Symbiote Liquid Tentacles
     var numTendrils = Math.floor(7 * density) + 3;
-    ctx.lineWidth = 12 * scale;
+    ctx.lineWidth = (12 + bass * 14) * scale;
     ctx.lineCap = 'round';
     ctx.shadowColor = 'rgb(' + vPurple.r + ',' + vPurple.g + ',' + vPurple.b + ')';
-    ctx.shadowBlur = 16;
+    ctx.shadowBlur = 16 + bass * 20;
 
     for (var t = 0; t < numTendrils; t++) {
       var originX = (t / numTendrils) * width;
       var originY = (t % 2 === 0) ? 0 : height;
-      var reach = (60 + Math.sin(time * 2.5 + t) * 40 + bass * 40) * scale;
+      var reach = (60 + Math.sin(time * 2.5 + t) * 40 + bass * 75) * scale;
 
       ctx.strokeStyle = 'rgba(' + vPurple.r + ',' + vPurple.g + ',' + vPurple.b + ',0.85)';
       ctx.beginPath();
       ctx.moveTo(originX, originY);
+      var pX = originX;
+      var pY = originY;
       for (var p = 1; p <= 5; p++) {
         var frac = p / 5.0;
-        var pX = originX + Math.sin(time * 3.0 + t + p) * (18 * frac);
-        var pY = originY + (originY === 0 ? 1 : -1) * (reach * frac);
+        pX = originX + Math.sin(time * 3.0 + t + p) * (18 * frac);
+        pY = originY + (originY === 0 ? 1 : -1) * (reach * frac);
         ctx.lineTo(pX, pY);
       }
       ctx.stroke();
 
       // Sharp white symbiote spikes protruding from tentacles
-      if (showSecondary && t % 2 === 0) {
+      if ((showSecondary && t % 2 === 0) || isKick) {
+        var spSize = (3.5 + bass * 5.0) * scale;
         ctx.fillStyle = 'rgba(' + vWhite.r + ',' + vWhite.g + ',' + vWhite.b + ',0.9)';
         ctx.beginPath();
-        ctx.arc(pX, pY, 3.5 * scale, 0, Math.PI * 2);
+        ctx.arc(pX, pY, spSize, 0, Math.PI * 2);
         ctx.fill();
       }
     }
   }
 
   // 5. IRON MAN ARC REACTOR HUD ENGINE
-  function renderIronManArcReactorEngine(ctx, time, getColor, density, scale, showSecondary, bass) {
+  function renderIronManArcReactorEngine(ctx, time, getColor, density, scale, showSecondary, bass, mid, isKick) {
     var imRed = getColor(0.0);
     var imGold = getColor(0.35);
     var arcCyan = getColor(0.65);
@@ -674,22 +749,30 @@
     var cx = width * 0.5;
     var cy = height * 0.5;
 
+    // Unibeam Piercing Core Laser (fires on bass kicks or high energy)
+    if (isKick || bass > 0.45) {
+      var beamH = (12 + bass * 20) * scale;
+      ctx.fillStyle = 'rgba(' + arcCyan.r + ',' + arcCyan.g + ',' + arcCyan.b + ',0.85)';
+      ctx.fillRect(0, cy - beamH * 0.5, width, beamH);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, cy - beamH * 0.2, width, beamH * 0.4);
+    }
+
     // Jarvis Concentric Telemetry Target Rings
     var rings = 4;
     for (var r = 1; r <= rings; r++) {
-      var rad = (20 + r * 18 + bass * 12) * scale;
-      var rot = time * (0.8 - r * 0.2) * (r % 2 === 0 ? 1 : -1);
+      var rad = (20 + r * 18 + bass * 25) * scale;
+      var rot = time * (0.8 - r * 0.2 + bass * 1.5) * (r % 2 === 0 ? 1 : -1);
 
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(rot);
 
       ctx.strokeStyle = 'rgba(' + arcCyan.r + ',' + arcCyan.g + ',' + arcCyan.b + ',0.85)';
-      ctx.lineWidth = (r === rings ? 2.5 : 1.2);
+      ctx.lineWidth = (r === rings ? 2.5 : 1.2) + bass * 1.5;
       ctx.shadowColor = 'rgb(' + arcCyan.r + ',' + arcCyan.g + ',' + arcCyan.b + ')';
-      ctx.shadowBlur = 10;
+      ctx.shadowBlur = 10 + bass * 15;
 
-      // Arc segments
       var segs = 3 + r;
       for (var s = 0; s < segs; s++) {
         var a1 = (s / segs) * Math.PI * 2;
@@ -702,51 +785,57 @@
     }
 
     // Glowing Central Arc Reactor Unibeam Core
-    var coreR = (16 + bass * 14) * scale;
-    var coreGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreR);
+    var coreR = (16 + bass * 28) * scale;
+    var coreGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(1, coreR));
     coreGrad.addColorStop(0, '#FFFFFF');
     coreGrad.addColorStop(0.5, 'rgb(' + arcCyan.r + ',' + arcCyan.g + ',' + arcCyan.b + ')');
     coreGrad.addColorStop(1, 'rgba(' + imGold.r + ',' + imGold.g + ',' + imGold.b + ',0)');
 
     ctx.fillStyle = coreGrad;
     ctx.shadowColor = '#00F0FF';
-    ctx.shadowBlur = 24;
+    ctx.shadowBlur = 24 + bass * 30;
     ctx.beginPath();
-    ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
+    ctx.arc(cx, cy, Math.max(1, coreR), 0, Math.PI * 2);
     ctx.fill();
   }
 
   // 6. THOR ASGARDIAN THUNDERSTORM ENGINE
-  function renderThorThunderstormEngine(ctx, time, getColor, density, scale, showSecondary, bass) {
+  function renderThorThunderstormEngine(ctx, time, getColor, density, scale, showSecondary, bass, mid, isKick) {
     var tBlue = getColor(0.0);
     var tWhite = getColor(0.35);
     var tGold = getColor(0.65);
 
     // Asgard Storm Clouds along the top
-    var cloudGrad = ctx.createLinearGradient(0, 0, 0, 60);
-    cloudGrad.addColorStop(0, 'rgba(' + tBlue.r + ',' + tBlue.g + ',' + tBlue.b + ',0.9)');
+    var cloudGrad = ctx.createLinearGradient(0, 0, 0, 60 + bass * 30);
+    cloudGrad.addColorStop(0, 'rgba(' + tBlue.r + ',' + tBlue.g + ',' + tBlue.b + ',' + (0.9 + bass * 0.1) + ')');
     cloudGrad.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = cloudGrad;
-    ctx.fillRect(0, 0, width, 60);
+    ctx.fillRect(0, 0, width, 60 + bass * 30);
+
+    // Flash background on bass kick
+    if (isKick || bass > 0.48) {
+      ctx.fillStyle = 'rgba(' + tWhite.r + ',' + tWhite.g + ',' + tWhite.b + ',' + Math.min(0.45, bass * 0.5) + ')';
+      ctx.fillRect(0, 0, width, height);
+    }
 
     // Violent Lightning Bolts striking down to keyboard keys
     var strikes = Math.floor(3 * density) + 1;
     ctx.shadowColor = '#FFFFFF';
-    ctx.shadowBlur = 18;
+    ctx.shadowBlur = 18 + bass * 25;
 
     for (var s = 0; s < strikes; s++) {
       var strikeTime = (time * 4.0 + s * 2.3) % 3.0;
-      if (strikeTime < 0.45) {
+      if (strikeTime < 0.45 || isKick || bass > 0.42) {
         var startX = (width / (strikes + 1)) * (s + 1) + Math.sin(time * 5.0) * 30;
         ctx.strokeStyle = 'rgb(' + tWhite.r + ',' + tWhite.g + ',' + tWhite.b + ')';
-        ctx.lineWidth = (2.4 + bass * 3.0) * scale;
+        ctx.lineWidth = (2.4 + bass * 4.0) * scale;
 
         ctx.beginPath();
         ctx.moveTo(startX, 0);
         var lx = startX;
         var ly = 0;
         while (ly < height) {
-          lx += (Math.random() - 0.5) * 24;
+          lx += (Math.random() - 0.5) * (24 + bass * 20);
           ly += 12 + Math.random() * 18;
           ctx.lineTo(lx, ly);
         }
@@ -755,22 +844,23 @@
         // Ground Impact Sizzle
         ctx.fillStyle = 'rgba(' + tGold.r + ',' + tGold.g + ',' + tGold.b + ',0.85)';
         ctx.beginPath();
-        ctx.arc(lx, height - 10, 18 * scale, 0, Math.PI * 2);
+        ctx.arc(lx, height - 10, (18 + bass * 25) * scale, 0, Math.PI * 2);
         ctx.fill();
       }
     }
   }
 
   // 7. CAPTAIN AMERICA SHIELD RICOCHET ENGINE
-  function renderCaptainAmericaShieldEngine(ctx, time, getColor, density, scale, showSecondary) {
+  function renderCaptainAmericaShieldEngine(ctx, time, getColor, density, scale, showSecondary, bass, mid, isKick) {
     var sNavy = getColor(0.0);
     var sRed = getColor(0.35);
     var sSilver = getColor(0.65);
 
-    // Kinetic Physics Bounce on Canvas Walls
-    capShield.x += capShield.vx;
-    capShield.y += capShield.vy;
-    capShield.rotation += 0.08;
+    // Kinetic Physics Bounce on Canvas Walls (faster on music beats)
+    var spdMult = 1.0 + bass * 1.2;
+    capShield.x += capShield.vx * spdMult;
+    capShield.y += capShield.vy * spdMult;
+    capShield.rotation += 0.08 + bass * 0.25;
 
     if (capShield.x < capShield.r || capShield.x > width - capShield.r) {
       capShield.vx *= -1;
@@ -781,13 +871,17 @@
       spawnTapRipple(capShield.x, capShield.y);
     }
 
-    var sR = capShield.r * scale;
+    if (isKick) {
+      spawnTapRipple(capShield.x, capShield.y);
+    }
+
+    var sR = (capShield.r + bass * 10) * scale;
 
     ctx.save();
     ctx.translate(capShield.x, capShield.y);
     ctx.rotate(capShield.rotation);
     ctx.shadowColor = 'rgb(' + sRed.r + ',' + sRed.g + ',' + sRed.b + ')';
-    ctx.shadowBlur = 14;
+    ctx.shadowBlur = 14 + bass * 25;
 
     // Outer Red Ring
     ctx.fillStyle = 'rgb(' + sRed.r + ',' + sRed.g + ',' + sRed.b + ')';
@@ -834,11 +928,11 @@
   }
 
   // 8. CLASSIC OUTRUN 3D CYBER GRID ENGINE
-  function renderSynthwaveGridEngine(ctx, time, getColor, density, scale, showSecondary, bass, mid, bg) {
+  function renderSynthwaveGridEngine(ctx, time, getColor, density, scale, showSecondary, bass, mid, bg, isKick) {
     var horizonY = height * 0.5;
 
-    // Horizon Sun
-    var sunR = (36 + bass * 16) * scale;
+    // Horizon Sun (expands dynamically with music bass)
+    var sunR = (36 + bass * 35) * scale;
     var sunCol1 = getColor(0.75);
     var sunCol2 = getColor(0.15);
     var sunGrad = ctx.createLinearGradient(160, horizonY - sunR, 160, horizonY + sunR * 0.2);
@@ -847,7 +941,7 @@
 
     ctx.save();
     ctx.shadowColor = 'rgb(' + sunCol1.r + ',' + sunCol1.g + ',' + sunCol1.b + ')';
-    ctx.shadowBlur = 20;
+    ctx.shadowBlur = 20 + bass * 25;
     ctx.beginPath();
     ctx.arc(160, horizonY, Math.max(10, sunR), Math.PI, 0, false);
     ctx.fillStyle = sunGrad;
@@ -864,10 +958,10 @@
     // 3D Grid
     var gCol = getColor(0.85);
     ctx.save();
-    ctx.lineWidth = 1.2;
+    ctx.lineWidth = 1.2 + bass * 1.2;
     ctx.strokeStyle = 'rgba(' + gCol.r + ',' + gCol.g + ',' + gCol.b + ',0.85)';
     ctx.shadowColor = 'rgb(' + gCol.r + ',' + gCol.g + ',' + gCol.b + ')';
-    ctx.shadowBlur = 6;
+    ctx.shadowBlur = 6 + bass * 12;
 
     var numV = Math.floor(12 * density) + 4;
     for (var i = -numV; i <= numV; i++) {
@@ -879,12 +973,12 @@
     }
 
     var numH = 11;
-    var gridOffset = (time * 0.8) % 1.0;
+    var gridOffset = (time * (0.8 + bass * 1.2)) % 1.0;
     for (var h = 0; h < numH; h++) {
       var frac = ((h + gridOffset) / numH);
       if (frac < 0 || frac > 1) continue;
       var curY = horizonY + Math.pow(frac, 2.3) * (height - horizonY);
-      ctx.strokeStyle = 'rgba(' + gCol.r + ',' + gCol.g + ',' + gCol.b + ',' + Math.min(1.0, frac * 1.4) + ')';
+      ctx.strokeStyle = 'rgba(' + gCol.r + ',' + gCol.g + ',' + gCol.b + ',' + Math.min(1.0, frac * 1.4 + bass * 0.3) + ')';
       ctx.beginPath();
       ctx.moveTo(0, curY);
       ctx.lineTo(width, curY);
