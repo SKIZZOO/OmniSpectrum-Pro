@@ -1,35 +1,32 @@
 <head>
   <title>SynthWave Studio</title>
-  <meta description="Next-generation retro-futuristic SynthWave engine with 3D perspective cyber grid, reactive neon horizon sun, audio-driven wireframe mountains, interactive keyboard tap water ripples, Spider-Man and Marvel themes, and LED matrix pixelation." />
+  <meta description="Next-generation retro-futuristic and superhero universe engine with dedicated character visual engines: Spider-Man Web Slinger, Miles Morales Venom Glitch, Symbiote Tendril Surge, Iron Man Arc Reactor HUD, Thor Thunderstorm, Captain America Shield Ricochet, Sine Wave Ribbon, and Outrun 3D Cyber Grid." />
   <meta publisher="SynthWave" />
 
-  <meta property="themePreset" label="Visual Theme and Universe" type="combobox" values="Outrun Synthwave,Spider-Man Classic,Miles Morales (Spider-Verse),Venom Symbiote,Iron Man (Mark 85),Captain America,Thor (Asgardian),Cyberpunk 2077,Miami Hotline,Sunset Vaporwave,Custom Dual Gradient,Solid Color" default="Outrun Synthwave" tooltip="Select from iconic Synthwave, Spider-Man, and Marvel cinematic themes" />
+  <meta property="themePreset" label="Hero Universe and Character Engine" type="combobox" values="Outrun Synthwave,Sine Wave Ribbon,Spider-Man Classic,Miles Morales (Spider-Verse),Venom Symbiote,Iron Man (Mark 85),Captain America,Thor (Asgardian),Cyberpunk 2077,Miami Hotline,Sunset Vaporwave,Custom Dual Gradient,Solid Color" default="Outrun Synthwave" tooltip="Select from iconic Synthwave, Spider-Man, and Marvel superhero visual engines" />
   
   <meta property="color1" label="Primary Accent Color" type="color" min="0" max="360" default="#FF007F" tooltip="Primary tone for custom gradient and theme blending" />
   <meta property="color2" label="Secondary Accent Color" type="color" min="0" max="360" default="#00F0FF" tooltip="Secondary tone for custom gradient and theme blending" />
   <meta property="colorTint" label="Custom Color Influence" type="number" min="0" max="100" default="35" tooltip="Blends your custom Color 1 and Color 2 into any active theme (0% = pure theme, 100% = full custom colors)" />
-  <meta property="bgColor" label="Sky Void Color" type="color" min="0" max="360" default="#080314" tooltip="Deep horizon and sky background void color" />
+  <meta property="bgColor" label="Deep Void Color" type="color" min="0" max="360" default="#06020E" tooltip="Background void color" />
   <meta property="colorCycle" label="Dynamic Color Cycle" type="boolean" default="0" tooltip="Smoothly shifts active colors across the spectrum over time" />
   <meta property="colorCycleSpeed" label="Color Cycle Speed" type="number" min="5" max="100" default="25" tooltip="Velocity of spectrum color cycling" />
 
-  <meta property="audioOn" label="Audio Reactivity Toggle" type="boolean" default="1" tooltip="Syncs sun breathing, mountain peaks, and grid elevation with music or microphone" />
+  <meta property="audioOn" label="Audio Reactivity Toggle" type="boolean" default="1" tooltip="Syncs power surges, sun breathing, web vibration, and lightning in sync with music or microphone" />
   <meta property="audioSens" label="Sound Sensitivity" type="number" min="5" max="100" default="45" tooltip="Sensitivity multiplier for incoming audio frequencies" />
-  <meta property="bassSunPulse" label="Bass Sun Reactor Flash" type="boolean" default="1" tooltip="Triggers dramatic sun expansion flares on sub-bass drops" />
 
-  <meta property="gridSpeed" label="3D Grid Travel Velocity" type="number" min="10" max="100" default="50" tooltip="Controls the speed at which the 3D cyber grid glides forward" />
-  <meta property="gridDensity" label="Grid Line Density" type="number" min="10" max="100" default="50" tooltip="Number of perspective columns and crossbar segments" />
-  <meta property="gridHeight" label="Horizon Vertical Elevation" type="number" min="20" max="80" default="50" tooltip="Vertical placement percentage of the horizon vanishing point" />
-  <meta property="sunSize" label="Horizon Sun Scale" type="number" min="20" max="100" default="50" tooltip="Diameter of the stylized neon synthwave sun" />
-  <meta property="mountainsOn" label="Wireframe Neon Mountains" type="boolean" default="1" tooltip="Renders procedural wireframe mountain silhouettes along the horizon" />
-  <meta property="starsOn" label="Cosmic Stars and Embers" type="boolean" default="1" tooltip="Renders twinkling background stars and rising neon embers" />
+  <meta property="engineSpeed" label="Motion and Flight Speed" type="number" min="10" max="100" default="50" tooltip="Controls velocity of grid travel, web swinging, lightning strikes, or wave motion" />
+  <meta property="engineDensity" label="Detail and Element Density" type="number" min="10" max="100" default="50" tooltip="Number of web strands, grid lines, tendrils, or sparks" />
+  <meta property="engineScale" label="Hero Power Energy Scale" type="number" min="20" max="100" default="50" tooltip="Scale of sun, arc reactor, shield size, or lightning width" />
+  <meta property="secondaryFX" label="Secondary Particles and Accents" type="boolean" default="1" tooltip="Enables secondary details (embers, stars, spider-sense radar waves, sparks, targeting brackets)" />
 
   <meta property="tapEnable" label="Interactive Keyboard Tap Effects" type="boolean" default="1" tooltip="Triggers reactive animations directly from the physical keys you type on" />
-  <meta property="tapStyle" label="Keyboard Tap Style" type="combobox" values="Water Ripple,Spider Web Blast,Bio-Electric Sparks,Concussive Shockwave,Laser Crossbeams" default="Water Ripple" tooltip="Visual effect style generated under your fingertips when typing" />
-  <meta property="tapColorMode" label="Tap Effect Color Engine" type="combobox" values="Theme Accent,Web White,Electric Cyan,Crimson Red,Rainbow Burst" default="Theme Accent" tooltip="Color selection engine for keypress ripple animations" />
+  <meta property="tapStyle" label="Keyboard Tap Style" type="combobox" values="Auto Character Power,Water Ripple,Spider Web Blast,Bio-Electric Sparks,Concussive Shockwave,Laser Crossbeams" default="Auto Character Power" tooltip="Visual effect style generated under your fingertips (Auto Character Power picks the hero's power!)" />
+  <meta property="tapColorMode" label="Tap Effect Color Engine" type="combobox" values="Character Accent,Web White,Electric Cyan,Crimson Red,Rainbow Burst" default="Character Accent" tooltip="Color selection engine for keypress ripple animations" />
   <meta property="tapSpeed" label="Tap Ripple Expansion Speed" type="number" min="10" max="100" default="50" tooltip="Velocity at which ripples expand outward across the keyboard" />
   <meta property="tapDuration" label="Tap Ripple Lifespan" type="number" min="10" max="100" default="50" tooltip="How long tap ripples linger before fading completely" />
 
-  <meta property="glowBloom" label="Neon Glow Bloom" type="boolean" default="1" tooltip="Renders a soft glowing atmospheric aura around active neon visuals" />
+  <meta property="glowBloom" label="Neon Glow Bloom" type="boolean" default="1" tooltip="Renders a soft glowing atmospheric aura around active visuals" />
   <meta property="glowRadius" label="Glow Radius" type="number" min="2" max="25" default="10" tooltip="Spread radius of the neon glow bloom" />
   <meta property="scanlines" label="Retro CRT Scanline Effect" type="boolean" default="0" tooltip="Applies authentic 80s arcade CRT monitor horizontal scanlines" />
   <meta property="pixelRes" label="Pixel Resolution / LED Matrix" type="number" min="5" max="100" default="100" tooltip="Downsamples canvas into crisp pixel blocks for keyboards, RAM sticks, and low-LED devices (100% = Smooth Full Res, 10% = Keyboard Matrix, 5% = Chunky Blocks)" />
@@ -66,7 +63,7 @@
   var midSmoothed = 0;
   var trebSmoothed = 0;
 
-  // Cached Hex Parser (Zero allocation)
+  // Cached Hex Parser
   var _hexCache = {};
   function hexToRgb(hex) {
     if (!hex || typeof hex !== 'string' || hex.charCodeAt(0) !== 35) {
@@ -83,34 +80,42 @@
     return cached;
   }
 
-  // Pre-allocated Stars Pool
+  // Pre-allocated Particle Pools (Zero GC)
   var MAX_STARS = 75;
   var stars = [];
   for (var s = 0; s < MAX_STARS; s++) {
     stars.push({
       x: Math.random() * width,
-      y: Math.random() * (height * 0.6),
+      y: Math.random() * height,
       r: 0.5 + Math.random() * 1.4,
       twinkle: 0.8 + Math.random() * 2.5,
       phase: Math.random() * Math.PI * 2
     });
   }
 
-  // Pre-allocated Rising Embers Pool
-  var MAX_EMBERS = 40;
+  var MAX_EMBERS = 35;
   var embers = [];
   for (var e = 0; e < MAX_EMBERS; e++) {
     embers.push({
       x: Math.random() * width,
-      y: height * 0.5 + Math.random() * (height * 0.5),
+      y: Math.random() * height,
       speedY: -0.3 - Math.random() * 0.7,
       speedX: (Math.random() - 0.5) * 0.3,
-      r: 0.8 + Math.random() * 1.5,
-      life: Math.random()
+      r: 0.8 + Math.random() * 1.5
     });
   }
 
-  // Pre-allocated Interactive Keyboard Tap Ripples Pool (Zero GC)
+  // Captain America Shield Simulation
+  var capShield = {
+    x: 160,
+    y: 100,
+    vx: 2.2,
+    vy: 1.6,
+    r: 24,
+    rotation: 0
+  };
+
+  // Pre-allocated Interactive Keyboard Tap Ripples Pool
   var MAX_RIPPLES = 20;
   var tapRipples = [];
   for (var r = 0; r < MAX_RIPPLES; r++) {
@@ -119,29 +124,24 @@
       x: 160,
       y: 100,
       radius: 0,
-      maxRadius: 180,
       speed: 2.5,
       alpha: 1.0,
       age: 0,
       maxAge: 45,
       style: 'Water Ripple',
-      colorMode: 'Theme Accent',
       color: { r: 255, g: 0, b: 127 },
       seed: Math.random()
     });
   }
 
-  // SignalRGB native callback triggered when any keyboard key is pressed
   window.onCanvasTapped = function (x, y) {
     if (window.tapEnable === false || window.tapEnable === 0) return;
     spawnTapRipple(x, y);
   };
 
-  // Browser testing fallback for keyboard typing and mouse tapping
   window.addEventListener("keydown", function (e) {
-    // Generate organic key position on canvas for keyboard simulation
     var kx = 40 + Math.random() * (width - 80);
-    var ky = 70 + Math.random() * (height - 90);
+    var ky = 60 + Math.random() * (height - 90);
     spawnTapRipple(kx, ky);
   });
 
@@ -154,10 +154,23 @@
   });
 
   function spawnTapRipple(x, y) {
-    var style = window.tapStyle || 'Water Ripple';
-    var cMode = window.tapColorMode || 'Theme Accent';
+    var userStyle = window.tapStyle || 'Auto Character Power';
+    var cMode = window.tapColorMode || 'Character Accent';
     var spd = ((window.tapSpeed !== undefined ? window.tapSpeed : 50) / 50.0) * 3.0;
     var dur = Math.round(25 + ((window.tapDuration !== undefined ? window.tapDuration : 50) / 50.0) * 35);
+    var tTheme = window.themePreset || 'Outrun Synthwave';
+
+    // Auto assign tap style based on character if set to Auto
+    var resolvedStyle = userStyle;
+    if (userStyle === 'Auto Character Power') {
+      if (tTheme.indexOf('Spider-Man') !== -1) resolvedStyle = 'Spider Web Blast';
+      else if (tTheme.indexOf('Miles') !== -1) resolvedStyle = 'Bio-Electric Sparks';
+      else if (tTheme.indexOf('Venom') !== -1) resolvedStyle = 'Concussive Shockwave';
+      else if (tTheme.indexOf('Iron Man') !== -1) resolvedStyle = 'Concussive Shockwave';
+      else if (tTheme.indexOf('Thor') !== -1) resolvedStyle = 'Bio-Electric Sparks';
+      else if (tTheme.indexOf('Captain') !== -1) resolvedStyle = 'Concussive Shockwave';
+      else resolvedStyle = 'Water Ripple';
+    }
 
     // Pick tap color
     var rCol = { r: 255, g: 0, b: 127 };
@@ -168,14 +181,11 @@
     } else if (cMode === 'Crimson Red') {
       rCol = { r: 235, g: 20, b: 40 };
     } else if (cMode === 'Rainbow Burst') {
-      var rh = (animTime * 120 + Math.random() * 60) % 360;
-      rCol = hslToRgb(rh, 1.0, 0.55);
+      rCol = hslToRgb((animTime * 120 + Math.random() * 60) % 360, 1.0, 0.55);
     } else {
-      // Theme Accent
       rCol = currentThemeAccents[Math.floor(Math.random() * currentThemeAccents.length)] || { r: 255, g: 0, b: 127 };
     }
 
-    // Find next available slot or overwrite oldest
     var slot = null;
     for (var i = 0; i < MAX_RIPPLES; i++) {
       if (!tapRipples[i].active) {
@@ -183,19 +193,17 @@
         break;
       }
     }
-    if (!slot) slot = tapRipples[0]; // Recycle oldest
+    if (!slot) slot = tapRipples[0];
 
     slot.active = true;
     slot.x = x;
     slot.y = y;
     slot.radius = 2;
-    slot.maxRadius = (style === 'Spider Web Blast') ? 140 : 180;
     slot.speed = spd;
     slot.alpha = 1.0;
     slot.age = 0;
     slot.maxAge = dur;
-    slot.style = style;
-    slot.colorMode = cMode;
+    slot.style = resolvedStyle;
     slot.color = rCol;
     slot.seed = Math.random();
   }
@@ -218,67 +226,40 @@
     };
   }
 
-  // Iconic Synthwave, Spider-Man, and Marvel Palettes
+  // Hero Universe Palettes
   var THEMES = {
     'Outrun Synthwave': [
-      { r: 255, g: 0, b: 110 },   // Neon Magenta
-      { r: 0, g: 240, b: 255 },   // Cyber Cyan
-      { r: 255, g: 175, b: 0 },   // Solar Gold
-      { r: 120, g: 15, b: 215 }   // Deep Violet
+      { r: 255, g: 0, b: 110 }, { r: 0, g: 240, b: 255 }, { r: 255, g: 175, b: 0 }, { r: 120, g: 15, b: 215 }
+    ],
+    'Sine Wave Ribbon': [
+      { r: 239, g: 0, b: 0 }, { r: 255, g: 50, b: 50 }, { r: 255, g: 120, b: 120 }, { r: 2, g: 17, b: 87 }
     ],
     'Spider-Man Classic': [
-      { r: 226, g: 30, b: 30 },   // Spider Red
-      { r: 10, g: 85, b: 210 },   // Spider Blue
-      { r: 255, g: 255, b: 255 }, // Web White
-      { r: 15, g: 20, b: 50 }     // Midnight Navy
+      { r: 226, g: 30, b: 30 }, { r: 10, g: 85, b: 210 }, { r: 255, g: 255, b: 255 }, { r: 15, g: 20, b: 50 }
     ],
     'Miles Morales (Spider-Verse)': [
-      { r: 225, g: 10, b: 40 },   // Venom Red
-      { r: 255, g: 215, b: 0 },   // Bio-Electric Gold
-      { r: 30, g: 240, b: 255 },  // Spider-Verse Glitch Cyan
-      { r: 15, g: 15, b: 25 }     // Stealth Carbon
+      { r: 225, g: 10, b: 40 }, { r: 255, g: 215, b: 0 }, { r: 30, g: 240, b: 255 }, { r: 15, g: 15, b: 25 }
     ],
     'Venom Symbiote': [
-      { r: 120, g: 20, b: 210 },  // Symbiote Violet
-      { r: 215, g: 10, b: 55 },   // Symbiote Crimson
-      { r: 240, g: 235, b: 255 }, // Sharp White Fangs
-      { r: 10, g: 2, b: 20 }      // Abyssal Black
+      { r: 120, g: 20, b: 210 }, { r: 215, g: 10, b: 55 }, { r: 240, g: 235, b: 255 }, { r: 10, g: 2, b: 20 }
     ],
     'Iron Man (Mark 85)': [
-      { r: 195, g: 20, b: 25 },   // Hot Rod Crimson
-      { r: 255, g: 190, b: 10 },  // Armor Gold
-      { r: 0, g: 240, b: 255 },   // Arc Reactor Energy
-      { r: 40, g: 5, b: 10 }      // Deep Maroon
+      { r: 195, g: 20, b: 25 }, { r: 255, g: 190, b: 10 }, { r: 0, g: 240, b: 255 }, { r: 40, g: 5, b: 10 }
     ],
     'Captain America': [
-      { r: 5, g: 50, b: 160 },    // Shield Navy
-      { r: 225, g: 25, b: 40 },   // Crimson Ring
-      { r: 240, g: 245, b: 255 }, // Star Silver
-      { r: 2, g: 15, b: 50 }      // Midnight Base
+      { r: 5, g: 50, b: 160 }, { r: 225, g: 25, b: 40 }, { r: 240, g: 245, b: 255 }, { r: 2, g: 15, b: 50 }
     ],
     'Thor (Asgardian)': [
-      { r: 0, g: 125, b: 235 },   // Lightning Blue
-      { r: 255, g: 255, b: 255 }, // Pure Thunder White
-      { r: 255, g: 180, b: 50 },  // Mjolnir Gold
-      { r: 20, g: 30, b: 70 }     // Asgard Sky
+      { r: 0, g: 125, b: 235 }, { r: 255, g: 255, b: 255 }, { r: 255, g: 180, b: 50 }, { r: 20, g: 30, b: 70 }
     ],
     'Cyberpunk 2077': [
-      { r: 255, g: 235, b: 0 },   // Night City Yellow
-      { r: 0, g: 245, b: 212 },   // Trauma Cyan
-      { r: 255, g: 0, b: 85 },    // Neon Pink
-      { r: 18, g: 18, b: 26 }     // Heavy Metal
+      { r: 255, g: 235, b: 0 }, { r: 0, g: 245, b: 212 }, { r: 255, g: 0, b: 85 }, { r: 18, g: 18, b: 26 }
     ],
     'Miami Hotline': [
-      { r: 255, g: 10, b: 130 },  // Hot Pink
-      { r: 0, g: 255, b: 240 },   // Electric Teal
-      { r: 255, g: 195, b: 40 },  // Sunset Amber
-      { r: 45, g: 10, b: 65 }     // Palm Violet
+      { r: 255, g: 10, b: 130 }, { r: 0, g: 255, b: 240 }, { r: 255, g: 195, b: 40 }, { r: 45, g: 10, b: 65 }
     ],
     'Sunset Vaporwave': [
-      { r: 255, g: 110, b: 160 }, // Peach Pink
-      { r: 160, g: 120, b: 255 }, // Lavender
-      { r: 100, g: 240, b: 200 }, // Mint Cyan
-      { r: 35, g: 15, b: 50 }     // Vapor Indigo
+      { r: 255, g: 110, b: 160 }, { r: 160, g: 120, b: 255 }, { r: 100, g: 240, b: 200 }, { r: 35, g: 15, b: 50 }
     ]
   };
 
@@ -367,7 +348,7 @@
     lastTick = now;
     if (dt > 0.1) dt = 0.1;
 
-    var velocity = (window.gridSpeed !== undefined ? window.gridSpeed : 50) / 50.0;
+    var velocity = (window.engineSpeed !== undefined ? window.engineSpeed : 50) / 50.0;
     animTime += dt * velocity;
 
     // Audio Reactivity Engine
@@ -387,7 +368,6 @@
       for (var tr = 20; tr < Math.min(40, len); tr++) rawTreb += aData[tr];
       rawTreb = (rawTreb / 20.0 / 255.0) * sens;
     } else {
-      // Gentle ambient sine breath when no audio input
       rawBass = 0.15 + 0.12 * Math.sin(animTime * 2.0);
       rawMid = 0.15 + 0.10 * Math.sin(animTime * 1.5 + 1.0);
       rawTreb = 0.15 + 0.10 * Math.sin(animTime * 2.5 + 2.0);
@@ -398,7 +378,7 @@
     trebSmoothed += (rawTreb - trebSmoothed) * 0.25;
 
     // Reset Canvas
-    var bg = hexToRgb(window.bgColor || '#080314');
+    var bg = hexToRgb(window.bgColor || '#06020E');
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = 'rgb(' + bg.r + ',' + bg.g + ',' + bg.b + ')';
@@ -422,7 +402,7 @@
     ctx.scale(zoom * stretchX * flipH, zoom * stretchY * flipV);
     ctx.translate(-cx, -cy);
 
-    // Color Setup
+    // Colors
     var c1 = hexToRgb(window.color1 || '#FF007F');
     var c2 = hexToRgb(window.color2 || '#00F0FF');
     var tTheme = window.themePreset || 'Outrun Synthwave';
@@ -430,8 +410,7 @@
 
     var hueShift = 0;
     if (window.colorCycle) {
-      var cSpd = window.colorCycleSpeed !== undefined ? window.colorCycleSpeed : 25;
-      hueShift = (animTime * cSpd * 4) % 360;
+      hueShift = (animTime * ((window.colorCycleSpeed !== undefined ? window.colorCycleSpeed : 25) * 4)) % 360;
     }
 
     function getColor(t) {
@@ -440,104 +419,42 @@
       return c;
     }
 
-    // Glow Bloom Settings
     if (window.glowBloom) {
       ctx.shadowBlur = window.glowRadius !== undefined ? window.glowRadius : 10;
     } else {
       ctx.shadowBlur = 0;
     }
 
-    var horizonY = height * ((window.gridHeight !== undefined ? window.gridHeight : 50) / 100.0);
+    var density = (window.engineDensity !== undefined ? window.engineDensity : 50) / 50.0;
+    var scale = (window.engineScale !== undefined ? window.engineScale : 50) / 50.0;
+    var showSecondary = window.secondaryFX !== undefined ? window.secondaryFX : true;
 
-    // 1. SKY GRADIENT & STARS
-    var skyColTop = getColor(0.0);
-    var skyColHorizon = getColor(0.4);
-    var skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
-    skyGrad.addColorStop(0, 'rgb(' + bg.r + ',' + bg.g + ',' + bg.b + ')');
-    skyGrad.addColorStop(0.7, 'rgba(' + skyColTop.r + ',' + skyColTop.g + ',' + skyColTop.b + ',0.6)');
-    skyGrad.addColorStop(1, 'rgba(' + skyColHorizon.r + ',' + skyColHorizon.g + ',' + skyColHorizon.b + ',0.85)');
-    ctx.fillStyle = skyGrad;
-    ctx.fillRect(0, 0, width, horizonY);
-
-    if (window.starsOn !== false) {
-      for (var s = 0; s < MAX_STARS; s++) {
-        var star = stars[s];
-        var sAlpha = 0.2 + 0.8 * Math.sin(animTime * star.twinkle + star.phase);
-        ctx.fillStyle = 'rgba(255,255,255,' + sAlpha + ')';
-        ctx.beginPath();
-        ctx.arc(star.x, star.y * (horizonY / height), star.r * 0.7, 0, Math.PI * 2);
-        ctx.fill();
-      }
+    // DEDICATED CHARACTER VISUAL ENGINE DISPATCHER
+    if (tTheme === 'Sine Wave Ribbon') {
+      renderSineWaveEngine(ctx, animTime, getColor, density, scale);
+    } else if (tTheme === 'Spider-Man Classic') {
+      renderSpiderManWebEngine(ctx, animTime, getColor, density, scale, showSecondary, bassSmoothed);
+    } else if (tTheme === 'Miles Morales (Spider-Verse)') {
+      renderMilesMoralesGlitchEngine(ctx, animTime, getColor, density, scale, showSecondary, bassSmoothed);
+    } else if (tTheme === 'Venom Symbiote') {
+      renderVenomSymbioteEngine(ctx, animTime, getColor, density, scale, showSecondary, bassSmoothed);
+    } else if (tTheme === 'Iron Man (Mark 85)') {
+      renderIronManArcReactorEngine(ctx, animTime, getColor, density, scale, showSecondary, bassSmoothed);
+    } else if (tTheme === 'Thor (Asgardian)') {
+      renderThorThunderstormEngine(ctx, animTime, getColor, density, scale, showSecondary, bassSmoothed);
+    } else if (tTheme === 'Captain America') {
+      renderCaptainAmericaShieldEngine(ctx, animTime, getColor, density, scale, showSecondary);
+    } else {
+      // Outrun Synthwave, Cyberpunk 2077, Miami Hotline, Sunset Vaporwave
+      renderSynthwaveGridEngine(ctx, animTime, getColor, density, scale, showSecondary, bassSmoothed, midSmoothed, bg);
     }
 
-    // 2. RETRO SYNTHWAVE SUN AT HORIZON
-    var sunScale = (window.sunSize !== undefined ? window.sunSize : 50) / 50.0;
-    var sunR = 40 * sunScale;
-    if (window.bassSunPulse !== false) {
-      sunR += bassSmoothed * 18 * sunScale;
-    }
-
-    var sunX = width * 0.5;
-    var sunY = horizonY;
-
-    var sunCol1 = getColor(0.75); // Hot Yellow / Gold / Web White
-    var sunCol2 = getColor(0.15); // Deep Magenta / Crimson
-
-    var sunGrad = ctx.createLinearGradient(sunX, sunY - sunR, sunX, sunY + sunR * 0.2);
-    sunGrad.addColorStop(0, 'rgb(' + sunCol1.r + ',' + sunCol1.g + ',' + sunCol1.b + ')');
-    sunGrad.addColorStop(1, 'rgb(' + sunCol2.r + ',' + sunCol2.g + ',' + sunCol2.b + ')');
-
-    ctx.save();
-    ctx.shadowColor = 'rgb(' + sunCol1.r + ',' + sunCol1.g + ',' + sunCol1.b + ')';
-    ctx.shadowBlur = 22;
-    ctx.beginPath();
-    ctx.arc(sunX, sunY, Math.max(10, sunR), Math.PI, 0, false);
-    ctx.fillStyle = sunGrad;
-    ctx.fill();
-
-    // Venetian blind segment slices on Sun
-    ctx.fillStyle = 'rgb(' + bg.r + ',' + bg.g + ',' + bg.b + ')';
-    var numSlices = 7;
-    for (var sl = 0; sl < numSlices; sl++) {
-      var slY = sunY - sunR * 0.75 + sl * (sunR * 0.75 / numSlices);
-      var slH = 1.0 + sl * 0.7;
-      ctx.fillRect(sunX - sunR - 10, slY, (sunR + 10) * 2, slH);
-    }
-    ctx.restore();
-
-    // 3. WIREFRAME NEON MOUNTAINS
-    if (window.mountainsOn !== false) {
-      renderMountains(ctx, horizonY, getColor, midSmoothed);
-    }
-
-    // 4. 3D PERSPECTIVE CYBER GRID
-    renderCyberGrid(ctx, horizonY, animTime, getColor);
-
-    // 5. RISING NEON EMBERS
-    if (window.starsOn !== false) {
-      var emberCol = getColor(0.85);
-      for (var em = 0; em < MAX_EMBERS; em++) {
-        var emb = embers[em];
-        emb.y += emb.speedY;
-        emb.x += emb.speedX;
-        if (emb.y < horizonY - 30) {
-          emb.y = height + 5;
-          emb.x = Math.random() * width;
-        }
-        var eAlpha = Math.max(0, Math.min(1, (emb.y - (horizonY - 30)) / (height - horizonY)));
-        ctx.fillStyle = 'rgba(' + emberCol.r + ',' + emberCol.g + ',' + emberCol.b + ',' + (eAlpha * 0.8) + ')';
-        ctx.beginPath();
-        ctx.arc(emb.x, emb.y, emb.r * 0.8, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    // 6. INTERACTIVE KEYBOARD TAP RIPPLES & WEB BLASTS
+    // INTERACTIVE KEYBOARD TAP RIPPLES & WEB BLASTS
     renderTapRipples(ctx, animTime);
 
     ctx.restore();
 
-    // 7. RETRO CRT SCANLINES (OPTIONAL)
+    // RETRO CRT SCANLINES
     if (window.scanlines) {
       ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
       for (var sc = 0; sc < height; sc += 3) {
@@ -545,7 +462,7 @@
       }
     }
 
-    // 8. PIXEL RESOLUTION / LED MATRIX FILTER
+    // PIXEL RESOLUTION / LED MATRIX FILTER
     var pRes = (window.pixelRes !== undefined) ? Math.max(5, Math.min(100, Number(window.pixelRes))) : 100;
     if (pRes < 100) {
       var lowW = Math.max(6, Math.round(width * (pRes / 100)));
@@ -567,94 +484,416 @@
     }
   }
 
-  // WIREFRAME MOUNTAINS
-  function renderMountains(ctx, horizonY, getColor, midAudio) {
-    var mCol = getColor(0.3);
-    ctx.save();
-    ctx.strokeStyle = 'rgba(' + mCol.r + ',' + mCol.g + ',' + mCol.b + ',0.9)';
-    ctx.lineWidth = 1.4;
-    ctx.shadowColor = 'rgb(' + mCol.r + ',' + mCol.g + ',' + mCol.b + ')';
-    ctx.shadowBlur = 8;
+  // 1. SINE WAVE RIBBON ENGINE (MATCHING THE SCREENSHOT)
+  function renderSineWaveEngine(ctx, time, getColor, density, scale) {
+    var waveThick = 26 * scale;
+    var numWaves = 4;
+    var baseAmp = 48 * scale;
+    var freq = 0.016 * density;
 
-    var peaks = [
-      { x: 0, y: horizonY - 8 },
-      { x: 35, y: horizonY - 28 - midAudio * 15 },
-      { x: 65, y: horizonY - 14 },
-      { x: 105, y: horizonY - 45 - midAudio * 25 },
-      { x: 140, y: horizonY - 12 },
-      { x: 180, y: horizonY - 10 },
-      { x: 215, y: horizonY - 48 - midAudio * 25 },
-      { x: 255, y: horizonY - 18 },
-      { x: 285, y: horizonY - 32 - midAudio * 15 },
-      { x: 320, y: horizonY - 8 }
-    ];
+    for (var w = numWaves; w >= 1; w--) {
+      var wAlpha = (w === 1) ? 0.95 : (0.18 + (numWaves - w) * 0.12);
+      var col = getColor(0.1 + (w / numWaves) * 0.8);
+      var phase = time * 2.8 - w * 0.15;
 
-    ctx.beginPath();
-    ctx.moveTo(peaks[0].x, peaks[0].y);
-    for (var i = 1; i < peaks.length; i++) {
-      ctx.lineTo(peaks[i].x, peaks[i].y);
+      ctx.strokeStyle = 'rgba(' + col.r + ',' + col.g + ',' + col.b + ',' + wAlpha + ')';
+      ctx.lineWidth = waveThick + (numWaves - w) * 4;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.shadowColor = 'rgb(' + col.r + ',' + col.g + ',' + col.b + ')';
+      ctx.shadowBlur = (w === 1) ? 14 : 6;
+
+      ctx.beginPath();
+      for (var x = 0; x <= width; x += 4) {
+        var y = height * 0.5 + Math.sin(x * freq + phase) * baseAmp;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
     }
-    ctx.stroke();
+  }
 
-    // Internal Wireframe Mountain Ridge Lines
-    ctx.lineWidth = 0.8;
-    ctx.strokeStyle = 'rgba(' + mCol.r + ',' + mCol.g + ',' + mCol.b + ',0.4)';
-    for (var p = 1; p < peaks.length - 1; p += 2) {
-      var peak = peaks[p];
-      for (var r = -2; r <= 2; r++) {
+  // 2. SPIDER-MAN CLASSIC WEB-SLINGER ENGINE
+  function renderSpiderManWebEngine(ctx, time, getColor, density, scale, showSecondary, bass) {
+    var spiderRed = getColor(0.0);
+    var spiderBlue = getColor(0.35);
+    var webWhite = getColor(0.65);
+
+    // Spider-Sense Radar Ring Pulses from center
+    var cx = width * 0.5;
+    var cy = height * 0.5;
+
+    if (showSecondary) {
+      for (var p = 0; p < 3; p++) {
+        var pR = ((time * 45 + p * 40) % 120) * scale;
+        var pA = Math.max(0, 1 - pR / 120);
+        ctx.strokeStyle = 'rgba(' + spiderRed.r + ',' + spiderRed.g + ',' + spiderRed.b + ',' + (pA * 0.6) + ')';
+        ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.moveTo(peak.x, peak.y);
-        ctx.lineTo(peak.x + r * 15, horizonY);
+        ctx.arc(cx, cy, pR, 0, Math.PI * 2);
         ctx.stroke();
       }
     }
 
+    // Procedural Shooting Web Strands connecting keyboard corners
+    var anchors = [
+      { x: 0, y: 0 }, { x: width, y: 0 },
+      { x: 0, y: height }, { x: width, y: height },
+      { x: width * 0.5, y: 0 }, { x: width * 0.5, y: height }
+    ];
+
+    ctx.strokeStyle = 'rgba(' + webWhite.r + ',' + webWhite.g + ',' + webWhite.b + ',0.85)';
+    ctx.lineWidth = 1.4;
+    ctx.shadowColor = '#FFFFFF';
+    ctx.shadowBlur = 8;
+
+    for (var a = 0; a < anchors.length; a++) {
+      var anc = anchors[a];
+      var sag = Math.sin(time * 2.0 + a) * 12;
+      ctx.beginPath();
+      ctx.moveTo(anc.x, anc.y);
+      ctx.quadraticCurveTo(cx + sag, cy + sag, cx, cy);
+      ctx.stroke();
+    }
+
+    // Interconnected Concentric Web Spirals
+    var numRings = Math.floor(5 * density) + 2;
+    for (var r = 1; r <= numRings; r++) {
+      var rRadius = (r * 18 + bass * 15) * scale;
+      ctx.beginPath();
+      for (var s = 0; s < anchors.length; s++) {
+        var aAng = Math.atan2(anchors[s].y - cy, anchors[s].x - cx);
+        var wx = cx + Math.cos(aAng) * rRadius;
+        var wy = cy + Math.sin(aAng) * rRadius;
+        if (s === 0) ctx.moveTo(wx, wy);
+        else ctx.lineTo(wx, wy);
+      }
+      ctx.closePath();
+      ctx.strokeStyle = 'rgba(' + webWhite.r + ',' + webWhite.g + ',' + webWhite.b + ',0.65)';
+      ctx.stroke();
+    }
+
+    // Center Spider Emblem Glow
+    var embCol = spiderRed;
+    ctx.fillStyle = 'rgb(' + embCol.r + ',' + embCol.g + ',' + embCol.b + ')';
+    ctx.shadowColor = 'rgb(' + spiderBlue.r + ',' + spiderBlue.g + ',' + spiderBlue.b + ')';
+    ctx.shadowBlur = 18;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 14 * scale, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 3. MILES MORALES SPIDER-VERSE GLITCH & VENOM STRIKE
+  function renderMilesMoralesGlitchEngine(ctx, time, getColor, density, scale, showSecondary, bass) {
+    var venomGold = getColor(0.35);
+    var venomRed = getColor(0.0);
+    var glitchCyan = getColor(0.65);
+
+    // Spider-Verse Chromatic Aberration RGB Glitch Bars
+    var numSlices = Math.floor(5 * density) + 2;
+    for (var sl = 0; sl < numSlices; sl++) {
+      var sy = (sl / numSlices) * height + Math.sin(time * 8.0 + sl) * 10;
+      var sh = 8 + Math.sin(time * 5.0 + sl * 2) * 6;
+      var offset = (Math.sin(time * 15.0 + sl * 4) > 0.4) ? (Math.sin(time * 20.0) * 15) : 0;
+
+      ctx.fillStyle = 'rgba(' + glitchCyan.r + ',' + glitchCyan.g + ',' + glitchCyan.b + ',0.25)';
+      ctx.fillRect(offset, sy, width, sh);
+
+      ctx.fillStyle = 'rgba(' + venomRed.r + ',' + venomRed.g + ',' + venomRed.b + ',0.25)';
+      ctx.fillRect(-offset, sy + 2, width, sh);
+    }
+
+    // Bio-Electric Venom Arcs leaping across the canvas
+    var arcs = Math.floor(4 * density) + 2;
+    ctx.strokeStyle = 'rgb(' + venomGold.r + ',' + venomGold.g + ',' + venomGold.b + ')';
+    ctx.lineWidth = 2.0;
+    ctx.shadowColor = '#FFD700';
+    ctx.shadowBlur = 14;
+
+    for (var a = 0; a < arcs; a++) {
+      var startX = Math.random() * width;
+      var startY = (a / arcs) * height;
+      ctx.beginPath();
+      ctx.moveTo(startX, startY);
+      var curX = startX;
+      var curY = startY;
+      for (var seg = 0; seg < 6; seg++) {
+        curX += (Math.random() - 0.5) * 45;
+        curY += (Math.random() - 0.5) * 35;
+        ctx.lineTo(curX, curY);
+      }
+      ctx.stroke();
+    }
+  }
+
+  // 4. VENOM SYMBIOTE ENGINE
+  function renderVenomSymbioteEngine(ctx, time, getColor, density, scale, showSecondary, bass) {
+    var vPurple = getColor(0.0);
+    var vCrimson = getColor(0.35);
+    var vWhite = getColor(0.65);
+
+    // Crawling Viscous Symbiote Liquid Tentacles
+    var numTendrils = Math.floor(7 * density) + 3;
+    ctx.lineWidth = 12 * scale;
+    ctx.lineCap = 'round';
+    ctx.shadowColor = 'rgb(' + vPurple.r + ',' + vPurple.g + ',' + vPurple.b + ')';
+    ctx.shadowBlur = 16;
+
+    for (var t = 0; t < numTendrils; t++) {
+      var originX = (t / numTendrils) * width;
+      var originY = (t % 2 === 0) ? 0 : height;
+      var reach = (60 + Math.sin(time * 2.5 + t) * 40 + bass * 40) * scale;
+
+      ctx.strokeStyle = 'rgba(' + vPurple.r + ',' + vPurple.g + ',' + vPurple.b + ',0.85)';
+      ctx.beginPath();
+      ctx.moveTo(originX, originY);
+      for (var p = 1; p <= 5; p++) {
+        var frac = p / 5.0;
+        var pX = originX + Math.sin(time * 3.0 + t + p) * (18 * frac);
+        var pY = originY + (originY === 0 ? 1 : -1) * (reach * frac);
+        ctx.lineTo(pX, pY);
+      }
+      ctx.stroke();
+
+      // Sharp white symbiote spikes protruding from tentacles
+      if (showSecondary && t % 2 === 0) {
+        ctx.fillStyle = 'rgba(' + vWhite.r + ',' + vWhite.g + ',' + vWhite.b + ',0.9)';
+        ctx.beginPath();
+        ctx.arc(pX, pY, 3.5 * scale, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  // 5. IRON MAN ARC REACTOR HUD ENGINE
+  function renderIronManArcReactorEngine(ctx, time, getColor, density, scale, showSecondary, bass) {
+    var imRed = getColor(0.0);
+    var imGold = getColor(0.35);
+    var arcCyan = getColor(0.65);
+
+    var cx = width * 0.5;
+    var cy = height * 0.5;
+
+    // Jarvis Concentric Telemetry Target Rings
+    var rings = 4;
+    for (var r = 1; r <= rings; r++) {
+      var rad = (20 + r * 18 + bass * 12) * scale;
+      var rot = time * (0.8 - r * 0.2) * (r % 2 === 0 ? 1 : -1);
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rot);
+
+      ctx.strokeStyle = 'rgba(' + arcCyan.r + ',' + arcCyan.g + ',' + arcCyan.b + ',0.85)';
+      ctx.lineWidth = (r === rings ? 2.5 : 1.2);
+      ctx.shadowColor = 'rgb(' + arcCyan.r + ',' + arcCyan.g + ',' + arcCyan.b + ')';
+      ctx.shadowBlur = 10;
+
+      // Arc segments
+      var segs = 3 + r;
+      for (var s = 0; s < segs; s++) {
+        var a1 = (s / segs) * Math.PI * 2;
+        var a2 = a1 + (Math.PI * 2 / segs) * 0.6;
+        ctx.beginPath();
+        ctx.arc(0, 0, rad, a1, a2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Glowing Central Arc Reactor Unibeam Core
+    var coreR = (16 + bass * 14) * scale;
+    var coreGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreR);
+    coreGrad.addColorStop(0, '#FFFFFF');
+    coreGrad.addColorStop(0.5, 'rgb(' + arcCyan.r + ',' + arcCyan.g + ',' + arcCyan.b + ')');
+    coreGrad.addColorStop(1, 'rgba(' + imGold.r + ',' + imGold.g + ',' + imGold.b + ',0)');
+
+    ctx.fillStyle = coreGrad;
+    ctx.shadowColor = '#00F0FF';
+    ctx.shadowBlur = 24;
+    ctx.beginPath();
+    ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 6. THOR ASGARDIAN THUNDERSTORM ENGINE
+  function renderThorThunderstormEngine(ctx, time, getColor, density, scale, showSecondary, bass) {
+    var tBlue = getColor(0.0);
+    var tWhite = getColor(0.35);
+    var tGold = getColor(0.65);
+
+    // Asgard Storm Clouds along the top
+    var cloudGrad = ctx.createLinearGradient(0, 0, 0, 60);
+    cloudGrad.addColorStop(0, 'rgba(' + tBlue.r + ',' + tBlue.g + ',' + tBlue.b + ',0.9)');
+    cloudGrad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = cloudGrad;
+    ctx.fillRect(0, 0, width, 60);
+
+    // Violent Lightning Bolts striking down to keyboard keys
+    var strikes = Math.floor(3 * density) + 1;
+    ctx.shadowColor = '#FFFFFF';
+    ctx.shadowBlur = 18;
+
+    for (var s = 0; s < strikes; s++) {
+      var strikeTime = (time * 4.0 + s * 2.3) % 3.0;
+      if (strikeTime < 0.45) {
+        var startX = (width / (strikes + 1)) * (s + 1) + Math.sin(time * 5.0) * 30;
+        ctx.strokeStyle = 'rgb(' + tWhite.r + ',' + tWhite.g + ',' + tWhite.b + ')';
+        ctx.lineWidth = (2.4 + bass * 3.0) * scale;
+
+        ctx.beginPath();
+        ctx.moveTo(startX, 0);
+        var lx = startX;
+        var ly = 0;
+        while (ly < height) {
+          lx += (Math.random() - 0.5) * 24;
+          ly += 12 + Math.random() * 18;
+          ctx.lineTo(lx, ly);
+        }
+        ctx.stroke();
+
+        // Ground Impact Sizzle
+        ctx.fillStyle = 'rgba(' + tGold.r + ',' + tGold.g + ',' + tGold.b + ',0.85)';
+        ctx.beginPath();
+        ctx.arc(lx, height - 10, 18 * scale, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  // 7. CAPTAIN AMERICA SHIELD RICOCHET ENGINE
+  function renderCaptainAmericaShieldEngine(ctx, time, getColor, density, scale, showSecondary) {
+    var sNavy = getColor(0.0);
+    var sRed = getColor(0.35);
+    var sSilver = getColor(0.65);
+
+    // Kinetic Physics Bounce on Canvas Walls
+    capShield.x += capShield.vx;
+    capShield.y += capShield.vy;
+    capShield.rotation += 0.08;
+
+    if (capShield.x < capShield.r || capShield.x > width - capShield.r) {
+      capShield.vx *= -1;
+      spawnTapRipple(capShield.x, capShield.y);
+    }
+    if (capShield.y < capShield.r || capShield.y > height - capShield.r) {
+      capShield.vy *= -1;
+      spawnTapRipple(capShield.x, capShield.y);
+    }
+
+    var sR = capShield.r * scale;
+
+    ctx.save();
+    ctx.translate(capShield.x, capShield.y);
+    ctx.rotate(capShield.rotation);
+    ctx.shadowColor = 'rgb(' + sRed.r + ',' + sRed.g + ',' + sRed.b + ')';
+    ctx.shadowBlur = 14;
+
+    // Outer Red Ring
+    ctx.fillStyle = 'rgb(' + sRed.r + ',' + sRed.g + ',' + sRed.b + ')';
+    ctx.beginPath();
+    ctx.arc(0, 0, sR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // White Ring
+    ctx.fillStyle = 'rgb(' + sSilver.r + ',' + sSilver.g + ',' + sSilver.b + ')';
+    ctx.beginPath();
+    ctx.arc(0, 0, sR * 0.75, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Inner Red Ring
+    ctx.fillStyle = 'rgb(' + sRed.r + ',' + sRed.g + ',' + sRed.b + ')';
+    ctx.beginPath();
+    ctx.arc(0, 0, sR * 0.50, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Blue Center Star Circle
+    ctx.fillStyle = 'rgb(' + sNavy.r + ',' + sNavy.g + ',' + sNavy.b + ')';
+    ctx.beginPath();
+    ctx.arc(0, 0, sR * 0.28, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Center Star
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    for (var i = 0; i < 5; i++) {
+      var a1 = (i / 5) * Math.PI * 2 - Math.PI / 2;
+      var a2 = a1 + Math.PI / 5;
+      var p1x = Math.cos(a1) * (sR * 0.25);
+      var p1y = Math.sin(a1) * (sR * 0.25);
+      var p2x = Math.cos(a2) * (sR * 0.10);
+      var p2y = Math.sin(a2) * (sR * 0.10);
+      if (i === 0) ctx.moveTo(p1x, p1y);
+      else ctx.lineTo(p1x, p1y);
+      ctx.lineTo(p2x, p2y);
+    }
+    ctx.closePath();
+    ctx.fill();
+
     ctx.restore();
   }
 
-  // 3D INFINITE CYBER GRID
-  function renderCyberGrid(ctx, horizonY, time, getColor) {
-    var gDensity = (window.gridDensity !== undefined ? window.gridDensity : 50) / 50.0;
-    var gCol = getColor(0.85);
+  // 8. CLASSIC OUTRUN 3D CYBER GRID ENGINE
+  function renderSynthwaveGridEngine(ctx, time, getColor, density, scale, showSecondary, bass, mid, bg) {
+    var horizonY = height * 0.5;
 
+    // Horizon Sun
+    var sunR = (36 + bass * 16) * scale;
+    var sunCol1 = getColor(0.75);
+    var sunCol2 = getColor(0.15);
+    var sunGrad = ctx.createLinearGradient(160, horizonY - sunR, 160, horizonY + sunR * 0.2);
+    sunGrad.addColorStop(0, 'rgb(' + sunCol1.r + ',' + sunCol1.g + ',' + sunCol1.b + ')');
+    sunGrad.addColorStop(1, 'rgb(' + sunCol2.r + ',' + sunCol2.g + ',' + sunCol2.b + ')');
+
+    ctx.save();
+    ctx.shadowColor = 'rgb(' + sunCol1.r + ',' + sunCol1.g + ',' + sunCol1.b + ')';
+    ctx.shadowBlur = 20;
+    ctx.beginPath();
+    ctx.arc(160, horizonY, Math.max(10, sunR), Math.PI, 0, false);
+    ctx.fillStyle = sunGrad;
+    ctx.fill();
+
+    // Slices
+    ctx.fillStyle = 'rgb(' + bg.r + ',' + bg.g + ',' + bg.b + ')';
+    for (var sl = 0; sl < 6; sl++) {
+      var slY = horizonY - sunR * 0.75 + sl * (sunR * 0.75 / 6);
+      ctx.fillRect(160 - sunR - 10, slY, (sunR + 10) * 2, 1.2 + sl * 0.6);
+    }
+    ctx.restore();
+
+    // 3D Grid
+    var gCol = getColor(0.85);
     ctx.save();
     ctx.lineWidth = 1.2;
     ctx.strokeStyle = 'rgba(' + gCol.r + ',' + gCol.g + ',' + gCol.b + ',0.85)';
     ctx.shadowColor = 'rgb(' + gCol.r + ',' + gCol.g + ',' + gCol.b + ')';
     ctx.shadowBlur = 6;
 
-    // Perspective Lines radiating from Horizon Center
-    var numV = Math.floor(12 * gDensity) + 4;
-    var vpX = width * 0.5;
+    var numV = Math.floor(12 * density) + 4;
     for (var i = -numV; i <= numV; i++) {
-      var bx = vpX + i * (width / numV) * 1.6;
+      var bx = 160 + i * (width / numV) * 1.6;
       ctx.beginPath();
-      ctx.moveTo(vpX, horizonY);
+      ctx.moveTo(160, horizonY);
       ctx.lineTo(bx, height);
       ctx.stroke();
     }
 
-    // Moving Horizontal Crossbars with 3D Exponential Compression
     var numH = 11;
     var gridOffset = (time * 0.8) % 1.0;
     for (var h = 0; h < numH; h++) {
       var frac = ((h + gridOffset) / numH);
       if (frac < 0 || frac > 1) continue;
-
       var curY = horizonY + Math.pow(frac, 2.3) * (height - horizonY);
-      var lineAlpha = Math.min(1.0, frac * 1.4);
-
-      ctx.strokeStyle = 'rgba(' + gCol.r + ',' + gCol.g + ',' + gCol.b + ',' + lineAlpha + ')';
+      ctx.strokeStyle = 'rgba(' + gCol.r + ',' + gCol.g + ',' + gCol.b + ',' + Math.min(1.0, frac * 1.4) + ')';
       ctx.beginPath();
       ctx.moveTo(0, curY);
       ctx.lineTo(width, curY);
       ctx.stroke();
     }
-
     ctx.restore();
   }
 
-  // INTERACTIVE KEYBOARD TAP RIPPLE & SPIDER WEB ENGINE
+  // TAP RIPPLES & WEB BLASTS
   function renderTapRipples(ctx, time) {
     for (var i = 0; i < MAX_RIPPLES; i++) {
       var rip = tapRipples[i];
@@ -675,13 +914,10 @@
       ctx.shadowBlur = 8;
 
       if (rip.style === 'Spider Web Blast') {
-        // SPIDER-MAN RADIAL WEB WITH CONCENTRIC SILK LOOPS
         var strands = 8;
         var rLen = rip.radius * 0.9;
         ctx.strokeStyle = 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + (rip.alpha * 0.9) + ')';
         ctx.lineWidth = 1.3;
-
-        // Radial Strands
         for (var s = 0; s < strands; s++) {
           var ang = (s / strands) * Math.PI * 2;
           ctx.beginPath();
@@ -689,8 +925,6 @@
           ctx.lineTo(rip.x + Math.cos(ang) * rLen, rip.y + Math.sin(ang) * rLen);
           ctx.stroke();
         }
-
-        // Concentric Web Rings
         var rings = 3;
         for (var rg = 1; rg <= rings; rg++) {
           var curR = rLen * (rg / rings);
@@ -706,42 +940,31 @@
         }
 
       } else if (rip.style === 'Bio-Electric Sparks') {
-        // MILES MORALES JAGGED BIO-ELECTRIC LIGHTNING
         ctx.strokeStyle = 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + rip.alpha + ')';
-        ctx.lineWidth = 1.5;
-        var arcs = 6;
-        for (var a = 0; a < arcs; a++) {
-          var baseAng = (a / arcs) * Math.PI * 2 + rip.seed;
-          var curX = rip.x;
-          var curY = rip.y;
+        ctx.lineWidth = 1.6;
+        for (var a = 0; a < 6; a++) {
+          var baseAng = (a / 6) * Math.PI * 2 + rip.seed;
+          var curX = rip.x, curY = rip.y;
           ctx.beginPath();
           ctx.moveTo(curX, curY);
-          var segments = 4;
-          for (var seg = 1; seg <= segments; seg++) {
-            var segDist = (rip.radius / segments) * seg;
+          for (var seg = 1; seg <= 4; seg++) {
+            var segDist = (rip.radius / 4) * seg;
             var jitter = (Math.sin(time * 30 + a * 5 + seg) * 12);
-            var nextX = rip.x + Math.cos(baseAng) * segDist + Math.sin(baseAng) * jitter;
-            var nextY = rip.y + Math.sin(baseAng) * segDist - Math.cos(baseAng) * jitter;
-            ctx.lineTo(nextX, nextY);
+            curX = rip.x + Math.cos(baseAng) * segDist + Math.sin(baseAng) * jitter;
+            curY = rip.y + Math.sin(baseAng) * segDist - Math.cos(baseAng) * jitter;
+            ctx.lineTo(curX, curY);
           }
           ctx.stroke();
         }
 
       } else if (rip.style === 'Concussive Shockwave') {
-        // HEAVY SHOCKWAVE DISK
         ctx.lineWidth = 3.5;
         ctx.strokeStyle = 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + rip.alpha + ')';
         ctx.beginPath();
         ctx.arc(rip.x, rip.y, rip.radius, 0, Math.PI * 2);
         ctx.stroke();
 
-        ctx.lineWidth = 1.0;
-        ctx.beginPath();
-        ctx.arc(rip.x, rip.y, Math.max(1, rip.radius - 8), 0, Math.PI * 2);
-        ctx.stroke();
-
       } else if (rip.style === 'Laser Crossbeams') {
-        // HORIZONTAL & VERTICAL CROSS LASERS
         ctx.lineWidth = 1.8;
         ctx.strokeStyle = 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + rip.alpha + ')';
         ctx.beginPath();
@@ -752,13 +975,11 @@
         ctx.stroke();
 
       } else {
-        // WATER RIPPLE (DEFAULT)
-        // Multiple concentric expanding rings like droplets in water
+        // Water Ripple (Default)
         for (var w = 0; w < 3; w++) {
           var wR = rip.radius - w * 12;
           if (wR > 0) {
-            var wAlpha = rip.alpha * (1 - w * 0.28);
-            ctx.strokeStyle = 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + wAlpha + ')';
+            ctx.strokeStyle = 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + (rip.alpha * (1 - w * 0.28)) + ')';
             ctx.lineWidth = 1.6;
             ctx.beginPath();
             ctx.arc(rip.x, rip.y, wR, 0, Math.PI * 2);
