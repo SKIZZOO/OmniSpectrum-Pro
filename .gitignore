@@ -7,6 +7,7 @@ $RECYCLE.BIN/
 
 # Temporary logs & node
 node_modules/
+package-lock.json
 *.log
 log_out.txt
 log_err.txt

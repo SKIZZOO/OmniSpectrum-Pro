@@ -84,12 +84,24 @@
 
 ---
 
+## 📦 Releases & Versioning Policy
+
+- **`v1.0` (Stable / Frozen)**:
+  - Preserved in [`releases/v1.0/`](file:///g:/AntiGraivty/Playground/releases/v1.0/) and as standalone effects `SpectraPulse Studio v1.0` & `OmniSpectrum Pro v1.0`.
+  - **Policy**: This release is permanently frozen. No subsequent edits or experiments may modify the `v1.0` release files.
+- **Future Development**:
+  - Any new features, experimental modes, or revisions must be versioned into separate targets (`v1.1`, `v2.0`, etc.) or dedicated feature branches.
+
+---
+
 ## 🚀 Installation & Usage
 
-1. Copy **`SpectraPulse Studio.html`** and **`SpectraPulse Studio.png`** into your SignalRGB user effects folder:
+1. Copy **`SpectraPulse Studio v1.0.html`** (or `SpectraPulse Studio.html`) and its corresponding `.png` into your SignalRGB user effects folder:
    ```
    %USERPROFILE%\Documents\WhirlwindFX\Effects\
    ```
+   *(Or into `Signal-x64\Effects\Dynamic\` to install as a native built-in effect).*
 2. Open or restart **SignalRGB**.
-3. Select **SpectraPulse Studio** from your installed library.
+3. Select **SpectraPulse Studio v1.0** (or **OmniSpectrum Pro v1.0**) from your installed library.
 4. Customize your visualizer mode, colors, geometry, and effects!
+
