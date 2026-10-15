@@ -23,7 +23,7 @@
   <meta property="volumeBoost" label="Audio Volume Boost" type="number" min="1" max="25" default="6" tooltip="Amplifies low volume or quiet audio sources (higher values make quiet songs punchy)" />
   <meta property="audioDecay" label="Audio Drop Speed" type="number" min="1" max="10" default="4" tooltip="How quickly power surges and audio meters return to baseline (1 = floaty dreamy decay, 10 = instantaneous snappy drop)" />
   <meta property="bassTrigger" label="Bass Drop Power Surge" type="boolean" default="1" tooltip="Surges visual energy, lightning strikes, unibeams, web bursts, and horizon sun flares on sub-bass drops" />
-  <meta property="bassSunPulse" label="Bass Sun and Core Flare" type="boolean" default="1" tooltip="Triggers dramatic horizon sun and reactor core expansion flares on sub-bass drops" />
+  <meta property="bassSunPulse" label="Synthwave Sun Bass Flare" type="boolean" default="1" tooltip="Triggers dramatic horizon retro sun expansion flares on sub-bass drops (Synthwave and Outrun presets)" />
   <meta property="bassRipple" label="Bass Beat Water Ripples" type="boolean" default="0" tooltip="Bass drops trigger expanding water ripples across the keyboard" />
 
   <!-- 4. Bass Beat Flash and Concert Strobe -->
@@ -43,9 +43,9 @@
   <meta property="engineSpeed" label="Animation and Travel Velocity" type="number" min="5" max="150" default="35" tooltip="Controls 3D grid flight speed, wave flow, and character animation velocity across all presets" />
   <meta property="engineDensity" label="Detail and Element Density" type="number" min="10" max="100" default="50" tooltip="Controls grid perspective lines, mountain ridges, telemetry rings, web strands, and lightning arcs" />
   <meta property="engineScale" label="Feature and Energy Scale" type="number" min="20" max="100" default="50" tooltip="Controls scale of horizon sun, arc reactor, shield radius, web emblem, and wave amplitude" />
-  <meta property="gridHeight" label="Horizon Vertical Elevation" type="number" min="20" max="80" default="50" tooltip="Vertical placement percentage of the horizon vanishing point" />
-  <meta property="mountainsOn" label="Wireframe Neon Mountains" type="boolean" default="1" tooltip="Renders procedural wireframe mountain silhouettes along the horizon" />
-  <meta property="starsOn" label="Cosmic Stars and Embers" type="boolean" default="1" tooltip="Renders twinkling background stars and rising neon embers" />
+  <meta property="gridHeight" label="Synthwave Horizon Elevation" type="number" min="20" max="80" default="50" tooltip="Vertical placement percentage of the horizon vanishing point (Synthwave and Outrun presets)" />
+  <meta property="mountainsOn" label="Synthwave Wireframe Mountains" type="boolean" default="1" tooltip="Renders procedural wireframe mountain silhouettes along the horizon (Synthwave and Outrun presets)" />
+  <meta property="starsOn" label="Synthwave Stars and Embers" type="boolean" default="1" tooltip="Renders twinkling background stars and rising cosmic embers (Synthwave and Outrun presets)" />
   <meta property="secondaryFX" label="Secondary Accents and Details" type="boolean" default="1" tooltip="Enables secondary details: rising embers, mountain ridges, spider-sense radar waves, telemetry brackets, sparks" />
 
   <!-- 6. Interactive Keyboard Tap Powers -->
@@ -589,10 +589,7 @@
     var scale = (window.engineScale !== undefined ? window.engineScale : 50) / 50.0;
     var showSecondary = window.secondaryFX !== undefined ? (window.secondaryFX !== false && window.secondaryFX !== 0 && window.secondaryFX !== '0') : true;
 
-    // 1. SynthWave 3D Perspective Cyber Grid & Horizon World (Active across ALL presets!)
-    renderSynthwaveGridEngine(ctx, animTime, getColor, density, scale, showSecondary, bassSmoothed, midSmoothed, bg, isBassKick, isCombat, isObsidian);
-
-    // 2. Preset Character & Wave Engine Layer (Overlayed into the 3D horizon!)
+    // Dedicated Visual Engine Dispatcher (Vaporwave effects disabled on other themes to eliminate overlap)
     if (tTheme === 'Sine Wave Ribbon') {
       renderSineWaveEngine(ctx, animTime, getColor, density, scale, showSecondary, bassSmoothed, midSmoothed, isBassKick, isCombat, isObsidian);
     } else if (tTheme === 'Spider-Man Classic') {
@@ -607,6 +604,9 @@
       renderThorThunderstormEngine(ctx, animTime, getColor, density, scale, showSecondary, bassSmoothed, midSmoothed, isBassKick, isCombat, isObsidian);
     } else if (tTheme === 'Captain America') {
       renderCaptainAmericaShieldEngine(ctx, animTime, getColor, density, scale, showSecondary, bassSmoothed, midSmoothed, isBassKick, isCombat, isObsidian);
+    } else {
+      // Outrun Synthwave, Sunset Vaporwave, Cyberpunk 2077, Miami Hotline, Custom Dual Gradient, Solid Color
+      renderSynthwaveGridEngine(ctx, animTime, getColor, density, scale, showSecondary, bassSmoothed, midSmoothed, bg, isBassKick, isCombat, isObsidian);
     }
 
     // High Energy Drop Strobe Flash
