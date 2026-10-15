@@ -1,0 +1,95 @@
+{
+  "id": "gigabyte-a520",
+  "name": "Gigabyte A520 AORUS ELITE",
+  "type": "motherboard",
+  "vendorId": 1165,
+  "productId": 22274,
+  "size": [
+    10,
+    10
+  ],
+  "defaultPosition": [
+    10,
+    20
+  ],
+  "defaultScale": 10,
+  "zones": [
+    {
+      "name": "Audio Path LED 1",
+      "pos": [
+        1,
+        7
+      ]
+    },
+    {
+      "name": "Audio Path LED 2",
+      "pos": [
+        1,
+        8
+      ]
+    },
+    {
+      "name": "Audio Path LED 3",
+      "pos": [
+        1,
+        9
+      ]
+    },
+    {
+      "name": "Chipset Heatsink 1",
+      "pos": [
+        7,
+        7
+      ]
+    },
+    {
+      "name": "Chipset Heatsink 2",
+      "pos": [
+        8,
+        7
+      ]
+    },
+    {
+      "name": "Chipset Heatsink 3",
+      "pos": [
+        7,
+        8
+      ]
+    },
+    {
+      "name": "Chipset Heatsink 4",
+      "pos": [
+        8,
+        8
+      ]
+    },
+    {
+      "name": "ARGB Header 1 (D_LED1)",
+      "pos": [
+        9,
+        1
+      ]
+    },
+    {
+      "name": "ARGB Header 2 (D_LED2)",
+      "pos": [
+        9,
+        9
+      ]
+    },
+    {
+      "name": "12V RGB Header 1",
+      "pos": [
+        1,
+        1
+      ]
+    },
+    {
+      "name": "12V RGB Header 2",
+      "pos": [
+        5,
+        9
+      ]
+    }
+  ]
+}

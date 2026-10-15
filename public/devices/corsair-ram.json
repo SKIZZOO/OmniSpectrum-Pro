@@ -1,0 +1,320 @@
+{
+  "id": "corsair-ram",
+  "name": "Corsair RGB DDR4 RAM (32GB)",
+  "type": "ram",
+  "size": [
+    4,
+    6
+  ],
+  "defaultPosition": [
+    45,
+    20
+  ],
+  "defaultScale": 8,
+  "sticks": [
+    {
+      "slot": 1,
+      "name": "DIMM #1 (8GB)",
+      "leds": [
+        {
+          "name": "Slot 1 LED 1",
+          "pos": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Slot 1 LED 2",
+          "pos": [
+            0,
+            0.5
+          ]
+        },
+        {
+          "name": "Slot 1 LED 3",
+          "pos": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "Slot 1 LED 4",
+          "pos": [
+            0,
+            1.5
+          ]
+        },
+        {
+          "name": "Slot 1 LED 5",
+          "pos": [
+            0,
+            2
+          ]
+        },
+        {
+          "name": "Slot 1 LED 6",
+          "pos": [
+            0,
+            2.5
+          ]
+        },
+        {
+          "name": "Slot 1 LED 7",
+          "pos": [
+            0,
+            3
+          ]
+        },
+        {
+          "name": "Slot 1 LED 8",
+          "pos": [
+            0,
+            3.5
+          ]
+        },
+        {
+          "name": "Slot 1 LED 9",
+          "pos": [
+            0,
+            4
+          ]
+        },
+        {
+          "name": "Slot 1 LED 10",
+          "pos": [
+            0,
+            4.5
+          ]
+        }
+      ]
+    },
+    {
+      "slot": 2,
+      "name": "DIMM #2 (8GB)",
+      "leds": [
+        {
+          "name": "Slot 2 LED 1",
+          "pos": [
+            1,
+            0
+          ]
+        },
+        {
+          "name": "Slot 2 LED 2",
+          "pos": [
+            1,
+            0.5
+          ]
+        },
+        {
+          "name": "Slot 2 LED 3",
+          "pos": [
+            1,
+            1
+          ]
+        },
+        {
+          "name": "Slot 2 LED 4",
+          "pos": [
+            1,
+            1.5
+          ]
+        },
+        {
+          "name": "Slot 2 LED 5",
+          "pos": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Slot 2 LED 6",
+          "pos": [
+            1,
+            2.5
+          ]
+        },
+        {
+          "name": "Slot 2 LED 7",
+          "pos": [
+            1,
+            3
+          ]
+        },
+        {
+          "name": "Slot 2 LED 8",
+          "pos": [
+            1,
+            3.5
+          ]
+        },
+        {
+          "name": "Slot 2 LED 9",
+          "pos": [
+            1,
+            4
+          ]
+        },
+        {
+          "name": "Slot 2 LED 10",
+          "pos": [
+            1,
+            4.5
+          ]
+        }
+      ]
+    },
+    {
+      "slot": 3,
+      "name": "DIMM #3 (8GB)",
+      "leds": [
+        {
+          "name": "Slot 3 LED 1",
+          "pos": [
+            2,
+            0
+          ]
+        },
+        {
+          "name": "Slot 3 LED 2",
+          "pos": [
+            2,
+            0.5
+          ]
+        },
+        {
+          "name": "Slot 3 LED 3",
+          "pos": [
+            2,
+            1
+          ]
+        },
+        {
+          "name": "Slot 3 LED 4",
+          "pos": [
+            2,
+            1.5
+          ]
+        },
+        {
+          "name": "Slot 3 LED 5",
+          "pos": [
+            2,
+            2
+          ]
+        },
+        {
+          "name": "Slot 3 LED 6",
+          "pos": [
+            2,
+            2.5
+          ]
+        },
+        {
+          "name": "Slot 3 LED 7",
+          "pos": [
+            2,
+            3
+          ]
+        },
+        {
+          "name": "Slot 3 LED 8",
+          "pos": [
+            2,
+            3.5
+          ]
+        },
+        {
+          "name": "Slot 3 LED 9",
+          "pos": [
+            2,
+            4
+          ]
+        },
+        {
+          "name": "Slot 3 LED 10",
+          "pos": [
+            2,
+            4.5
+          ]
+        }
+      ]
+    },
+    {
+      "slot": 4,
+      "name": "DIMM #4 (8GB)",
+      "leds": [
+        {
+          "name": "Slot 4 LED 1",
+          "pos": [
+            3,
+            0
+          ]
+        },
+        {
+          "name": "Slot 4 LED 2",
+          "pos": [
+            3,
+            0.5
+          ]
+        },
+        {
+          "name": "Slot 4 LED 3",
+          "pos": [
+            3,
+            1
+          ]
+        },
+        {
+          "name": "Slot 4 LED 4",
+          "pos": [
+            3,
+            1.5
+          ]
+        },
+        {
+          "name": "Slot 4 LED 5",
+          "pos": [
+            3,
+            2
+          ]
+        },
+        {
+          "name": "Slot 4 LED 6",
+          "pos": [
+            3,
+            2.5
+          ]
+        },
+        {
+          "name": "Slot 4 LED 7",
+          "pos": [
+            3,
+            3
+          ]
+        },
+        {
+          "name": "Slot 4 LED 8",
+          "pos": [
+            3,
+            3.5
+          ]
+        },
+        {
+          "name": "Slot 4 LED 9",
+          "pos": [
+            3,
+            4
+          ]
+        },
+        {
+          "name": "Slot 4 LED 10",
+          "pos": [
+            3,
+            4.5
+          ]
+        }
+      ]
+    }
+  ]
+}

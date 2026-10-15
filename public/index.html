@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SpectraPulse Studio - Ultimate RGB Suite</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+        </svg>
+      </div>
+      <div class="brand-title">SpectraPulse</div>
+      <div class="brand-badge">Studio Engine</div>
+    </div>
+
+    <nav class="main-tabs">
+      <button class="tab-btn active" data-tab="studio">
+        <span>🎨</span> Canvas Studio
+      </button>
+      <button class="tab-btn" data-tab="spatial">
+        <span>🖥️</span> Spatial LED Layout
+      </button>
+      <button class="tab-btn" data-tab="library">
+        <span>📚</span> Effect Library
+      </button>
+      <button class="tab-btn" data-tab="hardware">
+        <span>⚡</span> Hardware Link
+      </button>
+    </nav>
+
+    <div class="header-actions">
+      <div class="fps-counter" id="fpsDisplay">60 FPS</div>
+      <div class="status-pill" id="statusPill">
+        <div class="status-dot"></div>
+        <span id="statusText">Hardware Synced</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="app-body">
+
+    <!-- Left Controls Sidebar -->
+    <aside class="controls-sidebar" id="controlsSidebar">
+      <!-- Visualizer Mode -->
+      <div class="section-group">
+        <div class="section-title">Visualizer Engine</div>
+        <div class="control-item">
+          <div class="control-label">
+            <span>Visualizer Mode</span>
+          </div>
+          <select id="ctrl_visMode">
+            <option value="Spectrum Bars" selected>Spectrum Bars</option>
+            <option value="Center Wave">Center Wave</option>
+            <option value="Neon Galaxy">Neon Galaxy</option>
+            <option value="Matrix Rain">Matrix Rain</option>
+            <option value="Audio Starfield">Audio Starfield</option>
+            <option value="Audio Laser Show">Audio Laser Show</option>
+            <option value="Lava Metaballs">Lava Metaballs</option>
+            <option value="Geometric Tunnel">Geometric Tunnel</option>
+            <option value="Drop Strobe Flash">Drop Strobe Flash</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Color Palette -->
+      <div class="section-group">
+        <div class="section-title">Color Palette</div>
+        <div class="control-item">
+          <div class="control-label">
+            <span>Color Palette Theme</span>
+          </div>
+          <select id="ctrl_colorMode">
+            <option value="Spectra Glow" selected>Spectra Glow</option>
+            <option value="Cyberpunk Neon">Cyberpunk Neon</option>
+            <option value="Vaporwave Sunset">Vaporwave Sunset</option>
+            <option value="Toxic Matrix">Toxic Matrix</option>
+            <option value="Deep Space">Deep Space</option>
+            <option value="Solar Flare">Solar Flare</option>
+            <option value="Solid Color">Solid Color</option>
+          </select>
+        </div>
+
+        <div class="control-item">
+          <div class="control-label">
+            <span>Primary & Secondary Colors</span>
+          </div>
+          <div class="color-row">
+            <div class="color-input-wrap">
+              <input type="color" id="ctrl_color1" value="#00F0FF">
+              <span>Color 1</span>
+            </div>
+            <div class="color-input-wrap">
+              <input type="color" id="ctrl_color2" value="#FF007F">
+              <span>Color 2</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="control-item">
+          <div class="control-label">
+            <span>Dynamic Hue Cycling</span>
+            <span class="control-value" id="val_colorCycle">Off</span>
+          </div>
+          <input type="range" id="ctrl_colorCycle" min="0" max="1" step="1" value="0">
+        </div>
+
+        <div class="control-item">
+          <div class="control-label">
+            <span>Cycle Speed</span>
+            <span class="control-value" id="val_colorCycleSpeed">35</span>
+          </div>
+          <input type="range" id="ctrl_colorCycleSpeed" min="5" max="100" value="35">
+        </div>
+      </div>
+
+      <!-- Bass Beat Flash & Strobe -->
+      <div class="section-group">
+        <div class="section-title">Bass Beat Flash</div>
+        <div class="control-item">
+          <div class="control-label">
+            <span>Flash Style</span>
+          </div>
+          <select id="ctrl_bassFlashStyle">
+            <option value="Vignette Edge Pulse" selected>Vignette Edge Pulse</option>
+            <option value="Ambient Screen Fill">Ambient Screen Fill</option>
+            <option value="Radial Wave Blast">Radial Wave Blast</option>
+            <option value="Center Strobe Flare">Center Strobe Flare</option>
+            <option value="Dual Horizon Burst">Dual Horizon Burst</option>
+          </select>
+        </div>
+
+        <div class="control-item">
+          <div class="control-label">
+            <span>Flash Intensity</span>
+            <span class="control-value" id="val_bassFlashIntensity">60%</span>
+          </div>
+          <input type="range" id="ctrl_bassFlashIntensity" min="10" max="100" value="60">
+        </div>
+
+        <div class="control-item">
+          <div class="control-label">
+            <span>Screen Vibration (Shake)</span>
+            <span class="control-value" id="val_bassShake">0 (Off)</span>
+          </div>
+          <input type="range" id="ctrl_bassShake" min="0" max="1" step="1" value="0">
+        </div>
+      </div>
+
+      <!-- Audio Dynamics Tuning -->
+      <div class="section-group">
+        <div class="section-title">Audio Sensitivity</div>
+        <div class="control-item">
+          <div class="control-label">
+            <span>Audio Sensitivity</span>
+            <span class="control-value" id="val_barSens">45</span>
+          </div>
+          <input type="range" id="ctrl_barSens" min="10" max="100" value="45">
+        </div>
+
+        <div class="control-item">
+          <div class="control-label">
+            <span>Volume Boost</span>
+            <span class="control-value" id="val_volumeBoost">6x</span>
+          </div>
+          <input type="range" id="ctrl_volumeBoost" min="1" max="25" value="6">
+        </div>
+
+        <div class="control-item">
+          <div class="control-label">
+            <span>Decay Speed</span>
+            <span class="control-value" id="val_decay">4</span>
+          </div>
+          <input type="range" id="ctrl_decay" min="1" max="10" value="4">
+        </div>
+      </div>
+
+      <!-- Studio Smart Variations -->
+      <div class="section-group">
+        <div class="section-title">Studio Variation</div>
+        <div class="control-item">
+          <div class="control-label">
+            <span>Visual Density</span>
+            <span class="control-value" id="val_modeDensity">50%</span>
+          </div>
+          <input type="range" id="ctrl_modeDensity" min="10" max="100" value="50">
+        </div>
+
+        <div class="control-item">
+          <div class="control-label">
+            <span>Movement Speed</span>
+            <span class="control-value" id="val_modeSpeed">50%</span>
+          </div>
+          <input type="range" id="ctrl_modeSpeed" min="10" max="100" value="50">
+        </div>
+
+        <div class="control-item">
+          <div class="control-label">
+            <span>Thickness / Geometry</span>
+            <span class="control-value" id="val_modeThickness">50%</span>
+          </div>
+          <input type="range" id="ctrl_modeThickness" min="10" max="100" value="50">
+        </div>
+
+        <div class="control-item">
+          <div class="control-label">
+            <span>Variation Style</span>
+          </div>
+          <select id="ctrl_modeStyle">
+            <option value="Style A - Harmonic" selected>Style A - Harmonic</option>
+            <option value="Style B - Cybernetic">Style B - Cybernetic</option>
+            <option value="Style C - Deep Ambient">Style C - Deep Ambient</option>
+          </select>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Tab 1: Canvas Studio View -->
+    <div class="view-container active" id="view-studio">
+      <div class="canvas-wrapper">
+        <canvas id="effectCanvas" width="960" height="540"></canvas>
+      </div>
+    </div>
+
+    <!-- Tab 2: Spatial LED Layout View -->
+    <div class="view-container" id="view-spatial">
+      <div class="spatial-container">
+        <div class="spatial-toolbar">
+          <div style="font-weight: 600; font-size: 0.9rem; color: var(--accent-cyan);">
+            Spatial LED Coordinate Mapper (Drag & Position Devices)
+          </div>
+          <div style="font-size: 0.8rem; color: var(--text-muted);">
+            LEDs sample colors from the exact underlying canvas pixel coordinates
+          </div>
+        </div>
+        <div class="spatial-canvas-area" id="spatialArea">
+          <!-- Devices injected dynamically -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 3: Effect Library View -->
+    <div class="view-container" id="view-library">
+      <div class="library-grid" id="libraryGrid">
+        <!-- Effect cards loaded dynamically -->
+      </div>
+    </div>
+
+    <!-- Tab 4: Hardware Devices View -->
+    <div class="view-container" id="view-hardware">
+      <div style="padding: 30px; overflow-y: auto;">
+        <h2 style="margin-bottom: 20px; color: var(--accent-cyan);">Hardware Device Console</h2>
+        <div id="hardwareList" style="display: flex; flex-direction: column; gap: 16px;">
+          <!-- Hardware specs injected dynamically -->
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Bottom Real-time Audio EQ Visualizer Bar -->
+  <footer class="audio-bar">
+    <button class="audio-btn" id="audioToggleBtn">
+      <span>🎤</span> Listen System Audio
+    </button>
+    <canvas id="eqVisualizer" width="800" height="28"></canvas>
+    <div style="font-size: 0.75rem; color: var(--text-muted); font-family: monospace;" id="audioStatusText">
+      Procedural Wave Synth (Click button to enable Live Audio)
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

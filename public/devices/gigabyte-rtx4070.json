@@ -1,0 +1,44 @@
+{
+  "id": "gigabyte-rtx4070",
+  "name": "GIGABYTE GeForce RTX 4070 Gaming OC",
+  "type": "gpu",
+  "size": [
+    12,
+    4
+  ],
+  "defaultPosition": [
+    30,
+    45
+  ],
+  "defaultScale": 8,
+  "zones": [
+    {
+      "name": "Gigabyte Top Logo",
+      "pos": [
+        3,
+        0
+      ]
+    },
+    {
+      "name": "Fan Ring 1 (Left)",
+      "pos": [
+        2,
+        2
+      ]
+    },
+    {
+      "name": "Fan Ring 2 (Center)",
+      "pos": [
+        6,
+        2
+      ]
+    },
+    {
+      "name": "Fan Ring 3 (Right)",
+      "pos": [
+        10,
+        2
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "playground",
+  "version": "1.0.0",
+  "description": "> **Master Studio-Grade Audio Visualizer Suite** (`publisher=\"SpectraPulse\"`)",
+  "main": "test_spectrapulse.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SKIZZOO/OmniSpectrum-Pro.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/SKIZZOO/OmniSpectrum-Pro/issues"
+  },
+  "homepage": "https://github.com/SKIZZOO/OmniSpectrum-Pro#readme",
+  "dependencies": {
+    "node-hid": "^3.4.0",
+    "ws": "^8.22.0"
+  }
+}
