@@ -1,0 +1,1464 @@
+﻿<head>
+  <title>OmniSpectrum Pro</title>
+  <meta description="The ultimate studio-grade audio visualizer with 15 visual styles, audio reactivity toggle, dynamic color themes, custom dual gradient tinting, advanced bass beat flash effects, screen geometry transforms, and master performance tuning." />
+  <meta publisher="SpectraPulse" />
+
+  <meta property="visMode" label="Visualizer Mode" type="combobox" values="Spectrum Bars,Center Wave,Radial Pulse,Cyber Rain,Dual Mirror,Frequency Dots,Bass Shockwave,Audio Starfield,Matrix Stream,Vortex 3D,Electric Lightning,Plasma Firestorm,Laser Rave Show,Lava Metaballs,Hexagon Hive" default="Spectrum Bars" tooltip="Choose from 15 distinct audio animation visualizer styles" />
+  <meta property="audioOn" label="Audio Reactivity Toggle" type="boolean" default="1" tooltip="Turn audio reactivity ON to sync with music/mic, or OFF for smooth ambient flowing light show" />
+  <meta property="barSens" label="Sound Sensitivity" type="number" min="5" max="100" default="45" tooltip="Sensitivity multiplier for incoming audio frequencies" />
+  <meta property="volumeBoost" label="Volume Boost" type="number" min="1" max="25" default="6" tooltip="Amplification multiplier for quiet audio sources" />
+  <meta property="decay" label="Drop Speed" type="number" min="1" max="10" default="4" tooltip="How quickly bars and waves return to baseline" />
+
+  <meta property="colorMode" label="Color Theme" type="combobox" values="Spectra Glow,Cyberpunk,Neon Flame,Matrix Emerald,Electric Violet,Ice and Frost,Sunset Vaporwave,Rainbow Flow,Custom Dual Gradient,Solid Color" default="Spectra Glow" tooltip="Color palette theme for the visualizer" />
+  <meta property="color1" label="Primary Color" type="color" min="0" max="360" default="#00F0FF" tooltip="Primary color for custom palette and theme color blending" />
+  <meta property="color2" label="Secondary Color" type="color" min="0" max="360" default="#FF007F" tooltip="Secondary color for custom palette and theme color blending" />
+  <meta property="colorTint" label="Custom Color Influence" type="number" min="0" max="100" default="45" tooltip="Blend your custom Color 1 and Color 2 into ANY active theme (0% = pure theme, 100% = full custom colors)" />
+  <meta property="bgColor" label="Background Color" type="color" min="0" max="360" default="#000000" tooltip="Background canvas color" />
+  <meta property="colorCycle" label="Dynamic Color Cycle" type="boolean" default="0" tooltip="Smoothly animates and shifts colors through the spectrum over time" />
+  <meta property="colorCycleSpeed" label="Color Cycle Speed" type="number" min="5" max="100" default="35" tooltip="Speed of dynamic spectrum color cycling" />
+
+  <meta property="bassPulse" label="Bass Beat Flash" type="boolean" default="1" tooltip="Dynamic visual flash triggered on heavy sub-bass hits" />
+  <meta property="bassFlashColor" label="Bass Flash Custom Color" type="color" min="0" max="360" default="#00F0FF" tooltip="Custom color for the bass beat flash" />
+  <meta property="bassFlashMode" label="Bass Flash Color Source" type="combobox" values="Custom Color,Primary Color,Secondary Color,White Hot,Rainbow Flow" default="Primary Color" tooltip="Color source engine for the bass beat flash" />
+  <meta property="bassFlashStyle" label="Bass Flash Effect Style" type="combobox" values="Vignette Edge Pulse,Ambient Screen Fill,Radial Wave Blast,Center Strobe Flare,Dual Horizon Burst" default="Vignette Edge Pulse" tooltip="Visual effect style for sub-bass beat flashes" />
+  <meta property="bassFlashIntensity" label="Bass Flash Intensity" type="number" min="10" max="100" default="60" tooltip="Brightness and opacity multiplier for bass beat flash" />
+
+  <meta property="bassShake" label="Bass Screen Shake" type="boolean" default="0" tooltip="Screen vibration and impact shake on heavy bass drops" />
+  <meta property="shakeIntensity" label="Screen Shake Intensity" type="number" min="10" max="100" default="50" tooltip="Vibration magnitude on sub-bass impact drops" />
+  <meta property="strobeMode" label="Drop Strobe Flash" type="boolean" default="0" tooltip="High-energy concert rave strobe flashes when audio peaks drop" />
+  <meta property="strobeColor" label="Strobe Flash Color" type="color" min="0" max="360" default="#FFFFFF" tooltip="Custom flash color for the high-energy drop strobe" />
+  <meta property="strobeColorSource" label="Strobe Color Mode" type="combobox" values="Custom Color,Primary Color,Secondary Color,White Hot,Rainbow Strobe" default="White Hot" tooltip="Color selection engine for concert rave strobe flashes" />
+  <meta property="strobeIntensity" label="Strobe Brightness" type="number" min="10" max="100" default="70" tooltip="Peak brightness of the concert rave strobe" />
+  <meta property="glowBloom" label="Neon Glow Bloom" type="boolean" default="1" tooltip="Renders a soft ambient glow halo around active visuals" />
+  <meta property="glowRadius" label="Glow Bloom Radius" type="number" min="2" max="20" default="8" tooltip="Blur spread radius for neon glow bloom" />
+
+  <meta property="screenZoom" label="Screen Zoom Scale" type="number" min="25" max="300" default="100" tooltip="Zoom in or zoom out of the visualizer (25% = far out, 100% = normal, 300% = ultra zoom)" />
+  <meta property="screenPosX" label="Screen Shift Horizontal X" type="number" min="-150" max="150" default="0" tooltip="Move screen sides left (negative) or right (positive)" />
+  <meta property="screenPosY" label="Screen Shift Vertical Y" type="number" min="-100" max="100" default="0" tooltip="Move screen up (negative) or down (positive)" />
+  <meta property="screenStretchX" label="Screen Stretch Width X" type="number" min="25" max="250" default="100" tooltip="Stretch or compress screen sides horizontally" />
+  <meta property="screenStretchY" label="Screen Stretch Height Y" type="number" min="25" max="250" default="100" tooltip="Stretch or compress screen vertically" />
+  <meta property="screenRotation" label="Screen Tilt Rotation" type="number" min="-180" max="180" default="0" tooltip="Rotate or tilt the entire visual (-180 to +180 degrees)" />
+  <meta property="screenMirrorH" label="Screen Horizontal Flip" type="boolean" default="0" tooltip="Flips the entire visualizer horizontally" />
+  <meta property="screenMirrorV" label="Screen Vertical Flip" type="boolean" default="0" tooltip="Flips the entire visualizer vertically" />
+
+  <meta property="modeDensity" label="Mode Density and Scale" type="number" min="10" max="100" default="50" tooltip="Controls density, bar/star count, ring amount, or particle density for whichever mode is selected" />
+  <meta property="modeSpeed" label="Mode Motion Speed" type="number" min="10" max="100" default="50" tooltip="Controls motion velocity, laser sweep, twist speed, or fall speed for whichever mode is selected" />
+  <meta property="modeThickness" label="Mode Detail and Thickness" type="number" min="10" max="100" default="50" tooltip="Controls geometry thickness, wave amplitude, beam width, or element sizing for whichever mode is selected" />
+  <meta property="modeSecondary" label="Mode Secondary FX Accent" type="boolean" default="1" tooltip="Toggles secondary accents (peak caps, floor reflections, sparks, embers, flares, etc.) for whichever mode is selected" />
+  <meta property="modeStyle" label="Mode Accent Variation" type="combobox" values="Style A - Harmonic,Style B - High Energy,Style C - Deep Ambient" default="Style A - Harmonic" tooltip="Toggles aesthetic variations (geometry shapes, particle styles, render curves) for whichever mode is selected" />
+</head>
+
+<body style="margin: 0; padding: 0; background: #000; overflow: hidden">
+  <canvas id="exCanvas" width="320" height="200"></canvas>
+</body>
+
+<script>
+  console.clear();
+
+  var canvas, ctx;
+  var width = 320;
+  var height = 200;
+
+  var MAX_BARS = 64;
+  var barsData = new Float32Array(MAX_BARS);
+  var peaksData = new Float32Array(MAX_BARS);
+  var peakVelData = new Float32Array(MAX_BARS);
+  var targetsData = new Float32Array(MAX_BARS);
+
+  var animTime = 0;
+  var lastTick = Date.now();
+  var bassSmoothed = 0;
+  var isReady = false;
+
+  // Cached Hex Color Parser (Zero allocation in update loop)
+  var _hexCache = {};
+  function hexToRgb(hex) {
+    if (!hex || typeof hex !== 'string' || hex.charCodeAt(0) !== 35) {
+      return { r: 0, g: 240, b: 255 };
+    }
+    var cached = _hexCache[hex];
+    if (cached) return cached;
+    var c = hex.substring(1);
+    if (c.length === 3) c = c[0] + c[0] + c[1] + c[1] + c[2] + c[2];
+    var num = parseInt(c, 16);
+    if (isNaN(num)) cached = { r: 0, g: 240, b: 255 };
+    else cached = { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+    _hexCache[hex] = cached;
+    return cached;
+  }
+
+  // Pre-allocated Particle Pools
+  var MAX_RAIN = 96;
+  var rainDrops = [];
+  for (var r = 0; r < MAX_RAIN; r++) {
+    rainDrops.push({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      speed: 1.2 + Math.random() * 2.8,
+      len: 8 + Math.random() * 16,
+      fIdx: Math.floor(Math.random() * MAX_BARS)
+    });
+  }
+
+  var MAX_STARS = 150;
+  var stars = [];
+  for (var s = 0; s < MAX_STARS; s++) {
+    stars.push({
+      x: (Math.random() - 0.5) * 400,
+      y: (Math.random() - 0.5) * 300,
+      z: 1 + Math.random() * 300,
+      pz: 300,
+      fIdx: Math.floor(Math.random() * MAX_BARS)
+    });
+  }
+
+  var MAX_SHOCKWAVES = 8;
+  var shockwaves = [];
+  for (var swi = 0; swi < MAX_SHOCKWAVES; swi++) {
+    shockwaves.push({ active: false, r: 0, maxR: 180, alpha: 0, speed: 0 });
+  }
+
+  var MAX_STREAM_COLS = 48;
+  var streamCols = [];
+  for (var sc = 0; sc < MAX_STREAM_COLS; sc++) {
+    streamCols.push({
+      y: Math.random() * height,
+      speed: 1 + Math.random() * 2.5,
+      fIdx: sc
+    });
+  }
+
+  var MAX_EMBERS = 60;
+  var embers = [];
+  for (var eb = 0; eb < MAX_EMBERS; eb++) {
+    embers.push({
+      x: Math.random() * width,
+      y: height + Math.random() * 40,
+      vx: (Math.random() - 0.5) * 1.5,
+      vy: 1.5 + Math.random() * 3.5,
+      size: 1.5 + Math.random() * 3.0,
+      fIdx: Math.floor(Math.random() * MAX_BARS)
+    });
+  }
+
+  var MAX_BALLS = 18;
+  var metaballs = [];
+  for (var mb = 0; mb < MAX_BALLS; mb++) {
+    metaballs.push({
+      x: 40 + Math.random() * (width - 80),
+      y: 40 + Math.random() * (height - 80),
+      vx: (Math.random() - 0.5) * 45 + 15,
+      vy: (Math.random() - 0.5) * 45 + 15,
+      fIdx: mb * 3
+    });
+  }
+
+  function onEngineReady() {
+    canvas = document.getElementById("exCanvas");
+    if (canvas) {
+      ctx = canvas.getContext("2d");
+      isReady = true;
+    }
+    window.requestAnimationFrame(update);
+  }
+
+  setTimeout(function() {
+    if (!isReady) onEngineReady();
+  }, 350);
+
+  // Fast HSL to RGB conversion
+  function hslToRgb(h, s, l) {
+    if (s === 0) {
+      var v = (l * 255 + 0.5) | 0;
+      return { r: v, g: v, b: v };
+    }
+    var q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+    var p = 2 * l - q;
+    function hue2rgb(t) {
+      if (t < 0) t += 1;
+      if (t > 1) t -= 1;
+      if (t < 1/6) return p + (q - p) * 6 * t;
+      if (t < 1/2) return q;
+      if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+      return p;
+    }
+    return {
+      r: (hue2rgb(h + 1/3) * 255 + 0.5) | 0,
+      g: (hue2rgb(h) * 255 + 0.5) | 0,
+      b: (hue2rgb(h - 1/3) * 255 + 0.5) | 0
+    };
+  }
+
+  // Linear Hue Rotation Matrix parameters (computed per-frame for Dynamic Color Cycle)
+  var rotMat = { active: false, rr: 1, rg: 0, rb: 0, gr: 0, gg: 1, gb: 0, br: 0, bg: 0, bb: 1 };
+  function updateHueRotationMatrix(angleRad) {
+    if (angleRad === 0) {
+      rotMat.active = false;
+      return;
+    }
+    rotMat.active = true;
+    var cosA = Math.cos(angleRad);
+    var sinA = Math.sin(angleRad);
+    rotMat.rr = 0.213 + cosA * 0.787 - sinA * 0.213;
+    rotMat.rg = 0.715 - cosA * 0.715 - sinA * 0.715;
+    rotMat.rb = 0.072 - cosA * 0.072 + sinA * 0.928;
+    rotMat.gr = 0.213 - cosA * 0.213 + sinA * 0.143;
+    rotMat.gg = 0.715 + cosA * 0.285 + sinA * 0.140;
+    rotMat.gb = 0.072 - cosA * 0.072 - sinA * 0.283;
+    rotMat.br = 0.213 - cosA * 0.213 - sinA * 0.787;
+    rotMat.bg = 0.715 - cosA * 0.715 + sinA * 0.715;
+    rotMat.bb = 0.072 + cosA * 0.928 + sinA * 0.072;
+  }
+
+  // Studio Palette Engine
+  function getPaletteColor(normPos, normHeight, theme, c1, c2, rbPhase, tintAmount) {
+    if (normHeight < 0) normHeight = 0; else if (normHeight > 1) normHeight = 1;
+    if (normPos < 0) normPos = 0; else if (normPos > 1) normPos = 1;
+
+    var baseR = 0, baseG = 0, baseB = 0;
+
+    switch (theme) {
+      case "Spectra Glow":
+        if (normHeight < 0.65) {
+          var t = normHeight * 1.53846;
+          baseR = (c1.r + (c2.r - c1.r) * t + 0.5) | 0;
+          baseG = (c1.g + (c2.g - c1.g) * t + 0.5) | 0;
+          baseB = (c1.b + (c2.b - c1.b) * t + 0.5) | 0;
+        } else {
+          var t = (normHeight - 0.65) * 2.85714;
+          var tFactor = t * 0.9;
+          baseR = (c2.r + (255 - c2.r) * tFactor + 0.5) | 0;
+          baseG = (c2.g + (255 - c2.g) * tFactor + 0.5) | 0;
+          baseB = (c2.b + (255 - c2.b) * tFactor + 0.5) | 0;
+        }
+        break;
+
+      case "Neon Flame":
+        if (normHeight < 0.35) {
+          var t = normHeight * 2.85714;
+          baseR = (180 + t * 75 + 0.5) | 0;
+          baseG = (t * 60 + 0.5) | 0;
+          baseB = 0;
+        } else if (normHeight < 0.75) {
+          var t = (normHeight - 0.35) * 2.5;
+          baseR = 255;
+          baseG = (60 + t * 180 + 0.5) | 0;
+          baseB = 0;
+        } else {
+          var t = (normHeight - 0.75) * 4.0;
+          baseR = 255;
+          baseG = 255;
+          baseB = (t * 230 + 0.5) | 0;
+        }
+        break;
+
+      case "Matrix Emerald":
+        baseG = (90 + normHeight * 165 + 0.5) | 0;
+        baseR = (normHeight * 80 + 0.5) | 0;
+        baseB = (normHeight * 80 + 0.5) | 0;
+        break;
+
+      case "Electric Violet":
+        baseR = (80 + normHeight * 175 + 0.5) | 0;
+        baseG = (normHeight * 60 + 0.5) | 0;
+        baseB = 255;
+        break;
+
+      case "Ice and Frost":
+        baseR = (normHeight * 220 + 0.5) | 0;
+        baseG = (100 + normHeight * 155 + 0.5) | 0;
+        baseB = 255;
+        break;
+
+      case "Sunset Vaporwave":
+        if (normHeight < 0.5) {
+          var t = normHeight * 2.0;
+          baseR = (160 + t * 95 + 0.5) | 0;
+          baseG = (t * 80 + 0.5) | 0;
+          baseB = (220 - t * 100 + 0.5) | 0;
+        } else {
+          var t = (normHeight - 0.5) * 2.0;
+          baseR = 255;
+          baseG = (80 + t * 160 + 0.5) | 0;
+          baseB = ((1 - t) * 120 + 0.5) | 0;
+        }
+        break;
+
+      case "Rainbow Flow":
+        var hue = ((rbPhase + normPos * 360) % 360) / 360;
+        var rgb = hslToRgb(hue, 1.0, 0.55);
+        baseR = rgb.r;
+        baseG = rgb.g;
+        baseB = rgb.b;
+        break;
+
+      case "Custom Dual Gradient":
+        baseR = (c1.r + (c2.r - c1.r) * normHeight + 0.5) | 0;
+        baseG = (c1.g + (c2.g - c1.g) * normHeight + 0.5) | 0;
+        baseB = (c1.b + (c2.b - c1.b) * normHeight + 0.5) | 0;
+        break;
+
+      case "Solid Color":
+        baseR = c1.r;
+        baseG = c1.g;
+        baseB = c1.b;
+        break;
+
+      case "Cyberpunk":
+      default:
+        baseR = (normHeight * 255 + 0.5) | 0;
+        baseG = ((1.0 - normHeight) * 235 + 0.5) | 0;
+        baseB = 255;
+        break;
+    }
+
+    // Blend custom colors if influence is set and not pure custom modes
+    if (theme !== "Custom Dual Gradient" && theme !== "Solid Color" && theme !== "Spectra Glow" && tintAmount > 0) {
+      var customR = c1.r + (c2.r - c1.r) * normHeight;
+      var customG = c1.g + (c2.g - c1.g) * normHeight;
+      var customB = c1.b + (c2.b - c1.b) * normHeight;
+      var alpha = tintAmount * 0.01;
+      var invAlpha = 1.0 - alpha;
+      baseR = (baseR * invAlpha + customR * alpha + 0.5) | 0;
+      baseG = (baseG * invAlpha + customG * alpha + 0.5) | 0;
+      baseB = (baseB * invAlpha + customB * alpha + 0.5) | 0;
+    }
+
+    // Ultra-fast Hue Rotation (0 object allocations)
+    if (rotMat.active) {
+      var oR = (baseR * rotMat.rr + baseG * rotMat.rg + baseB * rotMat.rb + 0.5) | 0;
+      var oG = (baseR * rotMat.gr + baseG * rotMat.gg + baseB * rotMat.gb + 0.5) | 0;
+      var oB = (baseR * rotMat.br + baseG * rotMat.bg + baseB * rotMat.bb + 0.5) | 0;
+      baseR = oR < 0 ? 0 : (oR > 255 ? 255 : oR);
+      baseG = oG < 0 ? 0 : (oG > 255 ? 255 : oG);
+      baseB = oB < 0 ? 0 : (oB > 255 ? 255 : oB);
+    }
+
+    return "rgb(" + baseR + "," + baseG + "," + baseB + ")";
+  }
+
+  function update() {
+    var now = Date.now();
+    var dt = Math.min(0.1, (now - lastTick) / 1000);
+    lastTick = now;
+    animTime += dt;
+
+    if (!ctx) {
+      canvas = document.getElementById("exCanvas");
+      if (canvas) ctx = canvas.getContext("2d");
+      if (!ctx) {
+        window.requestAnimationFrame(update);
+        return;
+      }
+    }
+
+    // Safe bound parameters
+    var _vis = (typeof visMode !== 'undefined') ? visMode : 'Spectrum Bars';
+    var _audio = (typeof audioOn !== 'undefined') ? Boolean(Number(audioOn)) : true;
+    var _sens = (typeof barSens !== 'undefined') ? Number(barSens) : 45;
+    var _boost = (typeof volumeBoost !== 'undefined') ? Number(volumeBoost) : 6;
+    var _decay = (typeof decay !== 'undefined') ? Number(decay) : 4;
+
+    var _thm = (typeof colorMode !== 'undefined') ? colorMode : 'Spectra Glow';
+    var _c1Hex = (typeof color1 !== 'undefined') ? color1 : '#00F0FF';
+    var _c2Hex = (typeof color2 !== 'undefined') ? color2 : '#FF007F';
+    var _cTint = (typeof colorTint !== 'undefined') ? Number(colorTint) : 45;
+    var _bgHex = (typeof bgColor !== 'undefined') ? bgColor : '#000000';
+    var _cycle = (typeof colorCycle !== 'undefined') ? Boolean(Number(colorCycle)) : false;
+    var _cycleSpeed = (typeof colorCycleSpeed !== 'undefined') ? Number(colorCycleSpeed) : 35;
+
+    // Bass Beat Flash options
+    var _bPulse = (typeof bassPulse !== 'undefined') ? Boolean(Number(bassPulse)) : true;
+    var _bfHex = (typeof bassFlashColor !== 'undefined') ? bassFlashColor : '#00F0FF';
+    var _bfMode = (typeof bassFlashMode !== 'undefined') ? bassFlashMode : 'Primary Color';
+    var _bfStyle = (typeof bassFlashStyle !== 'undefined') ? bassFlashStyle : 'Vignette Edge Pulse';
+    var _bfInt = (typeof bassFlashIntensity !== 'undefined') ? Number(bassFlashIntensity) : 60;
+
+    // Bass Shake, Strobe, and Bloom options
+    var _shake = (typeof bassShake !== 'undefined') ? Boolean(Number(bassShake)) : false;
+    var _shakeInt = (typeof shakeIntensity !== 'undefined') ? Number(shakeIntensity) : 50;
+    var _strobe = (typeof strobeMode !== 'undefined') ? Boolean(Number(strobeMode)) : false;
+    var _strobeHex = (typeof strobeColor !== 'undefined') ? strobeColor : '#FFFFFF';
+    var _strobeSource = (typeof strobeColorSource !== 'undefined') ? strobeColorSource : 'White Hot';
+    var _strobeInt = (typeof strobeIntensity !== 'undefined') ? Number(strobeIntensity) : 70;
+    var _glow = (typeof glowBloom !== 'undefined') ? Boolean(Number(glowBloom)) : true;
+    var _glowRad = (typeof glowRadius !== 'undefined') ? Math.min(20, Math.max(2, Number(glowRadius))) : 8;
+
+    // Screen Geometry, Sides, Pan & Zoom options
+    var _zoom = (typeof screenZoom !== 'undefined') ? Math.max(25, Math.min(300, Number(screenZoom))) : 100;
+    var _posX = (typeof screenPosX !== 'undefined') ? Number(screenPosX) : 0;
+    var _posY = (typeof screenPosY !== 'undefined') ? Number(screenPosY) : 0;
+    var _stretchX = (typeof screenStretchX !== 'undefined') ? Math.max(25, Math.min(250, Number(screenStretchX))) : 100;
+    var _stretchY = (typeof screenStretchY !== 'undefined') ? Math.max(25, Math.min(250, Number(screenStretchY))) : 100;
+    var _rot = (typeof screenRotation !== 'undefined') ? Number(screenRotation) : 0;
+    var _flipH = (typeof screenMirrorH !== 'undefined') ? Boolean(Number(screenMirrorH)) : false;
+    var _flipV = (typeof screenMirrorV !== 'undefined') ? Boolean(Number(screenMirrorV)) : false;
+
+    // Studio Smart Controls mapping
+    var _uDensity = (typeof modeDensity !== 'undefined') ? Number(modeDensity) : 50;
+    var _uSpeed = (typeof modeSpeed !== 'undefined') ? Number(modeSpeed) : 50;
+    var _uThickness = (typeof modeThickness !== 'undefined') ? Number(modeThickness) : 50;
+    var _uSecondary = (typeof modeSecondary !== 'undefined') ? Boolean(Number(modeSecondary)) : true;
+    var _uStyle = (typeof modeStyle !== 'undefined') ? modeStyle : 'Style A - Harmonic';
+
+    // Cached parsed colors
+    var c1 = hexToRgb(_c1Hex);
+    var c2 = hexToRgb(_c2Hex);
+    var bg = hexToRgb(_bgHex);
+    var bfCol = hexToRgb(_bfHex);
+    var stCol = hexToRgb(_strobeHex);
+
+    // Compute Dynamic Color Cycle Rotation Matrix once per frame
+    if (_cycle) {
+      var cycleAngle = (animTime * (_cycleSpeed * 0.02857) * Math.PI * 2) % (Math.PI * 2);
+      updateHueRotationMatrix(cycleAngle);
+    } else {
+      updateHueRotationMatrix(0);
+    }
+
+    // Dynamic mode-specific tuning
+    var _barCount = Math.round(12 + (_uDensity / 100) * 52);
+    var _barGap = Math.max(0, Math.round((1.0 - _uThickness / 100) * 6));
+    var _curve = (_uStyle.indexOf('Style B') !== -1) ? 'Segmented LED' : (_uStyle.indexOf('Style C') !== -1) ? 'Rounded Neon' : 'Solid Block';
+    var _showTop = _uSecondary;
+    var _pStyle = (_uStyle.indexOf('Style B') !== -1) ? 'Energy Sparks' : (_uStyle.indexOf('Style C') !== -1) ? 'Glowing Orbs' : 'Horizontal Bars';
+    var _topColor = _c1Hex;
+    var _reflect = _uSecondary;
+
+    var _vRings = Math.round(8 + (_uDensity / 100) * 24);
+    var _vShape = (_uStyle.indexOf('Style B') !== -1) ? 'Hexagon' : (_uStyle.indexOf('Style C') !== -1) ? 'Circle' : 'Octagon';
+    var _vSpd = Math.round(10 + (_uSpeed / 100) * 90);
+    var _vDepth = Math.round(20 + (_uThickness / 100) * 80);
+    var _vRails = _uSecondary;
+    var _vEye = Math.round(4 + (_uThickness / 100) * 16);
+
+    var _lBolts = Math.round(3 + (_uDensity / 100) * 9);
+    var _lJitter = Math.round(10 + (_uSpeed / 100) * 40);
+    var _lSparks = _uSecondary;
+    var _lFloor = _uSecondary;
+
+    var _lasers = Math.round(2 + (_uDensity / 100) * 8);
+    var _lSweep = Math.round(30 + (_uThickness / 100) * 60);
+    var _lSpeed = Math.round(10 + (_uSpeed / 100) * 90);
+    var _lWidth = Math.round(1 + (_uThickness / 100) * 8);
+    var _lSplash = _uSecondary;
+
+    var _rCount = Math.round(16 + (_uDensity / 100) * 80);
+    var _rSpeed = Math.round(10 + (_uSpeed / 100) * 50);
+    var _rLen = Math.round(8 + (_uThickness / 100) * 22);
+    var _rSplash = _uSecondary;
+
+    var _pLayers = Math.round(1 + (_uDensity / 100) * 3);
+    var _pHeight = 0.3 + (_uThickness / 100) * 0.7;
+    var _pTurb = Math.round(10 + (_uSpeed / 100) * 50);
+    var _pEmbers = _uSecondary ? Math.round(10 + (_uDensity / 100) * 40) : 0;
+    var _pEmSpeed = Math.round(10 + (_uSpeed / 100) * 40);
+
+    var _sStars = Math.round(30 + (_uDensity / 100) * 120);
+    var _sWarp = Math.round(15 + (_uSpeed / 100) * 85);
+    var _sFov = Math.round(80 + (_uThickness / 100) * 160);
+    var _sFlare = _uSecondary;
+
+    var _swSpikes = Math.round(12 + (_uDensity / 100) * 36);
+    var _swSpeed = Math.round(60 + (_uSpeed / 100) * 180);
+    var _swWidth = Math.round(1 + (_uThickness / 100) * 7);
+    var _swOrb = Math.round(10 + (_uThickness / 100) * 30);
+
+    var _radSpokes = Math.round(16 + (_uDensity / 100) * 32);
+    var _radCore = Math.round(10 + (_uThickness / 100) * 25);
+    var _radWidth = Math.round(1 + (_uThickness / 100) * 7);
+    var _radDots = _uSecondary;
+
+    var _mbBalls = Math.round(4 + (_uDensity / 100) * 14);
+    var _mbRadius = Math.round(8 + (_uThickness / 100) * 22);
+    var _mbSpeed = Math.round(10 + (_uSpeed / 100) * 70);
+    var _mbSun = _uSecondary;
+
+    var _hCols = Math.round(4 + (_uDensity / 100) * 8);
+    var _hRows = Math.round(3 + (_uDensity / 100) * 5);
+    var _hSize = Math.round(10 + (_uThickness / 100) * 20);
+    var _hEdge = Math.max(1, Math.round((_uThickness / 100) * 4));
+    var _hFill = _uSecondary;
+
+    var _wAmp = 0.15 + (_uThickness / 100) * 0.65;
+    var _wPoints = Math.round(16 + (_uDensity / 100) * 48);
+    var _wBeam = _uSecondary;
+
+    var _mCols = Math.round(16 + (_uDensity / 100) * 32);
+    var _mSpeed = (_uSpeed / 50);
+
+    // Audio frequency acquisition or procedural wave synthesis
+    var curCount = _barCount;
+    var bassHit = 0;
+
+    if (_audio) {
+      var isSignalRGB = (typeof engine !== 'undefined');
+      var rawFreqs = null;
+      var bassSum = 0;
+
+      if (isSignalRGB && engine.audio && engine.audio.freq) {
+        try {
+          rawFreqs = new Uint8Array(engine.audio.freq);
+          var bLimit = Math.min(10, rawFreqs.length);
+          for (var b = 0; b < bLimit; b++) {
+            bassSum += rawFreqs[b];
+          }
+        } catch(e) {
+          rawFreqs = null;
+        }
+      }
+
+      if (!isSignalRGB && !rawFreqs) {
+        rawFreqs = new Uint8Array(200);
+        var simBass = Math.pow(Math.max(0, Math.sin(animTime * 4.2)), 5);
+        for (var f = 0; f < 200; f++) {
+          var wave = Math.sin(animTime * 3 + f * 0.25) * 0.35 + 0.35;
+          var bKick = (1 - f / 200) * simBass * 240;
+          rawFreqs[f] = Math.max(0, Math.min(255, wave * 140 + bKick));
+        }
+        bassSum = simBass * 240 * 10;
+      }
+
+      var bassRatio = (bassSum / (10 * 255)) * (_boost / 5);
+      bassHit = Math.max(0, bassRatio - 0.45) * 2.2;
+      if (isNaN(bassHit)) bassHit = 0;
+      bassSmoothed += (bassHit - bassSmoothed) * 0.25;
+      if (isNaN(bassSmoothed)) bassSmoothed = 0;
+
+      var totalBins = rawFreqs ? rawFreqs.length : 200;
+      var sensMul = (_sens / 30) * (_boost / 5);
+
+      for (var i = 0; i < curCount; i++) {
+        var p0 = Math.pow(i / curCount, 1.55);
+        var p1 = Math.pow((i + 1) / curCount, 1.55);
+        var startBin = Math.floor(p0 * totalBins);
+        var endBin = Math.max(startBin + 1, Math.floor(p1 * totalBins));
+        if (endBin > totalBins) endBin = totalBins;
+
+        var maxVal = 0;
+        if (rawFreqs) {
+          for (var b = startBin; b < endBin; b++) {
+            if (rawFreqs[b] > maxVal) maxVal = rawFreqs[b];
+          }
+        }
+
+        var norm = (maxVal / 255) * sensMul;
+        targetsData[i] = norm > 1.0 ? 1.0 : (norm < 0 ? 0 : norm);
+      }
+    } else {
+      // Audio Reactivity OFF: hypnotic generative wave synthesizer
+      var speedMod = (_uSpeed / 50);
+      for (var i = 0; i < curCount; i++) {
+        var wave1 = Math.sin((animTime * speedMod * 2.2) + (i / curCount) * Math.PI * 2) * 0.35 + 0.45;
+        var wave2 = Math.cos((animTime * speedMod * 3.1) - (i / curCount) * Math.PI * 3) * 0.25;
+        var wave3 = Math.sin((animTime * speedMod * 1.1) + i * 0.2) * 0.15;
+        var val = wave1 + wave2 + wave3;
+        targetsData[i] = val < 0.08 ? 0.08 : (val > 1.0 ? 1.0 : val);
+      }
+      bassHit = Math.pow(Math.max(0, Math.sin(animTime * speedMod * 2.5)), 4) * 0.55;
+      bassSmoothed += (bassHit - bassSmoothed) * 0.2;
+    }
+
+    // Dynamic rise/drop gravity interpolation
+    var dropSpeed = (0.015 + (_decay / 10) * 0.06) * (dt * 60);
+    var riseSpeed = 0.35 + (_uSpeed / 100) * 0.25;
+    var rainbowPhase = (animTime * 40) % 360;
+
+    for (var i = 0; i < curCount; i++) {
+      var target = targetsData[i];
+      if (target >= barsData[i]) {
+        barsData[i] += (target - barsData[i]) * riseSpeed;
+      } else {
+        var nH = barsData[i] - dropSpeed;
+        barsData[i] = nH < 0 ? 0 : nH;
+      }
+
+      if (barsData[i] >= peaksData[i]) {
+        peaksData[i] = barsData[i];
+        peakVelData[i] = 0;
+      } else {
+        peakVelData[i] += 0.0025 * (dt * 60);
+        var nP = peaksData[i] - peakVelData[i];
+        peaksData[i] = nP < 0 ? 0 : nP;
+      }
+    }
+
+    // Trigger pooled Bass Shockwave on drop hits
+    if (bassHit > 0.4 && _vis === "Bass Shockwave") {
+      var canTrigger = true;
+      for (var swi = 0; swi < MAX_SHOCKWAVES; swi++) {
+        if (shockwaves[swi].active && shockwaves[swi].r < 30) {
+          canTrigger = false;
+          break;
+        }
+      }
+      if (canTrigger) {
+        for (var swi = 0; swi < MAX_SHOCKWAVES; swi++) {
+          if (!shockwaves[swi].active) {
+            shockwaves[swi].active = true;
+            shockwaves[swi].r = 5;
+            shockwaves[swi].maxR = 180;
+            shockwaves[swi].alpha = 1.0;
+            shockwaves[swi].speed = _swSpeed + bassHit * 80;
+            break;
+          }
+        }
+      }
+    }
+
+    // Canvas save & screen shake
+    ctx.save();
+    if (_shake && bassHit > 0.22) {
+      var shakeMag = bassHit * 4.5 * (_shakeInt / 50);
+      ctx.translate((Math.random() - 0.5) * shakeMag, (Math.random() - 0.5) * shakeMag);
+    }
+
+    // Clear canvas
+    ctx.fillStyle = "rgb(" + bg.r + "," + bg.g + "," + bg.b + ")";
+    ctx.fillRect(-width * 2, -height * 2, width * 5, height * 5);
+
+    // ==========================================
+    // BASS BEAT FLASH SUITE
+    // ==========================================
+    if (_bPulse && bassSmoothed > 0.04) {
+      var flashR = c1.r, flashG = c1.g, flashB = c1.b;
+      if (_bfMode === "Custom Color") {
+        flashR = bfCol.r; flashG = bfCol.g; flashB = bfCol.b;
+      } else if (_bfMode === "Secondary Color") {
+        flashR = c2.r; flashG = c2.g; flashB = c2.b;
+      } else if (_bfMode === "White Hot") {
+        flashR = 255; flashG = 255; flashB = 255;
+      } else if (_bfMode === "Rainbow Flow") {
+        var rf = hslToRgb((animTime * 0.8) % 1.0, 1.0, 0.6);
+        flashR = rf.r; flashG = rf.g; flashB = rf.b;
+      }
+
+      var baseAlpha = Math.min(0.7, bassSmoothed * (_bfInt / 100) * 0.85);
+
+      if (_bfStyle === "Vignette Edge Pulse") {
+        var vGrad = ctx.createRadialGradient(width / 2, height / 2, 35, width / 2, height / 2, Math.max(width, height) * 0.72);
+        vGrad.addColorStop(0, "rgba(" + flashR + "," + flashG + "," + flashB + ",0)");
+        vGrad.addColorStop(1, "rgba(" + flashR + "," + flashG + "," + flashB + "," + baseAlpha + ")");
+        ctx.fillStyle = vGrad;
+        ctx.fillRect(-width, -height, width * 3, height * 3);
+      } else if (_bfStyle === "Radial Wave Blast") {
+        var blastR = Math.max(1, bassSmoothed * 150);
+        var bGrad = ctx.createRadialGradient(width / 2, height / 2, 0.1, width / 2, height / 2, blastR);
+        bGrad.addColorStop(0, "rgba(" + flashR + "," + flashG + "," + flashB + "," + baseAlpha + ")");
+        bGrad.addColorStop(0.7, "rgba(" + flashR + "," + flashG + "," + flashB + "," + (baseAlpha * 0.45) + ")");
+        bGrad.addColorStop(1, "rgba(" + flashR + "," + flashG + "," + flashB + ",0)");
+        ctx.fillStyle = bGrad;
+        ctx.beginPath();
+        ctx.arc(width / 2, height / 2, blastR, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (_bfStyle === "Center Strobe Flare") {
+        var flareH = 8 + bassSmoothed * 24;
+        var fGrad = ctx.createLinearGradient(0, height / 2 - flareH, 0, height / 2 + flareH);
+        fGrad.addColorStop(0, "rgba(" + flashR + "," + flashG + "," + flashB + ",0)");
+        fGrad.addColorStop(0.5, "rgba(" + flashR + "," + flashG + "," + flashB + "," + baseAlpha + ")");
+        fGrad.addColorStop(1, "rgba(" + flashR + "," + flashG + "," + flashB + ",0)");
+        ctx.fillStyle = fGrad;
+        ctx.fillRect(-width, height / 2 - flareH, width * 3, flareH * 2);
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.globalAlpha = Math.min(1.0, baseAlpha * 1.5);
+        ctx.fillRect(-width, height / 2 - 1, width * 3, 2);
+        ctx.globalAlpha = 1.0;
+      } else if (_bfStyle === "Dual Horizon Burst") {
+        var hH = 12 + bassSmoothed * 22;
+        var topGrad = ctx.createLinearGradient(0, 0, 0, hH);
+        topGrad.addColorStop(0, "rgba(" + flashR + "," + flashG + "," + flashB + "," + baseAlpha + ")");
+        topGrad.addColorStop(1, "rgba(" + flashR + "," + flashG + "," + flashB + ",0)");
+        ctx.fillStyle = topGrad;
+        ctx.fillRect(-width, 0, width * 3, hH);
+
+        var btmGrad = ctx.createLinearGradient(0, height, 0, height - hH);
+        btmGrad.addColorStop(0, "rgba(" + flashR + "," + flashG + "," + flashB + "," + baseAlpha + ")");
+        btmGrad.addColorStop(1, "rgba(" + flashR + "," + flashG + "," + flashB + ",0)");
+        ctx.fillStyle = btmGrad;
+        ctx.fillRect(-width, height - hH, width * 3, hH);
+      } else {
+        // Ambient Screen Fill
+        ctx.fillStyle = "rgba(" + flashR + "," + flashG + "," + flashB + "," + (baseAlpha * 0.5) + ")";
+        ctx.fillRect(-width, -height, width * 3, height * 3);
+      }
+    }
+
+    // High-Energy Concert Rave Drop Strobe
+    if (_strobe && bassHit > 0.65) {
+      var sAlpha = Math.min(0.85, (_strobeInt / 100) * 0.85);
+      var stR = 255, stG = 255, stB = 255;
+      if (_strobeSource === "Custom Color") {
+        stR = stCol.r; stG = stCol.g; stB = stCol.b;
+      } else if (_strobeSource === "Primary Color") {
+        stR = c1.r; stG = c1.g; stB = c1.b;
+      } else if (_strobeSource === "Secondary Color") {
+        stR = c2.r; stG = c2.g; stB = c2.b;
+      } else if (_strobeSource === "Rainbow Strobe") {
+        var rst = hslToRgb((animTime * 1.5) % 1.0, 1.0, 0.6);
+        stR = rst.r; stG = rst.g; stB = rst.b;
+      }
+      ctx.fillStyle = "rgba(" + stR + "," + stG + "," + stB + "," + sAlpha + ")";
+      ctx.fillRect(-width * 2, -height * 2, width * 5, height * 5);
+    }
+
+    // Neon Glow Bloom Setup
+    if (_glow) {
+      ctx.shadowBlur = _glowRad;
+      ctx.shadowColor = "rgb(" + c1.r + "," + c1.g + "," + c1.b + ")";
+    } else {
+      ctx.shadowBlur = 0;
+    }
+
+    // ==========================================
+    // SCREEN GEOMETRY, SIDES, PAN & ZOOM TRANSFORM
+    // ==========================================
+    ctx.save();
+    var midX = width / 2;
+    var midY = height / 2;
+
+    ctx.translate(midX + _posX, midY + _posY);
+
+    if (_rot !== 0) {
+      ctx.rotate((_rot * Math.PI) / 180);
+    }
+
+    var sX = (_zoom / 100) * (_stretchX / 100) * (_flipH ? -1 : 1);
+    var sY = (_zoom / 100) * (_stretchY / 100) * (_flipV ? -1 : 1);
+    ctx.scale(sX, sY);
+
+    ctx.translate(-midX, -midY);
+
+    // Helpers
+    function drawPeakTopper(px, py, pw) {
+      if (!_showTop) return;
+      ctx.fillStyle = _topColor;
+      if (_pStyle === "Glowing Orbs") {
+        ctx.beginPath();
+        var orbRad = Math.max(1.5, Math.min(pw * 0.5, 2.5));
+        ctx.arc(px + pw * 0.5, py, orbRad, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (_pStyle === "Energy Sparks") {
+        ctx.fillRect(px + pw * 0.5 - 2, py - 1, 4, 2);
+        ctx.fillRect(px + pw * 0.5 - 1, py - 2, 2, 4);
+      } else {
+        ctx.fillRect(px, py - 1, pw, 2);
+      }
+    }
+
+    function drawEqualizerBar(bx, by, bw, bh, colorStr) {
+      ctx.fillStyle = colorStr;
+      if (_curve === "Segmented LED") {
+        var segH = 4;
+        var segGap = 1.5;
+        var totalSteps = Math.floor(bh / (segH + segGap));
+        for (var s = 0; s < totalSteps; s++) {
+          var sy = by + bh - (s + 1) * (segH + segGap);
+          ctx.fillRect(bx, sy, bw, segH);
+        }
+      } else if (_curve === "Rounded Neon") {
+        var radius = Math.min(bw * 0.5, bh * 0.5, 4);
+        if (radius < 0) radius = 0;
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect(bx, by, bw, bh, [radius, radius, 0, 0]);
+        } else {
+          ctx.rect(bx, by, bw, bh);
+        }
+        ctx.fill();
+      } else {
+        ctx.fillRect(bx, by, bw, bh);
+      }
+    }
+
+    // ==========================================
+    // 15 STUDIO VISUALIZER MODES
+    // ==========================================
+
+    // 1. SPECTRUM BARS
+    if (_vis === "Spectrum Bars") {
+      var totalGaps = (curCount - 1) * _barGap;
+      var barW = Math.max(1, (width - totalGaps) / curCount);
+      var maxH = height - 20;
+
+      for (var i = 0; i < curCount; i++) {
+        var half = curCount / 2;
+        var srcIdx = (i < half) ? Math.floor((1 - (i / half)) * (curCount - 1)) : Math.floor(((i - half) / half) * (curCount - 1));
+        srcIdx = srcIdx < 0 ? 0 : (srcIdx >= curCount ? curCount - 1 : srcIdx);
+
+        var hVal = barsData[srcIdx] * maxH;
+        var pVal = peaksData[srcIdx] * maxH;
+        var x = i * (barW + _barGap);
+        var y = height - hVal - 4;
+
+        var color = getPaletteColor(srcIdx / curCount, barsData[srcIdx], _thm, c1, c2, rainbowPhase, _cTint);
+        drawEqualizerBar(x, y, barW, hVal, color);
+
+        if (_reflect && hVal > 4) {
+          var refH = Math.min(10, hVal * 0.25);
+          ctx.fillStyle = "rgba(" + c1.r + "," + c1.g + "," + c1.b + ",0.2)";
+          ctx.fillRect(x, height - 2, barW, refH);
+        }
+
+        if (pVal > 2) {
+          drawPeakTopper(x, height - pVal - 6, barW);
+        }
+      }
+
+      ctx.fillStyle = "rgba(" + c1.r + "," + c1.g + "," + c1.b + ",0.35)";
+      ctx.fillRect(0, height - 3, width, 2);
+    }
+
+    // 2. CENTER WAVE
+    else if (_vis === "Center Wave") {
+      var centerY = height / 2;
+      var step = width / (_wPoints - 1);
+      var wavePhase = animTime * (_uSpeed * 0.05);
+
+      ctx.beginPath();
+      ctx.moveTo(0, centerY);
+
+      for (var i = 0; i < _wPoints; i++) {
+        var srcIdx = Math.floor(Math.abs(i - _wPoints / 2) * 2);
+        srcIdx = srcIdx < 0 ? 0 : (srcIdx >= curCount ? curCount - 1 : srcIdx);
+        var amp = barsData[srcIdx] * (height * _wAmp);
+        if (_uStyle.indexOf('Style B') !== -1) {
+          amp += Math.sin(wavePhase + i * 0.3) * 6;
+        }
+        ctx.lineTo(i * step, centerY - amp);
+      }
+
+      for (var i = _wPoints - 1; i >= 0; i--) {
+        var srcIdx = Math.floor(Math.abs(i - _wPoints / 2) * 2);
+        srcIdx = srcIdx < 0 ? 0 : (srcIdx >= curCount ? curCount - 1 : srcIdx);
+        var amp = barsData[srcIdx] * (height * _wAmp);
+        if (_uStyle.indexOf('Style B') !== -1) {
+          amp += Math.sin(wavePhase + i * 0.3) * 6;
+        }
+        ctx.lineTo(i * step, centerY + amp);
+      }
+
+      ctx.closePath();
+      var grad = ctx.createLinearGradient(0, 0, width, 0);
+      grad.addColorStop(0, getPaletteColor(0, 0.8, _thm, c1, c2, rainbowPhase, _cTint));
+      grad.addColorStop(0.5, getPaletteColor(0.5, 0.8, _thm, c1, c2, rainbowPhase, _cTint));
+      grad.addColorStop(1, getPaletteColor(1, 0.8, _thm, c1, c2, rainbowPhase, _cTint));
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      if (_wBeam) {
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, centerY);
+        ctx.lineTo(width, centerY);
+        ctx.stroke();
+      }
+    }
+
+    // 3. RADIAL PULSE
+    else if (_vis === "Radial Pulse") {
+      var cx = width / 2;
+      var cy = height / 2;
+      var maxR = Math.min(cx, cy) - 10;
+      var angleStep = (Math.PI * 2) / _radSpokes;
+      var coreR = _radCore + bassSmoothed * 16;
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
+      ctx.fillStyle = getPaletteColor(0.2, 0.7, _thm, c1, c2, rainbowPhase, _cTint);
+      ctx.fill();
+
+      for (var s = 0; s < _radSpokes; s++) {
+        var ang = s * angleStep - Math.PI / 2;
+        if (_uStyle.indexOf('Style C') !== -1) {
+          ang += Math.sin(animTime * (_uSpeed * 0.04) + s * 0.1) * 0.2;
+        }
+        var srcIdx = Math.floor((s / _radSpokes) * curCount);
+        srcIdx = srcIdx < 0 ? 0 : (srcIdx >= curCount ? curCount - 1 : srcIdx);
+        var spokeH = barsData[srcIdx] * (maxR - coreR);
+        var peakH = peaksData[srcIdx] * (maxR - coreR);
+
+        var x1 = cx + Math.cos(ang) * coreR;
+        var y1 = cy + Math.sin(ang) * coreR;
+        var x2 = cx + Math.cos(ang) * (coreR + spokeH);
+        var y2 = cy + Math.sin(ang) * (coreR + spokeH);
+
+        var color = getPaletteColor(s / _radSpokes, barsData[srcIdx], _thm, c1, c2, rainbowPhase, _cTint);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = _radWidth;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        if (_radDots && peakH > 3) {
+          var px = cx + Math.cos(ang) * (coreR + peakH + 3);
+          var py = cy + Math.sin(ang) * (coreR + peakH + 3);
+          ctx.fillStyle = _topColor;
+          ctx.beginPath();
+          ctx.arc(px, py, 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    // 4. CYBER RAIN
+    else if (_vis === "Cyber Rain") {
+      var speedMod = (_rSpeed / 20);
+      var slant = (_uStyle.indexOf('Style B') !== -1) ? 0.35 : 0;
+
+      for (var r = 0; r < _rCount; r++) {
+        var p = rainDrops[r];
+        var fIndex = p.fIdx % curCount;
+        var energy = barsData[fIndex];
+
+        p.y += p.speed * (1 + energy * 3.8 + bassSmoothed * 2.0) * speedMod;
+        p.x += slant * p.speed * speedMod * 4;
+
+        if (p.y > height + _rLen || p.x > width + 20) {
+          p.y = -_rLen;
+          p.x = Math.random() * width - (slant ? 40 : 0);
+          p.fIdx = Math.floor(Math.random() * curCount);
+        }
+
+        var col = getPaletteColor(p.x / width, energy, _thm, c1, c2, rainbowPhase, _cTint);
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1.6 + energy * 2.0;
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(p.x + slant * _rLen, p.y + _rLen * (1 + energy * 1.4));
+        ctx.stroke();
+
+        if (_rSplash && p.y >= height - 8 && energy > 0.35) {
+          ctx.strokeStyle = _topColor;
+          ctx.beginPath();
+          ctx.ellipse(p.x, height - 2, 6 * energy, 2 * energy, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // 5. DUAL MIRROR
+    else if (_vis === "Dual Mirror") {
+      var totalGaps = (curCount - 1) * _barGap;
+      var barW = Math.max(1, (width - totalGaps) / curCount);
+      var halfH = (height / 2) - 8;
+
+      for (var i = 0; i < curCount; i++) {
+        var half = curCount / 2;
+        var srcIdx = (i < half) ? Math.floor((1 - (i / half)) * (curCount - 1)) : Math.floor(((i - half) / half) * (curCount - 1));
+        srcIdx = srcIdx < 0 ? 0 : (srcIdx >= curCount ? curCount - 1 : srcIdx);
+
+        var hVal = barsData[srcIdx] * halfH;
+        var pVal = peaksData[srcIdx] * halfH;
+        var x = i * (barW + _barGap);
+
+        var color = getPaletteColor(srcIdx / curCount, barsData[srcIdx], _thm, c1, c2, rainbowPhase, _cTint);
+        ctx.fillStyle = color;
+
+        ctx.fillRect(x, 0, barW, hVal);
+        ctx.fillRect(x, height - hVal, barW, hVal);
+
+        if (_uSecondary && pVal > 2) {
+          drawPeakTopper(x, pVal + 2, barW);
+          drawPeakTopper(x, height - pVal - 4, barW);
+        }
+      }
+
+      ctx.fillStyle = "rgba(255,255,255,0.4)";
+      ctx.fillRect(0, (height / 2) - 1, width, 2);
+    }
+
+    // 6. FREQUENCY DOTS
+    else if (_vis === "Frequency Dots") {
+      var step = width / (curCount - 1);
+      var dotBaseRad = 2.5 * (_uThickness / 50);
+
+      for (var i = 0; i < curCount; i++) {
+        var half = curCount / 2;
+        var srcIdx = Math.floor(Math.abs(i - half) * 2);
+        srcIdx = srcIdx < 0 ? 0 : (srcIdx >= curCount ? curCount - 1 : srcIdx);
+
+        var hVal = barsData[srcIdx] * (height - 30);
+        var x = i * step;
+        var y = height - 15 - hVal;
+        var radius = dotBaseRad + barsData[srcIdx] * 5.0;
+
+        var color = getPaletteColor(srcIdx / curCount, barsData[srcIdx], _thm, c1, c2, rainbowPhase, _cTint);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        if (_uStyle.indexOf('Style B') !== -1) {
+          // Diamond energy nodes
+          ctx.moveTo(x, y - radius);
+          ctx.lineTo(x + radius, y);
+          ctx.lineTo(x, y + radius);
+          ctx.lineTo(x - radius, y);
+          ctx.closePath();
+        } else {
+          ctx.arc(x, y, radius, 0, Math.PI * 2);
+        }
+        ctx.fill();
+
+        ctx.strokeStyle = "rgba(" + c1.r + "," + c1.g + "," + c1.b + ",0.25)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x, height);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+
+        if (_showTop) {
+          var pY = height - 15 - (peaksData[srcIdx] * (height - 30));
+          drawPeakTopper(x - 2, pY - 3, 4);
+        }
+      }
+    }
+
+    // 7. BASS SHOCKWAVE
+    else if (_vis === "Bass Shockwave") {
+      var cx = width / 2;
+      var cy = height / 2;
+
+      for (var swi = 0; swi < MAX_SHOCKWAVES; swi++) {
+        var sw = shockwaves[swi];
+        if (!sw.active) continue;
+
+        sw.r += sw.speed * dt;
+        sw.alpha -= dt * 1.5;
+
+        if (sw.alpha <= 0 || sw.r >= sw.maxR) {
+          sw.active = false;
+          continue;
+        }
+
+        var colRatio = (sw.r / sw.maxR);
+        var color = getPaletteColor(colRatio, 0.8, _thm, c1, c2, rainbowPhase, _cTint);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = Math.max(1, _swWidth * sw.alpha);
+        ctx.beginPath();
+        ctx.arc(cx, cy, sw.r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      var finalOrb = _swOrb + bassSmoothed * 24;
+      ctx.beginPath();
+      ctx.arc(cx, cy, finalOrb, 0, Math.PI * 2);
+      ctx.fillStyle = getPaletteColor(0.5, 0.8, _thm, c1, c2, rainbowPhase, _cTint);
+      ctx.fill();
+
+      if (_uSecondary) {
+        var angStep = (Math.PI * 2) / _swSpikes;
+        for (var k = 0; k < _swSpikes; k++) {
+          var ang = k * angStep;
+          var srcIdx = Math.floor((k / _swSpikes) * curCount);
+          srcIdx = srcIdx < 0 ? 0 : (srcIdx >= curCount ? curCount - 1 : srcIdx);
+          var spikeLen = barsData[srcIdx] * 42;
+          var x1 = cx + Math.cos(ang) * (finalOrb + 4);
+          var y1 = cy + Math.sin(ang) * (finalOrb + 4);
+          var x2 = cx + Math.cos(ang) * (finalOrb + 4 + spikeLen);
+          var y2 = cy + Math.sin(ang) * (finalOrb + 4 + spikeLen);
+
+          ctx.strokeStyle = getPaletteColor(k / _swSpikes, barsData[srcIdx], _thm, c1, c2, rainbowPhase, _cTint);
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // 8. AUDIO STARFIELD
+    else if (_vis === "Audio Starfield") {
+      var cx = width / 2;
+      var cy = height / 2;
+      var warpVelocity = (30 + _sWarp * 2 + bassSmoothed * 300);
+
+      for (var s = 0; s < _sStars; s++) {
+        var st = stars[s];
+        var fIndex = st.fIdx % curCount;
+        var energy = barsData[fIndex];
+
+        st.pz = st.z;
+        st.z -= (warpVelocity * dt) * (1 + energy * 2);
+
+        if (st.z <= 2) {
+          st.z = 300;
+          st.pz = 300;
+          st.x = (Math.random() - 0.5) * 400;
+          st.y = (Math.random() - 0.5) * 300;
+          st.fIdx = Math.floor(Math.random() * curCount);
+        }
+
+        var px = cx + (st.x / st.z) * _sFov;
+        var py = cy + (st.y / st.z) * (_sFov * 0.625);
+        var prevX = cx + (st.x / st.pz) * _sFov;
+        var prevY = cy + (st.y / st.pz) * (_sFov * 0.625);
+
+        if (px >= 0 && px < width && py >= 0 && py < height) {
+          var normDist = Math.min(1.0, Math.sqrt(st.x * st.x + st.y * st.y) / 250);
+          var col = getPaletteColor(normDist, energy, _thm, c1, c2, rainbowPhase, _cTint);
+
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 1 + (1 - st.z / 300) * (2 + energy * 3);
+          ctx.beginPath();
+          ctx.moveTo(prevX, prevY);
+          ctx.lineTo(px, py);
+          ctx.stroke();
+
+          if (_sFlare && energy > 0.4 && st.z < 100) {
+            ctx.fillStyle = "#FFFFFF";
+            ctx.beginPath();
+            ctx.arc(px, py, 2 + energy * 2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+    }
+
+    // 9. MATRIX STREAM
+    else if (_vis === "Matrix Stream") {
+      var colWidth = width / _mCols;
+      var blockW = Math.max(2, Math.round(4 * (_uThickness / 50)));
+
+      for (var sc = 0; sc < _mCols; sc++) {
+        var colObj = streamCols[sc];
+        var fIndex = colObj.fIdx % curCount;
+        var energy = barsData[fIndex];
+
+        colObj.y += colObj.speed * (1 + energy * 4.0 + bassSmoothed * 2.0) * _mSpeed;
+        if (colObj.y > height + 40) {
+          colObj.y = -20;
+          colObj.fIdx = Math.floor(Math.random() * curCount);
+        }
+
+        var x = sc * colWidth + colWidth / 2;
+        var col = getPaletteColor(sc / _mCols, energy, _thm, c1, c2, rainbowPhase, _cTint);
+
+        if (_uSecondary) {
+          ctx.fillStyle = _topColor;
+          ctx.fillRect(x - blockW * 0.5, colObj.y, blockW, blockW * 1.5);
+        }
+
+        ctx.fillStyle = col;
+        var trailLen = 8 + Math.floor(energy * 24 * (_uThickness / 50));
+        for (var t = 1; t <= trailLen; t++) {
+          var ty = colObj.y - t * 6;
+          if (ty >= 0 && ty < height) {
+            ctx.globalAlpha = Math.max(0.1, 1 - (t / trailLen));
+            ctx.fillRect(x - blockW * 0.5, ty, blockW, blockW);
+          }
+        }
+        ctx.globalAlpha = 1.0;
+      }
+    }
+
+    // 10. VORTEX 3D (Bounds Safe & Optimized)
+    else if (_vis === "Vortex 3D") {
+      var cx = width / 2;
+      var cy = height / 2;
+      var sides = (_vShape === 'Hexagon') ? 6 : (_vShape === 'Circle') ? 16 : 8;
+      var vortexRot = animTime * (_vSpd * 0.05);
+
+      for (var r = _vRings; r >= 1; r--) {
+        var z = r + (animTime * 4.0) % 1.0;
+        var scale = (120 + _vDepth * 2) / (z + 2.0);
+        var fIdx = Math.min(curCount - 1, Math.floor(((r - 1) / _vRings) * curCount));
+        var energy = barsData[fIdx];
+        var radius = scale * (12 + energy * 32 + bassSmoothed * 24);
+        var rot = vortexRot + r * 0.22;
+
+        var color = getPaletteColor(r / _vRings, energy, _thm, c1, c2, rainbowPhase, _cTint);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = Math.max(1, 3.2 - (z / _vRings) * 2.0 + energy * 2.2);
+
+        ctx.beginPath();
+        for (var s = 0; s <= sides; s++) {
+          var ang = rot + (s * Math.PI * 2) / sides;
+          var vx = cx + Math.cos(ang) * radius;
+          var vy = cy + Math.sin(ang) * (radius * 0.75);
+          if (s === 0) ctx.moveTo(vx, vy);
+          else ctx.lineTo(vx, vy);
+        }
+        ctx.stroke();
+
+        if (_vRails && (r % 2 === 0)) {
+          ctx.strokeStyle = "rgba(" + c1.r + "," + c1.g + "," + c1.b + ",0.2)";
+          ctx.lineWidth = 1;
+          for (var s = 0; s < sides; s += 2) {
+            var ang = rot + (s * Math.PI * 2) / sides;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx + Math.cos(ang) * radius, cy + Math.sin(ang) * (radius * 0.75));
+            ctx.stroke();
+          }
+        }
+      }
+
+      var finalEye = _vEye + bassSmoothed * 18;
+      ctx.beginPath();
+      ctx.arc(cx, cy, finalEye, 0, Math.PI * 2);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fill();
+    }
+
+    // 11. ELECTRIC LIGHTNING
+    else if (_vis === "Electric Lightning") {
+      var nodeDist = width / (_lBolts + 1);
+      for (var n = 0; n < _lBolts; n++) {
+        var fIdx = Math.floor((n / _lBolts) * curCount);
+        fIdx = fIdx < 0 ? 0 : (fIdx >= curCount ? curCount - 1 : fIdx);
+        var energy = barsData[fIdx];
+        var x0 = (n + 1) * nodeDist;
+        var y0 = height - 8;
+        var x1 = x0 + Math.sin(animTime * 3 + n) * 45;
+        var y1 = 15 + Math.cos(animTime * 2 + n) * 15;
+
+        if (energy > 0.08 || bassSmoothed > 0.1) {
+          var col = getPaletteColor(n / _lBolts, energy, _thm, c1, c2, rainbowPhase, _cTint);
+
+          var segments = 7;
+          var curX = x0, curY = y0;
+          ctx.beginPath();
+          ctx.moveTo(curX, curY);
+
+          for (var s = 1; s <= segments; s++) {
+            var t = s / segments;
+            var targetX = x0 + (x1 - x0) * t;
+            var targetY = y0 + (y1 - y0) * t;
+            var jit = (Math.random() - 0.5) * (_lJitter * (0.5 + energy * 1.5));
+            if (s === segments) jit = 0;
+            curX = targetX + jit;
+            curY = targetY;
+            ctx.lineTo(curX, curY);
+          }
+
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 2.5 + energy * 3.0;
+          ctx.stroke();
+
+          ctx.strokeStyle = "#FFFFFF";
+          ctx.lineWidth = 1.0;
+          ctx.stroke();
+
+          if (_lSparks) {
+            ctx.fillStyle = "#FFFFFF";
+            ctx.beginPath();
+            ctx.arc(curX, curY, 2 + energy * 4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      if (_lFloor) {
+        ctx.strokeStyle = "rgba(" + c1.r + "," + c1.g + "," + c1.b + ",0.5)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, height - 6);
+        ctx.lineTo(width, height - 6);
+        ctx.stroke();
+      }
+    }
+
+    // 12. PLASMA FIRESTORM (Bounds Safe)
+    else if (_vis === "Plasma Firestorm") {
+      var waveSteps = 32;
+      var wStep = width / waveSteps;
+      var turbMul = (_pTurb / 30);
+
+      // Disable shadow blur on multi-pass filled polygons for high FPS
+      var prevBlur = ctx.shadowBlur;
+      ctx.shadowBlur = 0;
+
+      for (var layer = 0; layer < _pLayers; layer++) {
+        ctx.beginPath();
+        ctx.moveTo(0, height);
+
+        for (var step = 0; step <= waveSteps; step++) {
+          var fIdx = Math.min(curCount - 1, Math.floor((step / waveSteps) * curCount));
+          var energy = barsData[fIdx];
+          var px = step * wStep;
+          var py = (height - 12) - energy * (height * _pHeight)
+            + Math.sin(px * 0.04 * turbMul + animTime * 4 + layer) * (12 + bassSmoothed * 16)
+            + Math.cos(px * 0.08 * turbMul - animTime * 3) * 8;
+          ctx.lineTo(px, py);
+        }
+        ctx.lineTo(width, height);
+        ctx.closePath();
+
+        var layerAlpha = (layer === 0) ? 0.35 : (layer === 1) ? 0.5 : 0.75;
+        var grad = ctx.createLinearGradient(0, height, 0, 0);
+        grad.addColorStop(0, getPaletteColor(layer * 0.3, 0.4, _thm, c1, c2, rainbowPhase, _cTint));
+        grad.addColorStop(1, getPaletteColor(0.8, 0.95, _thm, c1, c2, rainbowPhase, _cTint));
+        ctx.fillStyle = grad;
+        ctx.globalAlpha = layerAlpha;
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1.0;
+      ctx.shadowBlur = prevBlur;
+
+      var spdMod = (_pEmSpeed / 20);
+      for (var eb = 0; eb < _pEmbers; eb++) {
+        var e = embers[eb];
+        var fIndex = e.fIdx % curCount;
+        var energy = barsData[fIndex];
+
+        e.y -= e.vy * (1 + energy * 2.5 + bassSmoothed * 2.5) * spdMod;
+        e.x += e.vx + Math.sin(animTime * 4 + e.y * 0.05) * 1.5;
+
+        if (e.y < 0) {
+          e.y = height + Math.random() * 20;
+          e.x = Math.random() * width;
+          e.fIdx = Math.floor(Math.random() * curCount);
+        }
+
+        var col = getPaletteColor(e.x / width, energy, _thm, c1, c2, rainbowPhase, _cTint);
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.size * (0.8 + energy * 1.2), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // 13. LASER RAVE SHOW
+    else if (_vis === "Laser Rave Show") {
+      var sweepMul = (_lSpeed / 30);
+      var sweepAmp = (_lSweep / 100) * 1.15;
+
+      for (var l = 0; l < _lasers; l++) {
+        var fIdx = Math.floor((l / _lasers) * curCount);
+        fIdx = fIdx < 0 ? 0 : (fIdx >= curCount ? curCount - 1 : fIdx);
+        var energy = barsData[fIdx];
+        var emitX = (l + 0.5) * (width / _lasers);
+        var emitY = 0;
+
+        var rawAngle = Math.sin(animTime * sweepMul * (1 + l * 0.25) + l * 1.3) * sweepAmp;
+        var angle = Math.max(-1.3, Math.min(1.3, rawAngle));
+        var targetX = emitX + Math.tan(angle) * height;
+        var targetY = height;
+
+        var col = getPaletteColor(l / _lasers, energy, _thm, c1, c2, rainbowPhase, _cTint);
+
+        ctx.strokeStyle = col;
+        ctx.lineWidth = _lWidth + energy * 5.0 + bassSmoothed * 4.0;
+        ctx.globalAlpha = 0.5 + energy * 0.5;
+        ctx.beginPath();
+        ctx.moveTo(emitX, emitY);
+        ctx.lineTo(targetX, targetY);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.lineWidth = 1.2;
+        ctx.globalAlpha = 1.0;
+        ctx.beginPath();
+        ctx.moveTo(emitX, emitY);
+        ctx.lineTo(targetX, targetY);
+        ctx.stroke();
+
+        if (_lSplash && targetX >= 0 && targetX <= width) {
+          ctx.fillStyle = "#FFFFFF";
+          ctx.beginPath();
+          ctx.ellipse(targetX, height - 2, 8 + energy * 14, 2.5 + energy * 4, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1.0;
+    }
+
+    // 14. LAVA METABALLS (Exception Safe)
+    else if (_vis === "Lava Metaballs") {
+      var spdMod = (_mbSpeed / 40);
+      for (var mb = 0; mb < _mbBalls; mb++) {
+        var b = metaballs[mb];
+        var fIndex = b.fIdx % curCount;
+        var energy = barsData[fIndex];
+
+        b.x += b.vx * dt * spdMod;
+        b.y += b.vy * dt * spdMod;
+
+        if (b.x < 30) { b.x = 30; b.vx = Math.abs(b.vx) || 20; }
+        if (b.x > width - 30) { b.x = width - 30; b.vx = -Math.abs(b.vx) || -20; }
+        if (b.y < 30) { b.y = 30; b.vy = Math.abs(b.vy) || 20; }
+        if (b.y > height - 30) { b.y = height - 30; b.vy = -Math.abs(b.vy) || -20; }
+
+        var curRadius = Math.max(3, _mbRadius * (0.8 + energy * 1.8 + bassSmoothed * 0.8));
+        var col = getPaletteColor(b.x / width, energy, _thm, c1, c2, rainbowPhase, _cTint);
+
+        var innerR = Math.max(0.1, curRadius * 0.15);
+        var radGrad = ctx.createRadialGradient(b.x, b.y, innerR, b.x, b.y, curRadius);
+        radGrad.addColorStop(0, "#FFFFFF");
+        radGrad.addColorStop(0.35, col);
+        radGrad.addColorStop(1, "rgba(" + c1.r + "," + c1.g + "," + c1.b + ",0)");
+
+        ctx.fillStyle = radGrad;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, curRadius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (_mbSun) {
+        var sunR = Math.max(4, 24 + bassSmoothed * 30);
+        var sunCol = getPaletteColor(0.5, 0.9, _thm, c1, c2, rainbowPhase, _cTint);
+        var sGrad = ctx.createRadialGradient(width/2, height/2, 2, width/2, height/2, sunR);
+        sGrad.addColorStop(0, "#FFFFFF");
+        sGrad.addColorStop(0.4, sunCol);
+        sGrad.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = sGrad;
+        ctx.beginPath();
+        ctx.arc(width/2, height/2, sunR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // 15. HEXAGON HIVE
+    else if (_vis === "Hexagon Hive") {
+      var spX = _hSize * 1.732;
+      var spY = _hSize * 1.5;
+      var startX = 20;
+      var startY = 24;
+
+      for (var r = 0; r < _hRows; r++) {
+        for (var c = 0; c < _hCols; c++) {
+          var hexIdx = (r * _hCols + c) % curCount;
+          var energy = barsData[hexIdx];
+          var hx = startX + c * spX + (r % 2) * (spX / 2);
+          var hy = startY + r * spY;
+
+          var size = (_hSize * 0.7) * (0.6 + energy * 0.9 + bassSmoothed * 0.4);
+          var col = getPaletteColor((c / _hCols), energy, _thm, c1, c2, rainbowPhase, _cTint);
+
+          ctx.beginPath();
+          for (var a = 0; a < 6; a++) {
+            var ang = (a * Math.PI) / 3 - Math.PI / 6;
+            var vx = hx + Math.cos(ang) * size;
+            var vy = hy + Math.sin(ang) * size;
+            if (a === 0) ctx.moveTo(vx, vy);
+            else ctx.lineTo(vx, vy);
+          }
+          ctx.closePath();
+
+          ctx.strokeStyle = col;
+          ctx.lineWidth = _hEdge + energy * 2.0;
+          ctx.stroke();
+
+          if (_hFill && energy > 0.22) {
+            ctx.fillStyle = col;
+            ctx.globalAlpha = energy * 0.45;
+            ctx.fill();
+            ctx.globalAlpha = 1.0;
+          }
+        }
+      }
+    }
+
+    // Restore Screen Transform
+    ctx.restore();
+
+    // Restore Screen Shake
+    ctx.restore();
+
+    ctx.shadowBlur = 0;
+    window.requestAnimationFrame(update);
+  }
+</script>
+

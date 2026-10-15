@@ -86,10 +86,9 @@ const context = {
   parseInt: parseInt,
   isNaN: isNaN,
   Boolean: Boolean,
-  Number: Number,
   engine: {
     audio: {
-      freq: new Array(200).fill(120)
+      freq: new Uint8Array(200).fill(120).buffer
     }
   }
 };

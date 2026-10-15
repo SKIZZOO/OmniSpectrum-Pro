@@ -20,10 +20,10 @@
   <meta property="bassPulse" label="Bass Beat Flash" type="boolean" default="1" tooltip="Dynamic visual flash triggered on heavy sub-bass hits" />
   <meta property="bassFlashColor" label="Bass Flash Custom Color" type="color" min="0" max="360" default="#00F0FF" tooltip="Custom color for the bass beat flash" />
   <meta property="bassFlashMode" label="Bass Flash Color Source" type="combobox" values="Custom Color,Primary Color,Secondary Color,White Hot,Rainbow Flow" default="Primary Color" tooltip="Color source engine for the bass beat flash" />
-  <meta property="bassFlashStyle" label="Bass Flash Effect Style" type="combobox" values="Ambient Screen Fill,Vignette Edge Pulse,Radial Wave Blast,Center Strobe Flare,Dual Horizon Burst" default="Ambient Screen Fill" tooltip="Visual effect style for sub-bass beat flashes" />
+  <meta property="bassFlashStyle" label="Bass Flash Effect Style" type="combobox" values="Vignette Edge Pulse,Ambient Screen Fill,Radial Wave Blast,Center Strobe Flare,Dual Horizon Burst" default="Vignette Edge Pulse" tooltip="Visual effect style for sub-bass beat flashes" />
   <meta property="bassFlashIntensity" label="Bass Flash Intensity" type="number" min="10" max="100" default="60" tooltip="Brightness and opacity multiplier for bass beat flash" />
 
-  <meta property="bassShake" label="Bass Screen Shake" type="boolean" default="1" tooltip="Screen vibration and impact shake on heavy bass drops" />
+  <meta property="bassShake" label="Bass Screen Shake" type="boolean" default="0" tooltip="Screen vibration and impact shake on heavy bass drops" />
   <meta property="shakeIntensity" label="Screen Shake Intensity" type="number" min="10" max="100" default="50" tooltip="Vibration magnitude on sub-bass impact drops" />
   <meta property="strobeMode" label="Drop Strobe Flash" type="boolean" default="0" tooltip="High-energy concert rave strobe flashes when audio peaks drop" />
   <meta property="strobeColor" label="Strobe Flash Color" type="color" min="0" max="360" default="#FFFFFF" tooltip="Custom flash color for the high-energy drop strobe" />
@@ -371,11 +371,11 @@
     var _bPulse = (typeof bassPulse !== 'undefined') ? Boolean(Number(bassPulse)) : true;
     var _bfHex = (typeof bassFlashColor !== 'undefined') ? bassFlashColor : '#00F0FF';
     var _bfMode = (typeof bassFlashMode !== 'undefined') ? bassFlashMode : 'Primary Color';
-    var _bfStyle = (typeof bassFlashStyle !== 'undefined') ? bassFlashStyle : 'Ambient Screen Fill';
+    var _bfStyle = (typeof bassFlashStyle !== 'undefined') ? bassFlashStyle : 'Vignette Edge Pulse';
     var _bfInt = (typeof bassFlashIntensity !== 'undefined') ? Number(bassFlashIntensity) : 60;
 
     // Bass Shake, Strobe, and Bloom options
-    var _shake = (typeof bassShake !== 'undefined') ? Boolean(Number(bassShake)) : true;
+    var _shake = (typeof bassShake !== 'undefined') ? Boolean(Number(bassShake)) : false;
     var _shakeInt = (typeof shakeIntensity !== 'undefined') ? Number(shakeIntensity) : 50;
     var _strobe = (typeof strobeMode !== 'undefined') ? Boolean(Number(strobeMode)) : false;
     var _strobeHex = (typeof strobeColor !== 'undefined') ? strobeColor : '#FFFFFF';
@@ -493,22 +493,39 @@
 
     if (_audio) {
       var isSignalRGB = (typeof engine !== 'undefined');
-      var rawAudio = (isSignalRGB && engine.audio && engine.audio.freq) ? engine.audio.freq : null;
+      var rawFreqs = null;
       var bassSum = 0;
 
-      if (rawAudio) {
-        var bLimit = Math.min(10, rawAudio.length);
-        for (var b = 0; b < bLimit; b++) bassSum += rawAudio[b];
-      } else {
+      if (isSignalRGB && engine.audio && engine.audio.freq) {
+        try {
+          rawFreqs = new Uint8Array(engine.audio.freq);
+          var bLimit = Math.min(10, rawFreqs.length);
+          for (var b = 0; b < bLimit; b++) {
+            bassSum += rawFreqs[b];
+          }
+        } catch(e) {
+          rawFreqs = null;
+        }
+      }
+
+      if (!isSignalRGB && !rawFreqs) {
+        rawFreqs = new Uint8Array(200);
         var simBass = Math.pow(Math.max(0, Math.sin(animTime * 4.2)), 5);
+        for (var f = 0; f < 200; f++) {
+          var wave = Math.sin(animTime * 3 + f * 0.25) * 0.35 + 0.35;
+          var bKick = (1 - f / 200) * simBass * 240;
+          rawFreqs[f] = Math.max(0, Math.min(255, wave * 140 + bKick));
+        }
         bassSum = simBass * 240 * 10;
       }
 
       var bassRatio = (bassSum / (10 * 255)) * (_boost / 5);
       bassHit = Math.max(0, bassRatio - 0.45) * 2.2;
+      if (isNaN(bassHit)) bassHit = 0;
       bassSmoothed += (bassHit - bassSmoothed) * 0.25;
+      if (isNaN(bassSmoothed)) bassSmoothed = 0;
 
-      var totalBins = rawAudio ? rawAudio.length : 200;
+      var totalBins = rawFreqs ? rawFreqs.length : 200;
       var sensMul = (_sens / 30) * (_boost / 5);
 
       for (var i = 0; i < curCount; i++) {
@@ -519,19 +536,14 @@
         if (endBin > totalBins) endBin = totalBins;
 
         var maxVal = 0;
-        if (rawAudio) {
+        if (rawFreqs) {
           for (var b = startBin; b < endBin; b++) {
-            if (rawAudio[b] > maxVal) maxVal = rawAudio[b];
+            if (rawFreqs[b] > maxVal) maxVal = rawFreqs[b];
           }
-        } else {
-          var f = (i / curCount) * 200;
-          var wave = Math.sin(animTime * 3 + f * 0.25) * 0.35 + 0.35;
-          var bKick = (1 - f / 200) * Math.pow(Math.max(0, Math.sin(animTime * 4.2)), 5) * 240;
-          maxVal = Math.max(0, Math.min(255, wave * 140 + bKick));
         }
 
         var norm = (maxVal / 255) * sensMul;
-        targetsData[i] = norm > 1.0 ? 1.0 : norm;
+        targetsData[i] = norm > 1.0 ? 1.0 : (norm < 0 ? 0 : norm);
       }
     } else {
       // Audio Reactivity OFF: hypnotic generative wave synthesizer
