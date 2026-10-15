@@ -20,14 +20,30 @@
   <meta property="colorCycleSpeedBackground" label="Color Cycle Speed - Background" type="number" min="0" max="100" default="0" tooltip="Color cycling velocity for background (0 to disable)" />
   <meta property="colorCycleSpeedWave" label="Color Cycle Speed - Wave" type="number" min="0" max="100" default="0" tooltip="Color cycling velocity for wave (0 to disable)" />
 
-  <meta property="tapEnable" label="Interactive Keyboard Tap Ripples" type="boolean" default="0" tooltip="Generates expanding water ripples under your fingertips when typing on the keyboard" />
+  <meta property="tapEnable" label="Interactive Keyboard Tap Ripples" type="boolean" default="1" tooltip="Generates expanding water ripples under your fingertips when typing on the keyboard" />
+  <meta property="tapStyle" label="Keyboard Tap Style" type="combobox" values="Water Ripple,Spider Web Blast,Bio-Electric Sparks,Concussive Shockwave,Laser Crossbeams" default="Water Ripple" tooltip="Visual effect style generated under your fingertips" />
   <meta property="tapColor" label="Tap Ripple Color" type="color" min="0" max="360" default="#FFFFFF" tooltip="Color of keypress ripple waves" />
-  <meta property="audioReact" label="Audio Reactivity" type="boolean" default="0" tooltip="Wave amplitude, thickness, and ripples dance dynamically to music" />
+  <meta property="tapSpeed" label="Tap Ripple Expansion Speed" type="number" min="10" max="100" default="50" tooltip="Velocity at which ripples expand outward across the keyboard" />
+  <meta property="tapDuration" label="Tap Ripple Lifespan" type="number" min="10" max="100" default="50" tooltip="How long tap ripples linger before fading completely" />
+
+  <meta property="audioReact" label="Audio Reactivity" type="boolean" default="1" tooltip="Wave amplitude, thickness, and ripples dance dynamically to music" />
   <meta property="audioSens" label="Sound Sensitivity" type="number" min="5" max="100" default="50" tooltip="How strongly the wave reacts to music" />
   <meta property="volumeBoost" label="Audio Volume Boost" type="number" min="1" max="25" default="6" tooltip="Amplifies low volume or quiet audio sources" />
-  <meta property="bassRipple" label="Bass Beat Water Ripples" type="boolean" default="0" tooltip="Bass drops trigger expanding water ripples on the wave" />
+  <meta property="bassRipple" label="Bass Beat Water Ripples" type="boolean" default="1" tooltip="Bass drops trigger expanding water ripples on the wave" />
 
+  <meta property="glowBloom" label="Neon Glow Bloom" type="boolean" default="1" tooltip="Renders a soft glowing atmospheric aura around active visuals" />
+  <meta property="glowRadius" label="Glow Radius" type="number" min="2" max="25" default="5" tooltip="Spread radius of the neon glow bloom" />
+  <meta property="scanlines" label="Retro CRT Scanline Effect" type="boolean" default="0" tooltip="Applies authentic 80s arcade CRT monitor horizontal scanlines" />
   <meta property="pixelRes" label="Pixel Resolution / LED Matrix" type="number" min="5" max="100" default="100" tooltip="Downsamples canvas into crisp pixel blocks for keyboards, RAM sticks, and low-LED devices (100% = Smooth Full Res, 10% = Keyboard Matrix, 5% = Chunky Blocks)" />
+
+  <meta property="screenZoom" label="Screen Zoom Scale" type="number" min="25" max="300" default="100" tooltip="Zoom in or zoom out of the canvas (25% = wide field, 100% = normal, 300% = ultra close-up)" />
+  <meta property="screenPosX" label="Screen Shift Horizontal X" type="number" min="-150" max="150" default="0" tooltip="Pan entire visual left (negative) or right (positive)" />
+  <meta property="screenPosY" label="Screen Shift Vertical Y" type="number" min="-100" max="100" default="0" tooltip="Pan entire visual up (negative) or down (positive)" />
+  <meta property="screenStretchX" label="Screen Stretch Width X" type="number" min="25" max="250" default="100" tooltip="Stretch or compress visualizer width horizontally" />
+  <meta property="screenStretchY" label="Screen Stretch Height Y" type="number" min="25" max="250" default="100" tooltip="Stretch or compress visualizer height vertically" />
+  <meta property="screenRotation" label="Screen Tilt Rotation" type="number" min="-180" max="180" default="0" tooltip="Rotates entire visualizer (-180 to +180 degrees)" />
+  <meta property="screenMirrorH" label="Screen Horizontal Flip" type="boolean" default="0" tooltip="Flips the visualizer horizontally" />
+  <meta property="screenMirrorV" label="Screen Vertical Flip" type="boolean" default="0" tooltip="Flips the visualizer vertically" />
 </head>
 
 <body style="margin: 0; padding: 0; background: #000; overflow: hidden">
@@ -141,13 +157,18 @@
     }
     if (!slot) slot = tapRipples[0];
 
+    var spd = (window.tapSpeed !== undefined ? Number(window.tapSpeed) : 50) / 16.0;
+    var dur = Math.max(15, Math.round((window.tapDuration !== undefined ? Number(window.tapDuration) : 50) * 0.9));
+
     slot.active = true;
     slot.x = x;
     slot.y = y;
     slot.radius = 2;
+    slot.speed = spd;
     slot.alpha = 1.0;
     slot.age = 0;
-    slot.maxAge = 40;
+    slot.maxAge = dur;
+    slot.style = window.tapStyle || 'Water Ripple';
   }
 
   function update() {
@@ -260,7 +281,38 @@
     ctx.fillRect(0, 0, canvasWidth, canvasHeight);
     ctx.globalAlpha = 1.0;
 
+    // Screen Geometry Transforms
+    var zoom = (window.screenZoom !== undefined ? Number(window.screenZoom) : 100) / 100.0;
+    var posX = window.screenPosX !== undefined ? Number(window.screenPosX) : 0;
+    var posY = window.screenPosY !== undefined ? Number(window.screenPosY) : 0;
+    var stretchX = (window.screenStretchX !== undefined ? Number(window.screenStretchX) : 100) / 100.0;
+    var stretchY = (window.screenStretchY !== undefined ? Number(window.screenStretchY) : 100) / 100.0;
+    var rotation = ((window.screenRotation !== undefined ? Number(window.screenRotation) : 0) * Math.PI) / 180.0;
+    var flipH = window.screenMirrorH ? -1 : 1;
+    var flipV = window.screenMirrorV ? -1 : 1;
+
+    var cx = canvasWidth * 0.5;
+    var cy = canvasHeight * 0.5;
+
+    ctx.save();
+    ctx.translate(cx + posX, cy + posY);
+    if (rotation !== 0) ctx.rotate(rotation);
+    ctx.scale(zoom * stretchX * flipH, zoom * stretchY * flipV);
+    ctx.translate(-cx, -cy);
+
     // 2. Draw thick sinusoidal wave ribbon
+    var hslWave = hexToHSL(_wHex);
+    var wHue = (hslWave.h + waveColorCycleHue) % MAX_HUE;
+    var wSat = Math.max(0, Math.min(100, hslWave.s * masterS));
+    var wLight = Math.max(0, Math.min(100, hslWave.l));
+
+    if (window.glowBloom) {
+      ctx.shadowBlur = (window.glowRadius !== undefined ? Number(window.glowRadius) : 5) + bassSmoothed * 4;
+      ctx.shadowColor = 'hsl(' + wHue + ', ' + wSat + '%, ' + wLight + '%)';
+    } else {
+      ctx.shadowBlur = 0;
+    }
+
     var rainbowSegmentWidth = MAX_RAINBOW_GRANULARITY - _rGran + 1;
     ctx.lineWidth = _thick;
     ctx.lineCap = 'round';
@@ -287,10 +339,6 @@
       var lastHue = (((canvasWidth - (canvasWidth % rainbowSegmentWidth)) / canvasWidth) * MAX_HUE + waveColorCycleHue) % MAX_HUE;
       ctx.strokeStyle = 'hsl(' + lastHue + ', 100%, 50%)';
     } else {
-      var hslWave = hexToHSL(_wHex);
-      var wHue = (hslWave.h + waveColorCycleHue) % MAX_HUE;
-      var wSat = Math.max(0, Math.min(100, hslWave.s * masterS));
-      var wLight = Math.max(0, Math.min(100, hslWave.l));
       ctx.strokeStyle = 'hsl(' + wHue + ', ' + wSat + '%, ' + wLight + '%)';
     }
     ctx.stroke();
@@ -303,7 +351,7 @@
         if (!rip.active) continue;
 
         rip.age++;
-        rip.radius += 2.8;
+        rip.radius += (rip.speed || 3.0);
         rip.alpha = Math.max(0, 1.0 - rip.age / rip.maxAge);
 
         if (rip.age >= rip.maxAge || rip.alpha <= 0.01) {
@@ -313,19 +361,62 @@
 
         ctx.save();
         ctx.strokeStyle = tHex;
+        ctx.fillStyle = tHex;
         ctx.globalAlpha = rip.alpha * 0.85;
         ctx.lineWidth = 2.0;
 
-        // Expanding water droplet rings
-        for (var ring = 0; ring < 2; ring++) {
-          var curR = rip.radius - ring * 10;
-          if (curR > 0) {
+        var st = rip.style || 'Water Ripple';
+        if (st === 'Concussive Shockwave') {
+          ctx.beginPath();
+          ctx.arc(rip.x, rip.y, rip.radius, 0, Math.PI * 2);
+          ctx.lineWidth = 3.5 * rip.alpha;
+          ctx.stroke();
+        } else if (st === 'Laser Crossbeams') {
+          ctx.beginPath();
+          ctx.moveTo(rip.x - rip.radius * 2, rip.y);
+          ctx.lineTo(rip.x + rip.radius * 2, rip.y);
+          ctx.moveTo(rip.x, rip.y - rip.radius * 2);
+          ctx.lineTo(rip.x, rip.y + rip.radius * 2);
+          ctx.stroke();
+        } else if (st === 'Bio-Electric Sparks') {
+          for (var sp = 0; sp < 6; sp++) {
+            var ang = (sp / 6) * Math.PI * 2;
+            var sx = rip.x + Math.cos(ang) * rip.radius;
+            var sy = rip.y + Math.sin(ang) * rip.radius;
             ctx.beginPath();
-            ctx.arc(rip.x, rip.y, curR, 0, Math.PI * 2);
+            ctx.arc(sx, sy, 2.5 * rip.alpha, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (st === 'Spider Web Blast') {
+          for (var wb = 0; wb < 8; wb++) {
+            var wAng = (wb / 8) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.moveTo(rip.x, rip.y);
+            ctx.lineTo(rip.x + Math.cos(wAng) * rip.radius, rip.y + Math.sin(wAng) * rip.radius);
             ctx.stroke();
+          }
+        } else {
+          // Water Ripple (expanding droplet rings)
+          for (var ring = 0; ring < 2; ring++) {
+            var curR = rip.radius - ring * 10;
+            if (curR > 0) {
+              ctx.beginPath();
+              ctx.arc(rip.x, rip.y, curR, 0, Math.PI * 2);
+              ctx.stroke();
+            }
           }
         }
         ctx.restore();
+      }
+    }
+
+    ctx.restore();
+
+    // RETRO CRT SCANLINES
+    if (window.scanlines) {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+      for (var sc = 0; sc < canvasHeight; sc += 3) {
+        ctx.fillRect(0, sc, canvasWidth, 1.2);
       }
     }
 
