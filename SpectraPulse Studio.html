@@ -40,6 +40,7 @@
   <meta property="screenRotation" label="Screen Tilt Rotation" type="number" min="-180" max="180" default="0" tooltip="Rotate or tilt the entire visual (-180 to +180 degrees)" />
   <meta property="screenMirrorH" label="Screen Horizontal Flip" type="boolean" default="0" tooltip="Flips the entire visualizer horizontally" />
   <meta property="screenMirrorV" label="Screen Vertical Flip" type="boolean" default="0" tooltip="Flips the entire visualizer vertically" />
+  <meta property="pixelRes" label="Pixel Resolution / LED Matrix" type="number" min="5" max="100" default="100" tooltip="Downsamples canvas into crisp pixel blocks for keyboards, RAM sticks, and low-LED devices (100% = Smooth Full Res, 10% = Keyboard Matrix, 5% = Chunky Blocks)" />
 
   <meta property="modeDensity" label="Mode Density and Scale" type="number" min="10" max="100" default="50" tooltip="Controls density, bar/star count, ring amount, or particle density for whichever mode is selected" />
   <meta property="modeSpeed" label="Mode Motion Speed" type="number" min="10" max="100" default="50" tooltip="Controls motion velocity, laser sweep, twist speed, or fall speed for whichever mode is selected" />
@@ -58,6 +59,9 @@
   var canvas, ctx;
   var width = 320;
   var height = 200;
+
+  var pixelCanvas = document.createElement("canvas");
+  var pixelCtx = pixelCanvas.getContext("2d");
 
   var MAX_BARS = 64;
   var barsData = new Float32Array(MAX_BARS);
@@ -1456,6 +1460,27 @@
 
     // Restore Screen Shake
     ctx.restore();
+
+    // Pixel Resolution Downsampling (Optimized for Keyboards and Low-LED devices)
+    var pRes = (typeof pixelRes !== 'undefined') ? Math.max(5, Math.min(100, Number(pixelRes))) : 100;
+    if (pRes < 100) {
+      var lowW = Math.max(6, Math.round(width * (pRes / 100)));
+      var lowH = Math.max(4, Math.round(height * (pRes / 100)));
+      if (pixelCanvas.width !== lowW || pixelCanvas.height !== lowH) {
+        pixelCanvas.width = lowW;
+        pixelCanvas.height = lowH;
+      }
+      pixelCtx.imageSmoothingEnabled = false;
+      pixelCtx.webkitImageSmoothingEnabled = false;
+      pixelCtx.drawImage(canvas, 0, 0, lowW, lowH);
+
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.imageSmoothingEnabled = false;
+      ctx.webkitImageSmoothingEnabled = false;
+      ctx.drawImage(pixelCanvas, 0, 0, lowW, lowH, 0, 0, width, height);
+      ctx.restore();
+    }
 
     ctx.shadowBlur = 0;
     window.requestAnimationFrame(update);

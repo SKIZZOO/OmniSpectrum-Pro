@@ -32,6 +32,7 @@
   <meta property="screenRotation" label="Screen Tilt Rotation" type="number" min="-180" max="180" default="0" tooltip="Rotates entire visualizer (-180 to +180 degrees)" />
   <meta property="screenMirrorH" label="Screen Horizontal Flip" type="boolean" default="0" tooltip="Flips the visualizer horizontally" />
   <meta property="screenMirrorV" label="Screen Vertical Flip" type="boolean" default="0" tooltip="Flips the visualizer vertically" />
+  <meta property="pixelRes" label="Pixel Resolution / LED Matrix" type="number" min="5" max="100" default="100" tooltip="Downsamples canvas into crisp pixel blocks for keyboards, RAM sticks, and low-LED devices (100% = Smooth Full Res, 10% = Keyboard Matrix, 5% = Chunky Blocks)" />
 </head>
 
 <body style="margin: 0; padding: 0; background: #000; overflow: hidden">
@@ -44,6 +45,9 @@
   var canvas, ctx;
   var width = 320;
   var height = 200;
+
+  var pixelCanvas = document.createElement('canvas');
+  var pixelCtx = pixelCanvas.getContext('2d');
 
   var animTime = 0;
   var lastTick = Date.now();
@@ -338,6 +342,27 @@
       vigGrad.addColorStop(1, 'rgba(0,0,0,' + vStr + ')');
       ctx.fillStyle = vigGrad;
       ctx.fillRect(0, 0, width, height);
+    }
+
+    // Pixel Resolution Downsampling (Optimized for Keyboards and Low-LED devices)
+    var pRes = (window.pixelRes !== undefined) ? Math.max(5, Math.min(100, Number(window.pixelRes))) : 100;
+    if (pRes < 100) {
+      var lowW = Math.max(6, Math.round(width * (pRes / 100)));
+      var lowH = Math.max(4, Math.round(height * (pRes / 100)));
+      if (pixelCanvas.width !== lowW || pixelCanvas.height !== lowH) {
+        pixelCanvas.width = lowW;
+        pixelCanvas.height = lowH;
+      }
+      pixelCtx.imageSmoothingEnabled = false;
+      pixelCtx.webkitImageSmoothingEnabled = false;
+      pixelCtx.drawImage(canvas, 0, 0, lowW, lowH);
+
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.imageSmoothingEnabled = false;
+      ctx.webkitImageSmoothingEnabled = false;
+      ctx.drawImage(pixelCanvas, 0, 0, lowW, lowH, 0, 0, width, height);
+      ctx.restore();
     }
   }
 
