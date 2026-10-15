@@ -1,70 +1,90 @@
 <head>
   <title>SynthWave Studio</title>
-  <meta description="Next-generation retro-futuristic and superhero universe engine with dedicated character visual engines: Spider-Man Web Slinger, Miles Morales Venom Glitch, Symbiote Tendril Surge, Iron Man Arc Reactor HUD, Thor Thunderstorm, Captain America Shield Ricochet, Sine Wave Ribbon, and Outrun 3D Cyber Grid." />
+  <meta description="Next-generation retro-futuristic and superhero universe engine with dedicated character visual engines: Spider-Man Web Slinger, Miles Morales Venom Glitch, Symbiote Tendril Surge, Iron Man Arc Reactor HUD, Thor Thunderstorm, Captain America Shield Ricochet, Doctor Strange Mystic Mandala, Black Panther Wakanda Kinetic, Matrix Digital Rain, Tron Cyber Arena, Star-Lord Cosmic Nebula, Sine Wave Ribbon, and Outrun 3D Cyber Grid." />
   <meta publisher="SynthWave" />
 
-  <!-- 1. Universe Presets and Aesthetic Styles -->
-  <meta property="themePreset" label="Hero Universe and Character Engine" type="combobox" values="Outrun Synthwave,Sine Wave Ribbon,Spider-Man Classic,Miles Morales (Spider-Verse),Venom Symbiote,Iron Man (Mark 85),Captain America,Thor (Asgardian),Cyberpunk 2077,Miami Hotline,Sunset Vaporwave,Custom Dual Gradient,Solid Color" default="Outrun Synthwave" tooltip="Select from iconic Synthwave, Spider-Man, and Marvel superhero visual engines" />
+  <!-- ================================================================= -->
+  <!-- 1. UNIVERSE PRESETS & AESTHETIC STYLES                            -->
+  <!-- ================================================================= -->
+  <meta property="themePreset" label="Hero Universe and Character Engine" type="combobox" values="Outrun Synthwave,Sine Wave Ribbon,Spider-Man Classic,Miles Morales (Spider-Verse),Venom Symbiote,Iron Man (Mark 85),Captain America,Thor (Asgardian),Doctor Strange (Mystic Mandala),Black Panther (Wakanda Kinetic),Matrix Digital Rain,Tron Cyber Arena,Star-Lord Cosmic Nebula,Cyberpunk 2077,Miami Hotline,Sunset Vaporwave,Custom Dual Gradient,Solid Color" default="Outrun Synthwave" tooltip="Select from iconic Synthwave, Spider-Man, Marvel superhero, and Sci-Fi visual engines" />
   <meta property="modeStyle" label="Aesthetic Style Variation" type="combobox" values="Style A - Harmonic Flow,Style B - High Energy Combat,Style C - Deep Obsidian Ambient" default="Style A - Harmonic Flow" tooltip="Selects visual style curve: smooth harmonic flow, intense high energy combat, or deep obsidian ambient" />
 
-  <!-- 2. Color Palette, LED Contrast and Brightness -->
+  <!-- ================================================================= -->
+  <!-- 2. COLOR PALETTE, LED CONTRAST & BRIGHTNESS                       -->
+  <!-- ================================================================= -->
   <meta property="color1" label="Primary Accent Color" type="color" min="0" max="360" default="#FF007F" tooltip="Primary tone for custom gradient and theme blending" />
   <meta property="color2" label="Secondary Accent Color" type="color" min="0" max="360" default="#00F0FF" tooltip="Secondary tone for custom gradient and theme blending" />
   <meta property="colorTint" label="Custom Color Influence" type="number" min="0" max="100" default="0" tooltip="Blends your custom Color 1 and Color 2 into any active theme (0% = pure theme, 100% = full custom colors)" />
-  <meta property="bgColor" label="Deep Void Color" type="color" min="0" max="360" default="#000000" tooltip="Background void color (Pure black #000000 turns inactive key LEDs off for 100% OLED contrast)" />
-  <meta property="masterBrightness" label="Master Brightness" type="number" min="20" max="100" default="85" tooltip="Controls overall LED brightness level (dim this if colors look too bright or washed out on your keyboard)" />
-  <meta property="colorSaturation" label="Color Saturation and Contrast" type="number" min="50" max="150" default="120" tooltip="Enhances color purity and richness so colors look deep, punchy, and vibrant rather than pale or milky" />
-  <meta property="colorCycle" label="Dynamic Color Cycle" type="boolean" default="0" tooltip="Smoothly shifts active colors across the spectrum over time" />
+  <meta property="bgColor" label="Deep Void Background Color" type="color" min="0" max="360" default="#000000" tooltip="Background void color (Pure black #000000 turns inactive key LEDs off for 100% OLED contrast)" />
+  <meta property="masterBrightness" label="Master Brightness" type="number" min="10" max="100" default="100" tooltip="Controls overall LED brightness level (100% = full brilliant luminance)" />
+  <meta property="colorSaturation" label="Color Saturation and Richness" type="number" min="50" max="150" default="100" tooltip="Enhances color purity and richness (100% = natural authentic theme saturation)" />
+  <meta property="colorCycle" label="Dynamic Color Cycle Toggle" type="boolean" default="0" tooltip="Smoothly shifts active colors across the spectrum over time" />
   <meta property="colorCycleSpeed" label="Color Cycle Speed" type="number" min="5" max="100" default="25" tooltip="Velocity of spectrum color cycling" />
 
-  <!-- 3. Audio Dynamics and Reactivity -->
-  <meta property="audioOn" label="Audio Reactivity Toggle" type="boolean" default="0" tooltip="Syncs power surges, sun breathing, web vibration, and lightning in sync with music or microphone" />
+  <!-- ================================================================= -->
+  <!-- 3. AUDIO DYNAMICS & REACTIVITY                                    -->
+  <!-- ================================================================= -->
+  <meta property="audioOn" label="Audio Reactivity Toggle" type="boolean" default="0" tooltip="Turn audio reactivity ON to sync with music/mic, or OFF for smooth ambient flowing light show" />
   <meta property="audioSens" label="Sound Sensitivity" type="number" min="5" max="100" default="50" tooltip="Sensitivity multiplier for incoming audio frequencies" />
   <meta property="volumeBoost" label="Audio Volume Boost" type="number" min="1" max="25" default="6" tooltip="Amplifies low volume or quiet audio sources (higher values make quiet songs punchy)" />
   <meta property="audioDecay" label="Audio Drop Speed" type="number" min="1" max="10" default="4" tooltip="How quickly power surges and audio meters return to baseline (1 = floaty dreamy decay, 10 = instantaneous snappy drop)" />
   <meta property="bassTrigger" label="Bass Drop Power Surge" type="boolean" default="1" tooltip="Surges visual energy, lightning strikes, unibeams, web bursts, and horizon sun flares on sub-bass drops" />
-  <meta property="bassSunPulse" label="Synthwave Sun Bass Flare" type="boolean" default="1" tooltip="Triggers dramatic horizon retro sun expansion flares on sub-bass drops (Synthwave and Outrun presets)" />
   <meta property="bassRipple" label="Bass Beat Water Ripples" type="boolean" default="0" tooltip="Bass drops trigger expanding water ripples across the keyboard" />
 
-  <!-- 4. Bass Beat Flash and Concert Strobe -->
-  <meta property="bassPulse" label="Bass Beat Flash" type="boolean" default="1" tooltip="Dynamic visual flash triggered on heavy sub-bass hits" />
+  <!-- ================================================================= -->
+  <!-- 4. BASS BEAT FLASH & CONCERT STROBE                               -->
+  <!-- ================================================================= -->
+  <meta property="bassPulse" label="Bass Beat Flash Toggle" type="boolean" default="1" tooltip="Dynamic visual flash triggered on heavy sub-bass hits" />
   <meta property="bassFlashStyle" label="Bass Flash Effect Style" type="combobox" values="Vignette Edge Pulse,Ambient Screen Fill,Radial Wave Blast,Center Strobe Flare,Dual Horizon Burst" default="Vignette Edge Pulse" tooltip="Visual effect style for sub-bass beat flashes" />
-  <meta property="bassFlashMode" label="Bass Flash Color Source" type="combobox" values="Primary Color,Secondary Color,Custom Color,White Hot,Rainbow Flow" default="Primary Color" tooltip="Color source engine for the bass beat flash" />
+  <meta property="bassFlashMode" label="Bass Flash Color Engine" type="combobox" values="Primary Color,Secondary Color,Custom Color,White Hot,Rainbow Flow" default="Primary Color" tooltip="Color source engine for the bass beat flash" />
   <meta property="bassFlashColor" label="Bass Flash Custom Color" type="color" min="0" max="360" default="#FF007F" tooltip="Custom color for the bass beat flash" />
   <meta property="bassFlashIntensity" label="Bass Flash Intensity" type="number" min="10" max="100" default="50" tooltip="Brightness and opacity multiplier for bass beat flash" />
-  <meta property="bassShake" label="Bass Screen Shake" type="boolean" default="0" tooltip="Screen vibration and impact shake on heavy bass drops" />
+  <meta property="bassShake" label="Bass Screen Shake Toggle" type="boolean" default="0" tooltip="Screen vibration and impact shake on heavy bass drops" />
   <meta property="shakeIntensity" label="Screen Shake Intensity" type="number" min="10" max="100" default="40" tooltip="Vibration magnitude on sub-bass impact drops" />
-  <meta property="strobeMode" label="Drop Strobe Flash" type="boolean" default="0" tooltip="High-energy concert rave strobe flashes when audio peaks drop" />
+  <meta property="strobeMode" label="Drop Strobe Flash Toggle" type="boolean" default="0" tooltip="High-energy concert rave strobe flashes when audio peaks drop" />
   <meta property="strobeColorSource" label="Strobe Color Mode" type="combobox" values="White Hot,Primary Color,Secondary Color,Custom Color,Rainbow Strobe" default="White Hot" tooltip="Color selection engine for concert rave strobe flashes" />
   <meta property="strobeColor" label="Strobe Flash Color" type="color" min="0" max="360" default="#FFFFFF" tooltip="Custom flash color for the high-energy drop strobe" />
   <meta property="strobeIntensity" label="Strobe Brightness" type="number" min="10" max="100" default="65" tooltip="Peak brightness of the concert rave strobe" />
 
-  <!-- 5. Studio Engine and Horizon Parameters -->
-  <meta property="engineSpeed" label="Animation and Travel Velocity" type="number" min="5" max="150" default="35" tooltip="Controls 3D grid flight speed, wave flow, and character animation velocity across all presets" />
-  <meta property="engineDensity" label="Detail and Element Density" type="number" min="10" max="100" default="50" tooltip="Controls grid perspective lines, mountain ridges, telemetry rings, web strands, and lightning arcs" />
+  <!-- ================================================================= -->
+  <!-- 5. STUDIO MOTION & DETAIL CONTROLS (ALL PRESETS)                  -->
+  <!-- ================================================================= -->
+  <meta property="engineSpeed" label="Animation Motion Velocity" type="number" min="5" max="150" default="30" tooltip="Controls 3D grid flight speed, wave flow, and character animation velocity across all presets" />
+  <meta property="engineDensity" label="Detail and Geometry Density" type="number" min="10" max="100" default="50" tooltip="Controls grid perspective lines, mountain ridges, telemetry rings, web strands, and lightning arcs" />
   <meta property="engineScale" label="Feature and Energy Scale" type="number" min="20" max="100" default="50" tooltip="Controls scale of horizon sun, arc reactor, shield radius, web emblem, and wave amplitude" />
-  <meta property="gridHeight" label="Synthwave Horizon Elevation" type="number" min="20" max="80" default="50" tooltip="Vertical placement percentage of the horizon vanishing point (Synthwave and Outrun presets)" />
-  <meta property="mountainsOn" label="Synthwave Wireframe Mountains" type="boolean" default="1" tooltip="Renders procedural wireframe mountain silhouettes along the horizon (Synthwave and Outrun presets)" />
-  <meta property="starsOn" label="Synthwave Stars and Embers" type="boolean" default="1" tooltip="Renders twinkling background stars and rising cosmic embers (Synthwave and Outrun presets)" />
-  <meta property="secondaryFX" label="Secondary Accents and Details" type="boolean" default="1" tooltip="Enables secondary details: rising embers, mountain ridges, spider-sense radar waves, telemetry brackets, sparks" />
+  <meta property="secondaryFX" label="Secondary Accents and Details Toggle" type="boolean" default="1" tooltip="Enables secondary details: rising embers, mountain ridges, spider-sense radar waves, telemetry brackets, sparks" />
 
-  <!-- 6. Interactive Keyboard Tap Powers -->
-  <meta property="tapEnable" label="Interactive Keyboard Tap Effects" type="boolean" default="0" tooltip="Triggers reactive animations directly from the physical keys you type on" />
-  <meta property="tapStyle" label="Keyboard Tap Style" type="combobox" values="Auto Character Power,Water Ripple,Spider Web Blast,Bio-Electric Sparks,Concussive Shockwave,Laser Crossbeams" default="Auto Character Power" tooltip="Visual effect style generated under your fingertips (Auto Character Power picks the hero power)" />
+  <!-- ================================================================= -->
+  <!-- 6. SYNTHWAVE HORIZON LANDSCAPE (SYNTHWAVE PRESETS ONLY)           -->
+  <!-- ================================================================= -->
+  <meta property="gridHeight" label="Synthwave Horizon Elevation" type="number" min="20" max="80" default="50" tooltip="Vertical placement percentage of the horizon vanishing point (Synthwave and Outrun presets)" />
+  <meta property="mountainsOn" label="Synthwave Wireframe Mountains Toggle" type="boolean" default="1" tooltip="Renders procedural wireframe mountain silhouettes along the horizon (Synthwave and Outrun presets)" />
+  <meta property="starsOn" label="Synthwave Stars and Embers Toggle" type="boolean" default="1" tooltip="Renders twinkling background stars and rising cosmic embers (Synthwave and Outrun presets)" />
+  <meta property="bassSunPulse" label="Synthwave Sun Bass Flare Toggle" type="boolean" default="1" tooltip="Triggers dramatic horizon retro sun expansion flares on sub-bass drops (Synthwave and Outrun presets)" />
+
+  <!-- ================================================================= -->
+  <!-- 7. INTERACTIVE KEYBOARD TAP EFFECTS                               -->
+  <!-- ================================================================= -->
+  <meta property="tapEnable" label="Interactive Keyboard Tap Toggle" type="boolean" default="0" tooltip="Triggers reactive animations directly from the physical keys you type on" />
+  <meta property="tapStyle" label="Keyboard Tap Style" type="combobox" values="Auto Character Power,Water Ripple,Spider Web Blast,Bio-Electric Sparks,Concussive Shockwave,Laser Crossbeams,Mystic Tao Mandala,Vibranium Pulse" default="Auto Character Power" tooltip="Visual effect style generated under your fingertips (Auto Character Power picks the hero power)" />
   <meta property="tapColorMode" label="Tap Effect Color Engine" type="combobox" values="Character Accent,Web White,Electric Cyan,Crimson Red,Rainbow Burst,Custom Tap Color" default="Character Accent" tooltip="Color selection engine for keypress ripple animations" />
   <meta property="tapColor" label="Custom Tap Ripple Color" type="color" min="0" max="360" default="#FFFFFF" tooltip="Custom color of keypress ripples when Custom Tap Color is selected" />
   <meta property="tapSpeed" label="Tap Ripple Expansion Speed" type="number" min="10" max="100" default="50" tooltip="Velocity at which ripples expand outward across the keyboard" />
   <meta property="tapDuration" label="Tap Ripple Lifespan" type="number" min="10" max="100" default="50" tooltip="How long tap ripples linger before fading completely" />
 
-  <!-- 7. Optics, Bloom and Matrix Resolution -->
-  <meta property="glowBloom" label="Neon Glow Bloom" type="boolean" default="1" tooltip="Renders a soft glowing atmospheric aura around active visuals" />
+  <!-- ================================================================= -->
+  <!-- 8. OPTICS, BLOOM AND MATRIX RESOLUTION                            -->
+  <!-- ================================================================= -->
+  <meta property="glowBloom" label="Neon Glow Bloom Toggle" type="boolean" default="1" tooltip="Renders a soft glowing atmospheric aura around active visuals" />
   <meta property="glowRadius" label="Glow Radius" type="number" min="2" max="25" default="5" tooltip="Spread radius of the neon glow bloom (lower values keep keyboard keys crisp and prevent washed-out bleed)" />
-  <meta property="softVignette" label="Cinematic Edge Vignette" type="boolean" default="1" tooltip="Darkens outer borders so center hero power pops with high contrast and zero light bleed on keyboards" />
+  <meta property="softVignette" label="Cinematic Edge Vignette Toggle" type="boolean" default="1" tooltip="Darkens outer borders so center hero power pops with high contrast and zero light bleed on keyboards" />
   <meta property="vignetteStrength" label="Vignette Shading Depth" type="number" min="10" max="100" default="50" tooltip="Intensity of edge darkening" />
-  <meta property="scanlines" label="Retro CRT Scanline Effect" type="boolean" default="0" tooltip="Applies authentic 80s arcade CRT monitor horizontal scanlines" />
-  <meta property="pixelRes" label="Pixel Resolution / LED Matrix" type="number" min="5" max="100" default="100" tooltip="Downsamples canvas into crisp pixel blocks for keyboards, RAM sticks, and low-LED devices (100% = Smooth Full Res, 10% = Keyboard Matrix, 5% = Chunky Blocks)" />
+  <meta property="scanlines" label="Retro CRT Scanline Effect Toggle" type="boolean" default="0" tooltip="Applies authentic 80s arcade CRT monitor horizontal scanlines" />
+  <meta property="pixelRes" label="Pixel Resolution / LED Matrix Downsampler" type="number" min="5" max="100" default="100" tooltip="Downsamples canvas into crisp pixel blocks for keyboards, RAM sticks, and low-LED devices (100% = Smooth Full Res, 10% = Keyboard Matrix, 5% = Chunky Blocks)" />
 
-  <!-- 8. Screen Geometry Transforms -->
+  <!-- ================================================================= -->
+  <!-- 9. SCREEN GEOMETRY TRANSFORMS                                     -->
+  <!-- ================================================================= -->
   <meta property="screenZoom" label="Screen Zoom Scale" type="number" min="25" max="300" default="100" tooltip="Zoom in or zoom out of the canvas (25% = wide field, 100% = normal, 300% = ultra close-up)" />
   <meta property="screenPosX" label="Screen Shift Horizontal X" type="number" min="-150" max="150" default="0" tooltip="Pan entire visual left (negative) or right (positive)" />
   <meta property="screenPosY" label="Screen Shift Vertical Y" type="number" min="-100" max="100" default="0" tooltip="Pan entire visual up (negative) or down (positive)" />
@@ -207,6 +227,11 @@
       else if (tTheme.indexOf('Iron Man') !== -1) resolvedStyle = 'Concussive Shockwave';
       else if (tTheme.indexOf('Thor') !== -1) resolvedStyle = 'Bio-Electric Sparks';
       else if (tTheme.indexOf('Captain') !== -1) resolvedStyle = 'Concussive Shockwave';
+      else if (tTheme.indexOf('Doctor Strange') !== -1) resolvedStyle = 'Mystic Tao Mandala';
+      else if (tTheme.indexOf('Black Panther') !== -1) resolvedStyle = 'Vibranium Pulse';
+      else if (tTheme.indexOf('Matrix') !== -1) resolvedStyle = 'Laser Crossbeams';
+      else if (tTheme.indexOf('Tron') !== -1) resolvedStyle = 'Concussive Shockwave';
+      else if (tTheme.indexOf('Star-Lord') !== -1) resolvedStyle = 'Bio-Electric Sparks';
       else resolvedStyle = 'Water Ripple';
     }
 
@@ -313,6 +338,21 @@
     'Thor (Asgardian)': [
       { r: 0, g: 110, b: 240 }, { r: 180, g: 225, b: 255 }, { r: 255, g: 160, b: 30 }, { r: 0, g: 0, b: 0 }
     ],
+    'Doctor Strange (Mystic Mandala)': [
+      { r: 255, g: 140, b: 0 }, { r: 255, g: 215, b: 0 }, { r: 210, g: 35, b: 20 }, { r: 0, g: 0, b: 0 }
+    ],
+    'Black Panther (Wakanda Kinetic)': [
+      { r: 150, g: 0, b: 240 }, { r: 90, g: 0, b: 180 }, { r: 230, g: 190, b: 255 }, { r: 0, g: 0, b: 0 }
+    ],
+    'Matrix Digital Rain': [
+      { r: 0, g: 255, b: 100 }, { r: 0, g: 180, b: 50 }, { r: 220, g: 255, b: 220 }, { r: 0, g: 0, b: 0 }
+    ],
+    'Tron Cyber Arena': [
+      { r: 0, g: 240, b: 255 }, { r: 0, g: 100, b: 255 }, { r: 255, g: 120, b: 0 }, { r: 0, g: 0, b: 0 }
+    ],
+    'Star-Lord Cosmic Nebula': [
+      { r: 255, g: 0, b: 160 }, { r: 0, g: 220, b: 255 }, { r: 160, g: 40, b: 240 }, { r: 0, g: 0, b: 0 }
+    ],
     'Cyberpunk 2077': [
       { r: 255, g: 210, b: 0 }, { r: 0, g: 220, b: 200 }, { r: 255, g: 0, b: 80 }, { r: 0, g: 0, b: 0 }
     ],
@@ -409,11 +449,14 @@
     lastTick = now;
     if (dt > 0.1) dt = 0.1;
 
-    var velocity = ((window.engineSpeed !== undefined ? Number(window.engineSpeed) : 35) / 100.0) * 0.45;
+    // Audio Reactivity Engine (SignalRGB native engine.audio + fallback)
+    var isAudio = window.audioOn !== undefined ? Boolean(Number(window.audioOn)) : false;
+    var rawSpeed = (window.engineSpeed !== undefined ? Number(window.engineSpeed) : 30);
+    // When audio reactivity is OFF, scale velocity down to a calm, relaxed ambient pace
+    var speedMultiplier = isAudio ? 0.32 : 0.18;
+    var velocity = (rawSpeed / 50.0) * speedMultiplier;
     animTime += dt * velocity;
 
-    // Audio Reactivity Engine (SignalRGB native engine.audio + fallback)
-    var isAudio = window.audioOn !== undefined ? Boolean(Number(window.audioOn)) : true;
     var sens = (window.audioSens !== undefined ? Number(window.audioSens) : 50) / 45.0;
     var boost = (window.volumeBoost !== undefined ? Number(window.volumeBoost) : 6) / 5.0;
     var sensMul = sens * boost;
@@ -485,19 +528,24 @@
     var dropFactor = 0.08 + (decayVal / 10.0) * 0.32;
     var attackFactor = 0.45;
 
-    if (hasSignal) {
+    if (isAudio && hasSignal) {
       liveAudioActive = true;
       bassSmoothed += (curBass - bassSmoothed) * (curBass > bassSmoothed ? attackFactor : dropFactor);
       midSmoothed += (curMid - midSmoothed) * (curMid > midSmoothed ? attackFactor : dropFactor);
       trebSmoothed += (curTreb - trebSmoothed) * (curTreb > trebSmoothed ? attackFactor : dropFactor);
-    } else {
+    } else if (isAudio && !hasSignal) {
+      // Audio toggle ON but microphone/music is currently silent: gentle resting pulse
       liveAudioActive = false;
-      var idleB = 0.08 + 0.06 * Math.sin(animTime * 2.0);
-      var idleM = 0.08 + 0.05 * Math.sin(animTime * 1.5 + 1.0);
-      var idleT = 0.08 + 0.05 * Math.sin(animTime * 2.5 + 2.0);
-      bassSmoothed += (idleB - bassSmoothed) * (dropFactor * 0.4);
-      midSmoothed += (idleM - midSmoothed) * (dropFactor * 0.4);
-      trebSmoothed += (idleT - trebSmoothed) * (dropFactor * 0.4);
+      var idleB = 0.04 + 0.02 * Math.sin(animTime * 1.0);
+      bassSmoothed += (idleB - bassSmoothed) * (dropFactor * 0.2);
+      midSmoothed += (0 - midSmoothed) * (dropFactor * 0.2);
+      trebSmoothed += (0 - trebSmoothed) * (dropFactor * 0.2);
+    } else {
+      // Audio Reactivity Toggle explicitly OFF: zero audio fluctuation, calm steady ambient
+      liveAudioActive = false;
+      bassSmoothed += (0 - bassSmoothed) * 0.20;
+      midSmoothed += (0 - midSmoothed) * 0.20;
+      trebSmoothed += (0 - trebSmoothed) * 0.20;
     }
 
     var allowBass = (window.bassTrigger === undefined || Boolean(Number(window.bassTrigger)));
@@ -555,8 +603,8 @@
     var c1 = hexToRgb(window.color1 || '#FF007F');
     var c2 = hexToRgb(window.color2 || '#00F0FF');
     var tint = (window.colorTint !== undefined ? Number(window.colorTint) : 0) / 100.0;
-    var masterB = (window.masterBrightness !== undefined ? Number(window.masterBrightness) : 85) / 100.0;
-    var masterS = (window.colorSaturation !== undefined ? Number(window.colorSaturation) : 120) / 100.0;
+    var masterB = (window.masterBrightness !== undefined ? Number(window.masterBrightness) : 100) / 100.0;
+    var masterS = (window.colorSaturation !== undefined ? Number(window.colorSaturation) : 100) / 100.0;
 
     var hueShift = 0;
     if (window.colorCycle) {
@@ -604,6 +652,16 @@
       renderThorThunderstormEngine(ctx, animTime, getColor, density, scale, showSecondary, bassSmoothed, midSmoothed, isBassKick, isCombat, isObsidian);
     } else if (tTheme === 'Captain America') {
       renderCaptainAmericaShieldEngine(ctx, animTime, getColor, density, scale, showSecondary, bassSmoothed, midSmoothed, isBassKick, isCombat, isObsidian);
+    } else if (tTheme === 'Doctor Strange (Mystic Mandala)') {
+      renderDoctorStrangeEngine(ctx, animTime, getColor, density, scale, showSecondary, bassSmoothed, midSmoothed, isBassKick, isCombat, isObsidian);
+    } else if (tTheme === 'Black Panther (Wakanda Kinetic)') {
+      renderBlackPantherEngine(ctx, animTime, getColor, density, scale, showSecondary, bassSmoothed, midSmoothed, isBassKick, isCombat, isObsidian);
+    } else if (tTheme === 'Matrix Digital Rain') {
+      renderMatrixRainEngine(ctx, animTime, getColor, density, scale, showSecondary, bassSmoothed, midSmoothed, isBassKick, isCombat, isObsidian);
+    } else if (tTheme === 'Tron Cyber Arena') {
+      renderTronDiscEngine(ctx, animTime, getColor, density, scale, showSecondary, bassSmoothed, midSmoothed, isBassKick, isCombat, isObsidian);
+    } else if (tTheme === 'Star-Lord Cosmic Nebula') {
+      renderCosmicNebulaEngine(ctx, animTime, getColor, density, scale, showSecondary, bassSmoothed, midSmoothed, isBassKick, isCombat, isObsidian);
     } else {
       // Outrun Synthwave, Sunset Vaporwave, Cyberpunk 2077, Miami Hotline, Custom Dual Gradient, Solid Color
       renderSynthwaveGridEngine(ctx, animTime, getColor, density, scale, showSecondary, bassSmoothed, midSmoothed, bg, isBassKick, isCombat, isObsidian);
@@ -798,7 +856,8 @@
 
     // Spider-Sense Radar Ring Pulses from center
     if (showSecondary) {
-      var ringSpeed = (isCombat ? 35 : 22) + bass * 35;
+      var isAud = (window.audioOn !== undefined) ? Boolean(Number(window.audioOn)) : false;
+      var ringSpeed = ((isCombat ? 16 : 8) + bass * 25) * (isAud ? 1.0 : 0.65);
       var numRings = isCombat ? 4 : 3;
       for (var p = 0; p < numRings; p++) {
         var pR = ((time * ringSpeed + p * 35) % (120 + bass * 40)) * scale;
@@ -890,7 +949,8 @@
     ctx.shadowColor = '#FFD700';
     ctx.shadowBlur = (isObsidian ? 4 : 6) + bass * 8 + (isKick ? 10 : 0);
 
-    var arcStep = Math.floor(time * (isCombat ? 9.0 : 6.0));
+    var isAud = (window.audioOn !== undefined) ? Boolean(Number(window.audioOn)) : false;
+    var arcStep = Math.floor(time * (isCombat ? 5.0 : (isAud ? 3.5 : 1.8)));
     for (var a = 0; a < arcs; a++) {
       var seed = (arcStep * 17 + a * 31);
       var startX = ((Math.sin(seed) * 10000) % width + width) % width;
@@ -1059,12 +1119,13 @@
     ctx.shadowColor = isObsidian ? '#FFFFFF' : ('rgb(' + tWhite.r + ',' + tWhite.g + ',' + tWhite.b + ')');
     ctx.shadowBlur = (isObsidian ? 4 : 7) + bass * 8 + (isKick ? 12 : 0);
 
-    var strikeFreq = isCombat ? 2.5 : 1.5;
-    var strikeMod = isCombat ? 3.0 : 4.5;
+    var isAud = (window.audioOn !== undefined) ? Boolean(Number(window.audioOn)) : false;
+    var strikeFreq = (isCombat ? 2.0 : 1.0) * (isAud ? 1.0 : 0.6);
+    var strikeMod = isCombat ? 3.5 : 5.0;
     for (var s = 0; s < strikes; s++) {
       var strikeTime = (time * strikeFreq + s * 3.2) % strikeMod;
       if (strikeTime < 0.35 || isKick || bass > 0.42) {
-        var boltSeed = Math.floor(time * (isCombat ? 12.0 : 8.0)) + s * 19;
+        var boltSeed = Math.floor(time * (isCombat ? 8.0 : (isAud ? 5.0 : 2.5))) + s * 19;
         var startX = (width / (strikes + 1)) * (s + 1) + Math.sin(time * 1.5 + s) * 20;
         ctx.strokeStyle = 'rgb(' + tWhite.r + ',' + tWhite.g + ',' + tWhite.b + ')';
         ctx.lineWidth = (2.4 + bass * 4.0 + (isKick ? 2.5 : 0)) * scale;
@@ -1106,13 +1167,14 @@
     var sRed = getColor(0.35);
     var sSilver = getColor(0.65);
 
-    var rawSpeed = (window.engineSpeed !== undefined) ? Number(window.engineSpeed) : 35;
-    var animSpd = Math.max(0.05, rawSpeed / 70.0);
-    var combatSpd = isCombat ? 1.6 : 1.0;
-    var spdMult = (0.7 + bass * 0.8 + mid * 0.3) * animSpd * combatSpd;
+    var rawSpeed = (window.engineSpeed !== undefined) ? Number(window.engineSpeed) : 30;
+    var isAud = (window.audioOn !== undefined) ? Boolean(Number(window.audioOn)) : false;
+    var animSpd = Math.max(0.04, (rawSpeed / 50.0) * (isAud ? 0.70 : 0.42));
+    var combatSpd = isCombat ? 1.5 : 1.0;
+    var spdMult = (0.55 + bass * 0.7 + mid * 0.3) * animSpd * combatSpd;
     capShield.x += capShield.vx * spdMult;
     capShield.y += capShield.vy * spdMult;
-    capShield.rotation += (0.04 + bass * 0.15 + mid * 0.08) * animSpd * combatSpd;
+    capShield.rotation += (0.025 + bass * 0.10 + mid * 0.05) * animSpd * combatSpd;
 
     var sR = (capShield.r + bass * 10 + (isKick ? 6 : 0)) * scale;
 
@@ -1202,6 +1264,409 @@
     ctx.closePath();
     ctx.fill();
 
+    ctx.restore();
+  }
+
+  // 8. DOCTOR STRANGE MYSTIC MANDALA ENGINE
+  function renderDoctorStrangeEngine(ctx, time, getColor, density, scale, showSecondary, bass, mid, isKick, isCombat, isObsidian) {
+    var mGold = getColor(0.0);
+    var mOrange = getColor(0.35);
+    var mCrimson = getColor(0.70);
+
+    var cx = width * 0.5;
+    var cy = height * 0.5;
+    var isAud = (window.audioOn !== undefined) ? Boolean(Number(window.audioOn)) : false;
+    var combatSpin = (isCombat ? 1.6 : 1.0) * (isAud ? 1.0 : 0.7);
+
+    // Eldritch Spell Ring Arrays
+    var numRings = Math.max(2, Math.min(6, Math.floor(2 + density * 2.5)));
+    for (var r = 1; r <= numRings; r++) {
+      var rad = (20 + r * 18 + bass * 30 + mid * 10) * scale;
+      var rotDir = (r % 2 === 0) ? 1 : -1;
+      var rot = time * (0.28 + r * 0.08) * combatSpin * rotDir;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rot);
+
+      var rCol = (r % 2 === 1) ? mGold : mOrange;
+      ctx.strokeStyle = 'rgba(' + rCol.r + ',' + rCol.g + ',' + rCol.b + ',0.85)';
+      ctx.lineWidth = ((r === numRings ? 2.2 : 1.3) + bass * 1.5) * (isObsidian ? 0.8 : 1.0);
+      ctx.shadowColor = isObsidian ? '#000000' : ('rgb(' + rCol.r + ',' + rCol.g + ',' + rCol.b + ')');
+      ctx.shadowBlur = (isObsidian ? 3 : 6) + bass * 8 + (isKick ? 12 : 0);
+
+      // Sacred Geometry Glyphs along ring
+      var glyphs = 6 + r * 2;
+      for (var g = 0; g < glyphs; g++) {
+        var ang = (g / glyphs) * Math.PI * 2;
+        var gx = Math.cos(ang) * rad;
+        var gy = Math.sin(ang) * rad;
+        ctx.beginPath();
+        ctx.arc(gx, gy, (2.2 + bass * 2.0) * scale, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(' + mGold.r + ',' + mGold.g + ',' + mGold.b + ',0.9)';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(gx, gy);
+        ctx.lineTo(gx + Math.cos(ang + Math.PI * 0.5) * 8 * scale, gy + Math.sin(ang + Math.PI * 0.5) * 8 * scale);
+        ctx.stroke();
+      }
+
+      ctx.beginPath();
+      ctx.arc(0, 0, rad, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    // Sacred Geometry Center Tao Star Mandala
+    ctx.save();
+    ctx.translate(cx, cy);
+    var starRot = time * -0.35 * combatSpin;
+    ctx.rotate(starRot);
+    var starR = (28 + bass * 24 + (isKick ? 15 : 0)) * scale;
+    ctx.strokeStyle = 'rgba(' + mCrimson.r + ',' + mCrimson.g + ',' + mCrimson.b + ',0.9)';
+    ctx.lineWidth = 1.8 + bass * 1.5;
+    ctx.beginPath();
+    var points = isCombat ? 8 : 6;
+    for (var p = 0; p < points * 2; p++) {
+      var pRad = (p % 2 === 0) ? starR : starR * 0.45;
+      var pAng = (p / (points * 2)) * Math.PI * 2;
+      var px = Math.cos(pAng) * pRad;
+      var py = Math.sin(pAng) * pRad;
+      if (p === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.stroke();
+
+    // Central Eldritch Core Singularity
+    var coreR = (12 + bass * 18 + (isKick ? 10 : 0)) * scale;
+    var coreGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, Math.max(1, coreR));
+    coreGrad.addColorStop(0, '#FFFFFF');
+    coreGrad.addColorStop(0.5, 'rgb(' + mGold.r + ',' + mGold.g + ',' + mGold.b + ')');
+    coreGrad.addColorStop(1, 'rgba(' + mCrimson.r + ',' + mCrimson.g + ',' + mCrimson.b + ',0)');
+    ctx.fillStyle = coreGrad;
+    ctx.beginPath();
+    ctx.arc(0, 0, coreR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Floating Eldritch Ember Sparks
+    if (showSecondary) {
+      var numSparks = Math.floor(10 * density) + 4;
+      for (var sp = 0; sp < numSparks; sp++) {
+        var spAng = (sp / numSparks) * Math.PI * 2 + time * (0.8 + sp * 0.1);
+        var spDist = (starR + 15 + Math.sin(time * 2.5 + sp) * 12 + mid * 15) * scale;
+        var spX = Math.cos(spAng) * spDist;
+        var spY = Math.sin(spAng) * spDist;
+        ctx.fillStyle = 'rgba(' + mGold.r + ',' + mGold.g + ',' + mGold.b + ',0.85)';
+        ctx.beginPath();
+        ctx.arc(spX, spY, (1.8 + bass * 2.5) * scale, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  // 9. BLACK PANTHER WAKANDA KINETIC WEAVE ENGINE
+  function renderBlackPantherEngine(ctx, time, getColor, density, scale, showSecondary, bass, mid, isKick, isCombat, isObsidian) {
+    var pPurple = getColor(0.0);
+    var pViolet = getColor(0.35);
+    var pWhite = getColor(0.70);
+
+    var cx = width * 0.5;
+    var cy = height * 0.5;
+    var isAud = (window.audioOn !== undefined) ? Boolean(Number(window.audioOn)) : false;
+
+    // Vibranium Kinetic Weave Chevron Lattice across keyboard
+    var rows = Math.floor(4 * density) + 2;
+    var cols = Math.floor(8 * density) + 4;
+    var cellW = width / cols;
+    var cellH = height / rows;
+
+    ctx.save();
+    ctx.lineWidth = (1.2 + bass * 1.8 + (isKick ? 2.0 : 0)) * scale;
+    ctx.shadowColor = isObsidian ? '#000000' : ('rgb(' + pPurple.r + ',' + pPurple.g + ',' + pPurple.b + ')');
+    ctx.shadowBlur = (isObsidian ? 3 : 6) + bass * 8 + (isKick ? 12 : 0);
+
+    for (var r = 0; r <= rows; r++) {
+      var y = r * cellH;
+      for (var c = 0; c <= cols; c++) {
+        var x = c * cellW;
+        var kineticPulse = Math.sin(time * (isCombat ? 3.0 : (isAud ? 1.8 : 1.0)) - (c * 0.4 + r * 0.3)) * 0.5 + 0.5;
+        var alpha = Math.min(1.0, 0.25 + kineticPulse * 0.55 + bass * 0.35);
+
+        ctx.strokeStyle = 'rgba(' + pViolet.r + ',' + pViolet.g + ',' + pViolet.b + ',' + alpha.toFixed(3) + ')';
+        ctx.beginPath();
+        ctx.moveTo(x - cellW * 0.5, y);
+        ctx.lineTo(x, y - cellH * 0.4 * scale);
+        ctx.lineTo(x + cellW * 0.5, y);
+        ctx.stroke();
+
+        if (showSecondary && (c + r) % 2 === 0) {
+          ctx.fillStyle = 'rgba(' + pPurple.r + ',' + pPurple.g + ',' + pPurple.b + ',' + (alpha * 0.7).toFixed(3) + ')';
+          ctx.beginPath();
+          ctx.arc(x, y - cellH * 0.4 * scale, (2.0 + bass * 3.0 + mid * 1.5) * scale, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    // Kinetic Energy Storage Burst (radiating from center necklace arc)
+    var numNodes = 10;
+    var neckR = (45 + bass * 35 + (isKick ? 25 : 0)) * scale;
+    ctx.beginPath();
+    for (var n = 0; n < numNodes; n++) {
+      var ang = Math.PI * 0.2 + (n / (numNodes - 1)) * Math.PI * 0.6;
+      var nx = cx + Math.cos(ang) * neckR;
+      var ny = cy * 0.7 + Math.sin(ang) * (neckR * 0.6);
+      var nodeSize = (3.5 + bass * 4.5 + (isKick ? 5.0 : 0)) * scale;
+
+      ctx.fillStyle = 'rgba(' + pWhite.r + ',' + pWhite.g + ',' + pWhite.b + ',0.9)';
+      ctx.beginPath();
+      ctx.arc(nx, ny, nodeSize, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Sharp tooth chevron downward
+      ctx.strokeStyle = 'rgba(' + pPurple.r + ',' + pPurple.g + ',' + pPurple.b + ',0.85)';
+      ctx.lineWidth = 1.6 * scale;
+      ctx.beginPath();
+      ctx.moveTo(nx - 4 * scale, ny);
+      ctx.lineTo(nx, ny + 12 * scale + bass * 10 * scale);
+      ctx.lineTo(nx + 4 * scale, ny);
+      ctx.stroke();
+    }
+
+    // Kinetic Burst Shockwave Ring on kick
+    if (isKick || bass > 0.45) {
+      var shockR = ((time * 60) % 150 + bass * 40) * scale;
+      var sAlpha = Math.max(0, 1.0 - shockR / (150 * scale));
+      ctx.strokeStyle = 'rgba(' + pViolet.r + ',' + pViolet.g + ',' + pViolet.b + ',' + sAlpha.toFixed(3) + ')';
+      ctx.lineWidth = 3.5 * scale;
+      ctx.beginPath();
+      ctx.arc(cx, cy, shockR, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // 10. MATRIX DIGITAL RAIN ENGINE
+  function renderMatrixRainEngine(ctx, time, getColor, density, scale, showSecondary, bass, mid, isKick, isCombat, isObsidian) {
+    var mGreen = getColor(0.0);
+    var mDark = getColor(0.35);
+    var mWhite = getColor(0.70);
+
+    var cols = Math.floor(16 * density) + 8;
+    var colW = width / cols;
+    var isAud = (window.audioOn !== undefined) ? Boolean(Number(window.audioOn)) : false;
+    var speedMul = (isCombat ? 1.5 : 1.0) * (isAud ? (1.0 + bass * 0.8) : 0.65);
+
+    ctx.save();
+    ctx.shadowColor = isObsidian ? '#000000' : ('rgb(' + mGreen.r + ',' + mGreen.g + ',' + mGreen.b + ')');
+    ctx.shadowBlur = (isObsidian ? 3 : 5) + bass * 6;
+
+    for (var c = 0; c < cols; c++) {
+      var seed = c * 17.3 + 5.1;
+      var colSpeed = (22 + Math.sin(seed) * 12 + mid * 10) * speedMul;
+      var headY = ((time * colSpeed + seed * 40) % (height + 80)) - 40;
+      var trailLen = (40 + Math.sin(seed * 2) * 20 + bass * 30) * scale;
+
+      // Vertical code trail gradient
+      var grad = ctx.createLinearGradient(0, headY - trailLen, 0, headY);
+      grad.addColorStop(0, 'rgba(' + mDark.r + ',' + mDark.g + ',' + mDark.b + ',0)');
+      grad.addColorStop(0.7, 'rgba(' + mGreen.r + ',' + mGreen.g + ',' + mGreen.b + ',0.75)');
+      grad.addColorStop(1, 'rgba(' + mWhite.r + ',' + mWhite.g + ',' + mWhite.b + ',0.95)');
+
+      var x = c * colW + colW * 0.5;
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = (2.2 + bass * 1.5) * scale;
+      ctx.beginPath();
+      ctx.moveTo(x, Math.max(0, headY - trailLen));
+      ctx.lineTo(x, Math.min(height, headY));
+      ctx.stroke();
+
+      // Glowing bright white head glyph
+      if (headY >= 0 && headY <= height) {
+        ctx.fillStyle = 'rgba(' + mWhite.r + ',' + mWhite.g + ',' + mWhite.b + ',1.0)';
+        ctx.beginPath();
+        ctx.arc(x, headY, (2.2 + bass * 2.5 + (isKick ? 2.5 : 0)) * scale, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Secondary digital matrix glyph ticks
+      if (showSecondary && c % 2 === 0) {
+        var numTicks = 3;
+        for (var t = 1; t <= numTicks; t++) {
+          var tickY = headY - (t * (trailLen / numTicks));
+          if (tickY >= 0 && tickY <= height) {
+            ctx.fillStyle = 'rgba(' + mGreen.r + ',' + mGreen.g + ',' + mGreen.b + ',0.85)';
+            ctx.fillRect(x - 2 * scale, tickY, 4 * scale, 1.4 * scale);
+          }
+        }
+      }
+    }
+
+    // Sub-bass electromagnetic disruption wave
+    if (isKick || bass > 0.48) {
+      ctx.fillStyle = 'rgba(' + mGreen.r + ',' + mGreen.g + ',' + mGreen.b + ',0.18)';
+      ctx.fillRect(0, 0, width, height);
+      ctx.fillStyle = '#FFFFFF';
+      var glitchY = (time * 80) % height;
+      ctx.fillRect(0, glitchY, width, 2.5 * scale);
+    }
+    ctx.restore();
+  }
+
+  // 11. TRON CYBER ARENA & IDENTITY DISC ENGINE
+  function renderTronDiscEngine(ctx, time, getColor, density, scale, showSecondary, bass, mid, isKick, isCombat, isObsidian) {
+    var tCyan = getColor(0.0);
+    var tBlue = getColor(0.35);
+    var tOrange = getColor(0.70);
+
+    var cx = width * 0.5;
+    var cy = height * 0.5;
+    var isAud = (window.audioOn !== undefined) ? Boolean(Number(window.audioOn)) : false;
+    var combatSpin = (isCombat ? 1.5 : 1.0) * (isAud ? 1.0 : 0.65);
+
+    // Glowing Orthogonal Circuit Traces across floor
+    ctx.save();
+    var numLines = Math.floor(6 * density) + 3;
+    ctx.lineWidth = (1.2 + bass * 1.2) * (isObsidian ? 0.8 : 1.0);
+    ctx.strokeStyle = 'rgba(' + tBlue.r + ',' + tBlue.g + ',' + tBlue.b + ',0.55)';
+    ctx.shadowColor = isObsidian ? '#000000' : ('rgb(' + tCyan.r + ',' + tCyan.g + ',' + tCyan.b + ')');
+    ctx.shadowBlur = (isObsidian ? 3 : 6) + bass * 6;
+
+    for (var l = 0; l < numLines; l++) {
+      var ly = (l / numLines) * height;
+      var pulse = Math.sin(time * 2.0 + l + mid * 5) * 0.5 + 0.5;
+      ctx.strokeStyle = 'rgba(' + tCyan.r + ',' + tCyan.g + ',' + tCyan.b + ',' + (0.25 + pulse * 0.45 + bass * 0.3).toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.moveTo(0, ly);
+      ctx.lineTo(width, ly);
+      ctx.stroke();
+
+      if (showSecondary) {
+        var lx = (l / numLines) * width;
+        ctx.beginPath();
+        ctx.moveTo(lx, 0);
+        ctx.lineTo(lx, height);
+        ctx.stroke();
+      }
+    }
+
+    // High-Velocity Spinning Tron Identity Disc
+    var discX = cx + Math.sin(time * 0.65 * combatSpin) * (width * 0.28);
+    var discY = cy + Math.cos(time * 0.85 * combatSpin) * (height * 0.22);
+    var discR = (22 + bass * 18 + (isKick ? 12 : 0)) * scale;
+
+    ctx.save();
+    ctx.translate(discX, discY);
+    ctx.rotate(time * 3.2 * combatSpin);
+
+    // Outer Aerodynamic Bladed Ring
+    ctx.strokeStyle = 'rgba(' + tCyan.r + ',' + tCyan.g + ',' + tCyan.b + ',0.95)';
+    ctx.lineWidth = (3.5 + bass * 3.0) * scale;
+    ctx.shadowColor = 'rgb(' + tCyan.r + ',' + tCyan.g + ',' + tCyan.b + ')';
+    ctx.shadowBlur = (isObsidian ? 4 : 8) + bass * 12 + (isKick ? 15 : 0);
+    ctx.beginPath();
+    ctx.arc(0, 0, discR, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Inner Glowing Core Hub
+    ctx.strokeStyle = 'rgba(' + tOrange.r + ',' + tOrange.g + ',' + tOrange.b + ',0.85)';
+    ctx.lineWidth = 1.8 * scale;
+    ctx.beginPath();
+    ctx.arc(0, 0, discR * 0.55, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Radial Segment Blades
+    var blades = isCombat ? 6 : 4;
+    for (var b = 0; b < blades; b++) {
+      var bAng = (b / blades) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(bAng) * discR * 0.55, Math.sin(bAng) * discR * 0.55);
+      ctx.lineTo(Math.cos(bAng) * discR, Math.sin(bAng) * discR);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Sonic Clash Pulse on Kick
+    if (isKick) {
+      var clashR = (discR * 2.2 + bass * 30) * scale;
+      ctx.strokeStyle = 'rgba(' + tCyan.r + ',' + tCyan.g + ',' + tCyan.b + ',0.85)';
+      ctx.lineWidth = 2.5 * scale;
+      ctx.beginPath();
+      ctx.arc(discX, discY, clashR, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // 12. STAR-LORD COSMIC NEBULA & STARDUST ENGINE
+  function renderCosmicNebulaEngine(ctx, time, getColor, density, scale, showSecondary, bass, mid, isKick, isCombat, isObsidian) {
+    var nMagenta = getColor(0.0);
+    var nCyan = getColor(0.35);
+    var nViolet = getColor(0.70);
+
+    var cx = width * 0.5;
+    var cy = height * 0.5;
+    var isAud = (window.audioOn !== undefined) ? Boolean(Number(window.audioOn)) : false;
+    var combatSpd = (isCombat ? 1.4 : 1.0) * (isAud ? 1.0 : 0.65);
+
+    // Swirling Interstellar Gas Clouds
+    var numClouds = Math.floor(5 * density) + 3;
+    ctx.save();
+    for (var c = 0; c < numClouds; c++) {
+      var cAng = time * (0.20 + c * 0.06) * combatSpd + (c / numClouds) * Math.PI * 2;
+      var cDist = (35 + c * 18 + bass * 25 + mid * 15) * scale;
+      var cloudX = cx + Math.cos(cAng) * cDist;
+      var cloudY = cy + Math.sin(cAng) * (cDist * 0.6);
+      var cloudR = (28 + c * 10 + bass * 22 + (isKick ? 15 : 0)) * scale;
+
+      var col = (c % 2 === 0) ? nMagenta : nCyan;
+      var cGrad = ctx.createRadialGradient(cloudX, cloudY, 0, cloudX, cloudY, Math.max(1, cloudR));
+      var cAlpha = (isObsidian ? 0.35 : 0.55) + bass * 0.25;
+      cGrad.addColorStop(0, 'rgba(' + col.r + ',' + col.g + ',' + col.b + ',' + cAlpha.toFixed(3) + ')');
+      cGrad.addColorStop(1, 'rgba(0,0,0,0)');
+
+      ctx.fillStyle = cGrad;
+      ctx.beginPath();
+      ctx.arc(cloudX, cloudY, cloudR, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Drifting Stardust Cluster Particles
+    if (showSecondary) {
+      var numDust = Math.floor(18 * density) + 8;
+      ctx.shadowColor = 'rgb(' + nCyan.r + ',' + nCyan.g + ',' + nCyan.b + ')';
+      ctx.shadowBlur = (isObsidian ? 2 : 4) + bass * 4;
+
+      for (var d = 0; d < numDust; d++) {
+        var dSeed = d * 31.7;
+        var dAng = time * 0.28 + dSeed;
+        var dDist = ((dSeed * 17) % (width * 0.45) + bass * 20) * scale;
+        var dx = cx + Math.cos(dAng) * dDist;
+        var dy = cy + Math.sin(dAng) * (dDist * 0.65);
+        var dSize = (1.2 + Math.sin(time * 2.5 + d) * 0.6 + bass * 1.5) * scale;
+
+        ctx.fillStyle = 'rgba(' + nCyan.r + ',' + nCyan.g + ',' + nCyan.b + ',0.85)';
+        ctx.beginPath();
+        ctx.arc(dx, dy, Math.max(0.5, dSize), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Stellar Core Nova Flash on sub-bass kick
+    if (isKick || bass > 0.45) {
+      var novaR = (35 + bass * 45 + (isKick ? 30 : 0)) * scale;
+      var novaGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(1, novaR));
+      novaGrad.addColorStop(0, '#FFFFFF');
+      novaGrad.addColorStop(0.5, 'rgba(' + nMagenta.r + ',' + nMagenta.g + ',' + nMagenta.b + ',0.65)');
+      novaGrad.addColorStop(1, 'rgba(' + nViolet.r + ',' + nViolet.g + ',' + nViolet.b + ',0)');
+      ctx.fillStyle = novaGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, novaR, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
   }
 
@@ -1455,6 +1920,38 @@
         ctx.moveTo(rip.x, 0);
         ctx.lineTo(rip.x, height);
         ctx.stroke();
+
+      } else if (rip.style === 'Mystic Tao Mandala') {
+        ctx.strokeStyle = 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + rip.alpha + ')';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(rip.x, rip.y, rip.radius, 0, Math.PI * 2);
+        ctx.stroke();
+        var glyphs = 8;
+        for (var g = 0; g < glyphs; g++) {
+          var gAng = (g / glyphs) * Math.PI * 2 + rip.seed;
+          var gx = rip.x + Math.cos(gAng) * rip.radius;
+          var gy = rip.y + Math.sin(gAng) * rip.radius;
+          ctx.beginPath();
+          ctx.arc(gx, gy, 2.0, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + rip.alpha + ')';
+          ctx.fill();
+        }
+
+      } else if (rip.style === 'Vibranium Pulse') {
+        ctx.strokeStyle = 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + rip.alpha + ')';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(rip.x, rip.y, rip.radius, 0, Math.PI * 2);
+        ctx.stroke();
+        var spikes = 6;
+        for (var k = 0; k < spikes; k++) {
+          var kAng = (k / spikes) * Math.PI * 2 + rip.seed;
+          ctx.beginPath();
+          ctx.moveTo(rip.x + Math.cos(kAng) * Math.max(0, rip.radius - 6), rip.y + Math.sin(kAng) * Math.max(0, rip.radius - 6));
+          ctx.lineTo(rip.x + Math.cos(kAng) * (rip.radius + 6), rip.y + Math.sin(kAng) * (rip.radius + 6));
+          ctx.stroke();
+        }
 
       } else {
         // Water Ripple (Default)
