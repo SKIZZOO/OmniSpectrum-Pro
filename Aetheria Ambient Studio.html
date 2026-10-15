@@ -1,0 +1,971 @@
+<head>
+  <title>Aetheria Ambient Studio</title>
+  <meta description="Master ambient and atmospheric procedural lighting suite with 12 distinct aesthetic engines, custom dual color tinting, screen geometry transforms, and master performance tuning." />
+  <meta publisher="Aetheria" />
+
+  <meta property="visMode" label="Atmospheric Engine" type="combobox" values="Celestial Aurora,Hyper Nebula,Event Horizon,Quantum Circuit,Cyber Grid Horizon,Reactor Core,Neon Rain on Glass,Bioluminescent Abyss,Zen Water Garden,Liquid Mercury,Prism Caustics,Glacial Frost" default="Celestial Aurora" tooltip="Select from 12 distinct ambient procedural lighting engines" />
+  
+  <meta property="colorMode" label="Color Atmosphere" type="combobox" values="Cosmic Twilight,Emerald Aurora,Cyberpunk Neon,Glacial Deep,Solar Gold,Obsidian Chrome,Bioluminescent Lagoon,Ethereal Lavender,Sunset Vaporwave,Matrix Phosphor,Custom Dual Gradient,Solid Color" default="Cosmic Twilight" tooltip="Aesthetic color palette for the atmospheric simulation" />
+  <meta property="color1" label="Primary Color" type="color" min="0" max="360" default="#00F0FF" tooltip="Primary ambient tone for custom dual gradient and theme blending" />
+  <meta property="color2" label="Secondary Color" type="color" min="0" max="360" default="#8A2BE2" tooltip="Secondary ambient tone for custom dual gradient and theme blending" />
+  <meta property="colorTint" label="Custom Color Influence" type="number" min="0" max="100" default="40" tooltip="Blends Color 1 and Color 2 into any active preset theme (0% = pure theme, 100% = full custom colors)" />
+  <meta property="bgColor" label="Base Void Color" type="color" min="0" max="360" default="#04060A" tooltip="Background void canvas color" />
+  <meta property="colorCycle" label="Dynamic Color Cycle" type="boolean" default="0" tooltip="Gently shifts all active colors across the spectrum over time" />
+  <meta property="colorCycleSpeed" label="Color Cycle Speed" type="number" min="5" max="100" default="25" tooltip="Velocity of dynamic ambient color cycling" />
+
+  <meta property="ambientSpeed" label="Motion Flow Speed" type="number" min="5" max="100" default="45" tooltip="Governs animation velocity, wave movement, particle drift, or grid travel" />
+  <meta property="modeDensity" label="Pattern Density and Scale" type="number" min="10" max="100" default="50" tooltip="Adjusts density, element count, particle density, or lattice scale" />
+  <meta property="modeDetail" label="Detail and Geometry Thickness" type="number" min="10" max="100" default="50" tooltip="Controls line thickness, stroke width, beam amplitude, or flare scale" />
+  <meta property="modeSecondary" label="Secondary Accents and Particles" type="boolean" default="1" tooltip="Enables secondary details (starlight, embers, caustics, sparks, telemetry brackets, ripples)" />
+  <meta property="modeVariation" label="Aesthetic Style Variation" type="combobox" values="Style A - Harmonious Flow,Style B - High Contrast,Style C - Deep Ambient" default="Style A - Harmonious Flow" tooltip="Selects visual style curve and contrast preset" />
+
+  <meta property="glowBloom" label="Ethereal Glow Bloom" type="boolean" default="1" tooltip="Renders a soft glowing atmosphere halo around visual elements" />
+  <meta property="glowRadius" label="Glow Bloom Radius" type="number" min="2" max="25" default="10" tooltip="Spread radius of the ethereal glow bloom" />
+  <meta property="softVignette" label="Atmospheric Edge Vignette" type="boolean" default="1" tooltip="Applies cinematic edge vignette shading around canvas borders" />
+  <meta property="vignetteStrength" label="Vignette Shading Depth" type="number" min="10" max="100" default="50" tooltip="Intensity of edge darkening" />
+
+  <meta property="screenZoom" label="Screen Zoom Scale" type="number" min="25" max="300" default="100" tooltip="Zoom in or zoom out of the canvas (25% = wide field, 100% = normal, 300% = ultra close-up)" />
+  <meta property="screenPosX" label="Screen Shift Horizontal X" type="number" min="-150" max="150" default="0" tooltip="Pan entire visual left (negative) or right (positive)" />
+  <meta property="screenPosY" label="Screen Shift Vertical Y" type="number" min="-100" max="100" default="0" tooltip="Pan entire visual up (negative) or down (positive)" />
+  <meta property="screenStretchX" label="Screen Stretch Width X" type="number" min="25" max="250" default="100" tooltip="Stretch or compress visualizer width horizontally" />
+  <meta property="screenStretchY" label="Screen Stretch Height Y" type="number" min="25" max="250" default="100" tooltip="Stretch or compress visualizer height vertically" />
+  <meta property="screenRotation" label="Screen Tilt Rotation" type="number" min="-180" max="180" default="0" tooltip="Rotates entire visualizer (-180 to +180 degrees)" />
+  <meta property="screenMirrorH" label="Screen Horizontal Flip" type="boolean" default="0" tooltip="Flips the visualizer horizontally" />
+  <meta property="screenMirrorV" label="Screen Vertical Flip" type="boolean" default="0" tooltip="Flips the visualizer vertically" />
+</head>
+
+<body style="margin: 0; padding: 0; background: #000; overflow: hidden">
+  <canvas id="exCanvas" width="320" height="200"></canvas>
+</body>
+
+<script>
+  console.clear();
+
+  var canvas, ctx;
+  var width = 320;
+  var height = 200;
+
+  var animTime = 0;
+  var lastTick = Date.now();
+  var isReady = false;
+
+  // Cached Hex Parser
+  var _hexCache = {};
+  function hexToRgb(hex) {
+    if (!hex || typeof hex !== 'string' || hex.charCodeAt(0) !== 35) {
+      return { r: 0, g: 240, b: 255 };
+    }
+    var cached = _hexCache[hex];
+    if (cached) return cached;
+    var c = hex.substring(1);
+    if (c.length === 3) c = c[0] + c[0] + c[1] + c[1] + c[2] + c[2];
+    var num = parseInt(c, 16);
+    if (isNaN(num)) cached = { r: 0, g: 240, b: 255 };
+    else cached = { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+    _hexCache[hex] = cached;
+    return cached;
+  }
+
+  // Pre-allocated Particle Pools (Zero GC churn)
+  var MAX_STARS = 120;
+  var stars = [];
+  for (var s = 0; s < MAX_STARS; s++) {
+    stars.push({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: 0.5 + Math.random() * 1.5,
+      twinkleSpeed: 0.5 + Math.random() * 2.0,
+      phase: Math.random() * Math.PI * 2
+    });
+  }
+
+  var MAX_RAIN = 110;
+  var rain = [];
+  for (var rn = 0; rn < MAX_RAIN; rn++) {
+    rain.push({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      len: 8 + Math.random() * 20,
+      speed: 2.0 + Math.random() * 4.5,
+      thickness: 0.8 + Math.random() * 1.4,
+      alpha: 0.2 + Math.random() * 0.7
+    });
+  }
+
+  var MAX_RIPPLES = 12;
+  var ripples = [];
+  for (var rp = 0; rp < MAX_RIPPLES; rp++) {
+    ripples.push({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      radius: Math.random() * 80,
+      maxRadius: 40 + Math.random() * 60,
+      speed: 0.4 + Math.random() * 0.6,
+      alpha: 1.0,
+      active: true
+    });
+  }
+
+  var MAX_SPORES = 60;
+  var spores = [];
+  for (var sp = 0; sp < MAX_SPORES; sp++) {
+    spores.push({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      vx: (Math.random() - 0.5) * 0.4,
+      vy: -0.2 - Math.random() * 0.5,
+      r: 1.0 + Math.random() * 2.2,
+      pulse: Math.random() * Math.PI * 2
+    });
+  }
+
+  var MAX_CIRCUITS = 16;
+  var circuitPackets = [];
+  for (var cp = 0; cp < MAX_CIRCUITS; cp++) {
+    circuitPackets.push({
+      track: cp % 8,
+      pos: Math.random(),
+      speed: 0.003 + Math.random() * 0.006,
+      len: 0.08 + Math.random() * 0.12
+    });
+  }
+
+  // Curated Color Palettes
+  var PALETTES = {
+    'Cosmic Twilight': [{ r: 35, g: 25, b: 90 }, { r: 120, g: 45, b: 220 }, { r: 0, g: 215, b: 255 }, { r: 255, g: 110, b: 190 }],
+    'Emerald Aurora': [{ r: 8, g: 40, b: 28 }, { r: 0, g: 255, b: 160 }, { r: 30, g: 220, b: 240 }, { r: 160, g: 80, b: 255 }],
+    'Cyberpunk Neon': [{ r: 40, g: 10, b: 65 }, { r: 255, g: 0, b: 128 }, { r: 0, g: 240, b: 255 }, { r: 255, g: 230, b: 0 }],
+    'Glacial Deep': [{ r: 10, g: 25, b: 50 }, { r: 40, g: 140, b: 255 }, { r: 130, g: 230, b: 255 }, { r: 235, g: 250, b: 255 }],
+    'Solar Gold': [{ r: 60, g: 20, b: 10 }, { r: 255, g: 80, b: 20 }, { r: 255, g: 190, b: 0 }, { r: 255, g: 245, b: 160 }],
+    'Obsidian Chrome': [{ r: 20, g: 24, b: 32 }, { r: 120, g: 135, b: 155 }, { r: 215, g: 225, b: 240 }, { r: 255, g: 255, b: 255 }],
+    'Bioluminescent Lagoon': [{ r: 5, g: 30, b: 45 }, { r: 0, g: 180, b: 190 }, { r: 50, g: 255, b: 190 }, { r: 220, g: 120, b: 255 }],
+    'Ethereal Lavender': [{ r: 35, g: 20, b: 50 }, { r: 150, g: 90, b: 220 }, { r: 210, g: 160, b: 255 }, { r: 255, g: 210, b: 240 }],
+    'Sunset Vaporwave': [{ r: 50, g: 15, b: 65 }, { r: 255, g: 85, b: 120 }, { r: 255, g: 160, b: 70 }, { r: 110, g: 225, b: 255 }],
+    'Matrix Phosphor': [{ r: 5, g: 25, b: 12 }, { r: 0, g: 180, b: 60 }, { r: 60, g: 255, b: 110 }, { r: 190, g: 255, b: 200 }]
+  };
+
+  function getPaletteColor(t, mode, c1, c2, tintFactor) {
+    t = Math.max(0, Math.min(1, t));
+    var r = 0, g = 0, b = 0;
+
+    if (mode === 'Custom Dual Gradient') {
+      r = c1.r + (c2.r - c1.r) * t;
+      g = c1.g + (c2.g - c1.g) * t;
+      b = c1.b + (c2.b - c1.b) * t;
+      return { r: r | 0, g: g | 0, b: b | 0 };
+    }
+    if (mode === 'Solid Color') {
+      return { r: c1.r, g: c1.g, b: c1.b };
+    }
+
+    var pal = PALETTES[mode] || PALETTES['Cosmic Twilight'];
+    var seg = (pal.length - 1) * t;
+    var i = Math.floor(seg);
+    var frac = seg - i;
+    if (i >= pal.length - 1) {
+      r = pal[pal.length - 1].r;
+      g = pal[pal.length - 1].g;
+      b = pal[pal.length - 1].b;
+    } else {
+      var pA = pal[i];
+      var pB = pal[i + 1];
+      r = pA.r + (pB.r - pA.r) * frac;
+      g = pA.g + (pB.g - pA.g) * frac;
+      b = pA.b + (pB.b - pA.b) * frac;
+    }
+
+    if (tintFactor > 0) {
+      var customR = c1.r + (c2.r - c1.r) * t;
+      var customG = c1.g + (c2.g - c1.g) * t;
+      var customB = c1.b + (c2.b - c1.b) * t;
+      r = r * (1 - tintFactor) + customR * tintFactor;
+      g = g * (1 - tintFactor) + customG * tintFactor;
+      b = b * (1 - tintFactor) + customB * tintFactor;
+    }
+
+    return { r: r | 0, g: g | 0, b: b | 0 };
+  }
+
+  function applyHueShift(col, deg) {
+    if (deg === 0) return col;
+    var rad = deg * (Math.PI / 180);
+    var cosA = Math.cos(rad);
+    var sinA = Math.sin(rad);
+    var r = col.r, g = col.g, b = col.b;
+    var nr = (0.299 + 0.701 * cosA + 0.168 * sinA) * r +
+             (0.587 - 0.587 * cosA + 0.330 * sinA) * g +
+             (0.114 - 0.114 * cosA - 0.497 * sinA) * b;
+    var ng = (0.299 - 0.299 * cosA - 0.328 * sinA) * r +
+             (0.587 + 0.413 * cosA + 0.035 * sinA) * g +
+             (0.114 - 0.114 * cosA + 0.288 * sinA) * b;
+    var nb = (0.299 - 0.300 * cosA + 1.250 * sinA) * r +
+             (0.587 - 0.588 * cosA - 1.050 * sinA) * g +
+             (0.114 + 0.886 * cosA - 0.203 * sinA) * b;
+    return {
+      r: Math.max(0, Math.min(255, nr | 0)),
+      g: Math.max(0, Math.min(255, ng | 0)),
+      b: Math.max(0, Math.min(255, nb | 0))
+    };
+  }
+
+  window.onload = function () {
+    canvas = document.getElementById('exCanvas');
+    if (!canvas) return;
+    ctx = canvas.getContext('2d');
+    isReady = true;
+    requestAnimationFrame(renderLoop);
+  };
+
+  function renderLoop() {
+    requestAnimationFrame(renderLoop);
+    if (!isReady || !ctx) return;
+
+    var now = Date.now();
+    var dt = (now - lastTick) * 0.001;
+    lastTick = now;
+    if (dt > 0.1) dt = 0.1;
+
+    var flowSpeed = (window.ambientSpeed !== undefined ? window.ambientSpeed : 45) / 50.0;
+    animTime += dt * flowSpeed;
+
+    // Canvas Background Reset
+    var bg = hexToRgb(window.bgColor || '#04060A');
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = 'rgb(' + bg.r + ',' + bg.g + ',' + bg.b + ')';
+    ctx.fillRect(0, 0, width, height);
+
+    // Screen Geometry Transforms
+    var zoom = (window.screenZoom !== undefined ? window.screenZoom : 100) / 100.0;
+    var posX = window.screenPosX !== undefined ? window.screenPosX : 0;
+    var posY = window.screenPosY !== undefined ? window.screenPosY : 0;
+    var stretchX = (window.screenStretchX !== undefined ? window.screenStretchX : 100) / 100.0;
+    var stretchY = (window.screenStretchY !== undefined ? window.screenStretchY : 100) / 100.0;
+    var rotation = ((window.screenRotation !== undefined ? window.screenRotation : 0) * Math.PI) / 180.0;
+    var flipH = window.screenMirrorH ? -1 : 1;
+    var flipV = window.screenMirrorV ? -1 : 1;
+
+    var cx = width * 0.5;
+    var cy = height * 0.5;
+
+    ctx.translate(cx + posX, cy + posY);
+    if (rotation !== 0) ctx.rotate(rotation);
+    ctx.scale(zoom * stretchX * flipH, zoom * stretchY * flipV);
+    ctx.translate(-cx, -cy);
+
+    // Color Setup
+    var c1 = hexToRgb(window.color1 || '#00F0FF');
+    var c2 = hexToRgb(window.color2 || '#8A2BE2');
+    var cMode = window.colorMode || 'Cosmic Twilight';
+    var tint = (window.colorTint !== undefined ? window.colorTint : 40) / 100.0;
+
+    var hueShift = 0;
+    if (window.colorCycle) {
+      var cycleSpd = window.colorCycleSpeed !== undefined ? window.colorCycleSpeed : 25;
+      hueShift = (animTime * cycleSpd * 4) % 360;
+    }
+
+    function getColor(t) {
+      var c = getPaletteColor(t, cMode, c1, c2, tint);
+      if (hueShift !== 0) c = applyHueShift(c, hueShift);
+      return c;
+    }
+
+    // Glow Bloom Settings
+    if (window.glowBloom) {
+      ctx.shadowBlur = window.glowRadius !== undefined ? window.glowRadius : 10;
+    } else {
+      ctx.shadowBlur = 0;
+    }
+
+    var density = (window.modeDensity !== undefined ? window.modeDensity : 50) / 50.0;
+    var detail = (window.modeDetail !== undefined ? window.modeDetail : 50) / 50.0;
+    var showSecondary = window.modeSecondary !== undefined ? window.modeSecondary : true;
+    var variation = window.modeVariation || 'Style A - Harmonious Flow';
+
+    var engine = window.visMode || 'Celestial Aurora';
+
+    // RENDER DISPATCHER
+    switch (engine) {
+      case 'Celestial Aurora':
+        renderCelestialAurora(ctx, animTime, getColor, density, detail, showSecondary, variation);
+        break;
+      case 'Hyper Nebula':
+        renderHyperNebula(ctx, animTime, getColor, density, detail, showSecondary, variation);
+        break;
+      case 'Event Horizon':
+        renderEventHorizon(ctx, animTime, getColor, density, detail, showSecondary, variation);
+        break;
+      case 'Quantum Circuit':
+        renderQuantumCircuit(ctx, animTime, getColor, density, detail, showSecondary, variation);
+        break;
+      case 'Cyber Grid Horizon':
+        renderCyberGridHorizon(ctx, animTime, getColor, density, detail, showSecondary, variation);
+        break;
+      case 'Reactor Core':
+        renderReactorCore(ctx, animTime, getColor, density, detail, showSecondary, variation);
+        break;
+      case 'Neon Rain on Glass':
+        renderNeonRain(ctx, animTime, getColor, density, detail, showSecondary, variation);
+        break;
+      case 'Bioluminescent Abyss':
+        renderBioluminescentAbyss(ctx, animTime, getColor, density, detail, showSecondary, variation);
+        break;
+      case 'Zen Water Garden':
+        renderZenWaterGarden(ctx, animTime, getColor, density, detail, showSecondary, variation);
+        break;
+      case 'Liquid Mercury':
+        renderLiquidMercury(ctx, animTime, getColor, density, detail, showSecondary, variation);
+        break;
+      case 'Prism Caustics':
+        renderPrismCaustics(ctx, animTime, getColor, density, detail, showSecondary, variation);
+        break;
+      case 'Glacial Frost':
+        renderGlacialFrost(ctx, animTime, getColor, density, detail, showSecondary, variation);
+        break;
+      default:
+        renderCelestialAurora(ctx, animTime, getColor, density, detail, showSecondary, variation);
+        break;
+    }
+
+    ctx.restore();
+
+    // Soft Edge Vignette Post-Process
+    if (window.softVignette) {
+      var vStr = ((window.vignetteStrength !== undefined ? window.vignetteStrength : 50) / 100.0) * 0.85;
+      var vigGrad = ctx.createRadialGradient(cx, cy, height * 0.35, cx, cy, width * 0.65);
+      vigGrad.addColorStop(0, 'rgba(0,0,0,0)');
+      vigGrad.addColorStop(1, 'rgba(0,0,0,' + vStr + ')');
+      ctx.fillStyle = vigGrad;
+      ctx.fillRect(0, 0, width, height);
+    }
+  }
+
+  // 1. CELESTIAL AURORA
+  function renderCelestialAurora(ctx, time, getColor, density, detail, showSecondary, variation) {
+    if (showSecondary) {
+      for (var s = 0; s < MAX_STARS; s++) {
+        var star = stars[s];
+        var alpha = 0.3 + 0.7 * Math.sin(time * star.twinkleSpeed + star.phase);
+        ctx.fillStyle = 'rgba(230,245,255,' + alpha + ')';
+        ctx.beginPath();
+        ctx.arc(star.x, star.y * 0.7, star.r * 0.7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    var numCurtains = Math.floor(4 * density) + 1;
+    for (var c = 0; c < numCurtains; c++) {
+      var cFrac = c / numCurtains;
+      var col = getColor(cFrac);
+      ctx.shadowColor = 'rgb(' + col.r + ',' + col.g + ',' + col.b + ')';
+
+      var baseY = height * 0.65 - c * 28;
+      var speedMult = 0.8 + c * 0.25;
+
+      ctx.beginPath();
+      ctx.moveTo(0, height);
+      for (var x = 0; x <= width; x += 10) {
+        var w1 = Math.sin(x * 0.015 + time * speedMult + c * 1.5) * 22;
+        var w2 = Math.sin(x * 0.035 - time * 0.6 * speedMult) * 12;
+        var w3 = Math.cos(x * 0.008 + time * 0.3 + c) * 16;
+        var y = baseY + w1 + w2 + w3;
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(width, height);
+      ctx.closePath();
+
+      var curtainGrad = ctx.createLinearGradient(0, baseY - 40, 0, height);
+      curtainGrad.addColorStop(0, 'rgba(' + col.r + ',' + col.g + ',' + col.b + ',0.65)');
+      curtainGrad.addColorStop(0.5, 'rgba(' + col.r + ',' + col.g + ',' + col.b + ',0.25)');
+      curtainGrad.addColorStop(1, 'rgba(0,0,0,0)');
+
+      ctx.fillStyle = curtainGrad;
+      ctx.fill();
+
+      // Top glowing ribbon line
+      ctx.lineWidth = 1.8 * detail;
+      ctx.strokeStyle = 'rgba(' + Math.min(255, col.r + 50) + ',' + Math.min(255, col.g + 50) + ',' + Math.min(255, col.b + 50) + ',0.8)';
+      ctx.beginPath();
+      for (var x2 = 0; x2 <= width; x2 += 10) {
+        var rw1 = Math.sin(x2 * 0.015 + time * speedMult + c * 1.5) * 22;
+        var rw2 = Math.sin(x2 * 0.035 - time * 0.6 * speedMult) * 12;
+        var rw3 = Math.cos(x2 * 0.008 + time * 0.3 + c) * 16;
+        var ry = baseY + rw1 + rw2 + rw3;
+        if (x2 === 0) ctx.moveTo(x2, ry);
+        else ctx.lineTo(x2, ry);
+      }
+      ctx.stroke();
+    }
+  }
+
+  // 2. HYPER NEBULA
+  function renderHyperNebula(ctx, time, getColor, density, detail, showSecondary, variation) {
+    var cx = width * 0.5;
+    var cy = height * 0.5;
+
+    var numNodes = Math.floor(6 * density) + 2;
+    for (var i = 0; i < numNodes; i++) {
+      var angle = (i / numNodes) * Math.PI * 2 + time * 0.18;
+      var dist = 35 + Math.sin(time * 0.6 + i) * 30;
+      var nx = cx + Math.cos(angle) * dist * 1.4;
+      var ny = cy + Math.sin(angle) * dist;
+
+      var col = getColor(i / numNodes);
+      var rad = (55 + Math.cos(time * 0.4 + i * 2) * 20) * detail;
+
+      var g = ctx.createRadialGradient(nx, ny, 0, nx, ny, rad);
+      g.addColorStop(0, 'rgba(' + col.r + ',' + col.g + ',' + col.b + ',0.55)');
+      g.addColorStop(0.6, 'rgba(' + col.r + ',' + col.g + ',' + col.b + ',0.15)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(nx, ny, rad, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Core Stellar Birth Center
+    var coreCol = getColor(0.8);
+    var coreGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, 32 * detail);
+    coreGrad.addColorStop(0, 'rgba(255,255,255,0.9)');
+    coreGrad.addColorStop(0.3, 'rgba(' + coreCol.r + ',' + coreCol.g + ',' + coreCol.b + ',0.7)');
+    coreGrad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = coreGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 32 * detail, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (showSecondary) {
+      for (var s = 0; s < MAX_STARS; s++) {
+        var st = stars[s];
+        var sAlpha = 0.2 + 0.8 * Math.sin(time * st.twinkleSpeed * 1.5 + st.phase);
+        ctx.fillStyle = 'rgba(255,255,255,' + sAlpha + ')';
+        ctx.beginPath();
+        ctx.arc(st.x, st.y, st.r * 0.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  // 3. EVENT HORIZON
+  function renderEventHorizon(ctx, time, getColor, density, detail, showSecondary, variation) {
+    var cx = width * 0.5;
+    var cy = height * 0.5;
+    var bhRadius = 26 * detail;
+
+    // Accretion disk rings
+    var numRings = Math.floor(18 * density) + 6;
+    for (var r = 0; r < numRings; r++) {
+      var rFrac = r / numRings;
+      var curRadius = bhRadius * 1.35 + r * 4.2;
+      var rot = time * (0.8 - rFrac * 0.5);
+
+      var colA = getColor(rFrac);
+      var colB = getColor(1 - rFrac);
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(1.8, 0.62); // 3D tilt perspective
+      ctx.rotate(rot);
+
+      ctx.beginPath();
+      ctx.arc(0, 0, curRadius, 0, Math.PI * 2);
+      ctx.lineWidth = (2.2 + Math.sin(rFrac * Math.PI) * 2.0) * detail;
+      ctx.strokeStyle = 'rgba(' + colA.r + ',' + colA.g + ',' + colA.b + ',' + (0.75 - rFrac * 0.5) + ')';
+      ctx.shadowColor = 'rgb(' + colB.r + ',' + colB.g + ',' + colB.b + ')';
+      ctx.shadowBlur = 8;
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    // Gravitational Photon Lensing Ring
+    var lenseCol = getColor(0.2);
+    ctx.lineWidth = 3.0 * detail;
+    ctx.strokeStyle = 'rgba(' + lenseCol.r + ',' + lenseCol.g + ',' + lenseCol.b + ',0.9)';
+    ctx.shadowColor = '#FFFFFF';
+    ctx.shadowBlur = 14;
+    ctx.beginPath();
+    ctx.arc(cx, cy, bhRadius * 1.18, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Black Hole Void Core
+    ctx.fillStyle = '#000000';
+    ctx.shadowBlur = 0;
+    ctx.beginPath();
+    ctx.arc(cx, cy, bhRadius, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 4. QUANTUM CIRCUIT
+  function renderQuantumCircuit(ctx, time, getColor, density, detail, showSecondary, variation) {
+    var cols = Math.floor(8 * density) + 3;
+    var rows = 5;
+    var dx = width / cols;
+    var dy = height / rows;
+
+    ctx.lineWidth = 1.5 * detail;
+    var gridCol = getColor(0.1);
+    ctx.strokeStyle = 'rgba(' + gridCol.r + ',' + gridCol.g + ',' + gridCol.b + ',0.25)';
+
+    // Circuit grid lines
+    ctx.beginPath();
+    for (var c = 0; c <= cols; c++) {
+      var gx = c * dx;
+      ctx.moveTo(gx, 0);
+      ctx.lineTo(gx, height);
+    }
+    for (var r = 0; r <= rows; r++) {
+      var gy = r * dy;
+      ctx.moveTo(0, gy);
+      ctx.lineTo(width, gy);
+    }
+    ctx.stroke();
+
+    // Data packets gliding along tracks
+    var colPacket = getColor(0.85);
+    ctx.shadowColor = 'rgb(' + colPacket.r + ',' + colPacket.g + ',' + colPacket.b + ')';
+    ctx.shadowBlur = 10;
+
+    for (var p = 0; p < circuitPackets.length; p++) {
+      var pkt = circuitPackets[p];
+      pkt.pos = (pkt.pos + pkt.speed) % 1.0;
+
+      var trackY = ((pkt.track % rows) + 0.5) * dy;
+      var px = pkt.pos * (width + 60) - 30;
+
+      ctx.fillStyle = 'rgba(' + colPacket.r + ',' + colPacket.g + ',' + colPacket.b + ',0.9)';
+      ctx.fillRect(px, trackY - 2 * detail, 18 * detail, 4 * detail);
+
+      // Node junction points
+      if (showSecondary && p % 2 === 0) {
+        var jx = (Math.floor(pkt.pos * cols) + 0.5) * dx;
+        ctx.beginPath();
+        ctx.arc(jx, trackY, 3.5 * detail, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  // 5. CYBER GRID HORIZON (SYNTHWAVE)
+  function renderCyberGridHorizon(ctx, time, getColor, density, detail, showSecondary, variation) {
+    var horizonY = height * 0.48;
+
+    // Glowing Horizon Sun
+    var sunRadius = 42 * detail;
+    var sunX = width * 0.5;
+    var sunY = horizonY;
+
+    var sunColTop = getColor(0.9);
+    var sunColBot = getColor(0.3);
+    var sunGrad = ctx.createLinearGradient(sunX, sunY - sunRadius, sunX, sunY + sunRadius);
+    sunGrad.addColorStop(0, 'rgb(' + sunColTop.r + ',' + sunColTop.g + ',' + sunColTop.b + ')');
+    sunGrad.addColorStop(1, 'rgb(' + sunColBot.r + ',' + sunColBot.g + ',' + sunColBot.b + ')');
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, sunRadius, 0, Math.PI * 2);
+    ctx.fillStyle = sunGrad;
+    ctx.shadowColor = 'rgb(' + sunColTop.r + ',' + sunColTop.g + ',' + sunColTop.b + ')';
+    ctx.shadowBlur = 20;
+    ctx.fill();
+
+    // Venetian blind segment slices on sun
+    ctx.fillStyle = '#04060A';
+    for (var s = 0; s < 6; s++) {
+      var sy = sunY - sunRadius * 0.2 + s * 8;
+      var sh = 1.2 + s * 0.7;
+      ctx.fillRect(sunX - sunRadius - 5, sy, sunRadius * 2 + 10, sh);
+    }
+    ctx.restore();
+
+    // 3D Perspective Grid
+    var gridCol = getColor(0.6);
+    ctx.strokeStyle = 'rgba(' + gridCol.r + ',' + gridCol.g + ',' + gridCol.b + ',0.75)';
+    ctx.shadowColor = 'rgb(' + gridCol.r + ',' + gridCol.g + ',' + gridCol.b + ')';
+    ctx.shadowBlur = 8;
+    ctx.lineWidth = 1.2 * detail;
+
+    // Perspective lines radiating to vanishing point
+    var numVp = Math.floor(14 * density) + 6;
+    for (var i = -numVp; i <= numVp; i++) {
+      var bottomX = width * 0.5 + i * (width / numVp) * 1.8;
+      ctx.beginPath();
+      ctx.moveTo(width * 0.5, horizonY);
+      ctx.lineTo(bottomX, height);
+      ctx.stroke();
+    }
+
+    // Moving horizontal grid lines
+    var numH = 10;
+    var gridSpeed = time * 0.9;
+    for (var h = 0; h < numH; h++) {
+      var pFrac = ((h / numH) + (gridSpeed % (1.0 / numH))) % 1.0;
+      var curY = horizonY + Math.pow(pFrac, 2.2) * (height - horizonY);
+      ctx.beginPath();
+      ctx.moveTo(0, curY);
+      ctx.lineTo(width, curY);
+      ctx.stroke();
+    }
+  }
+
+  // 6. REACTOR CORE
+  function renderReactorCore(ctx, time, getColor, density, detail, showSecondary, variation) {
+    var cx = width * 0.5;
+    var cy = height * 0.5;
+
+    var numRings = Math.floor(5 * density) + 2;
+    for (var r = 0; r < numRings; r++) {
+      var rRadius = (22 + r * 16) * detail;
+      var rot = time * (0.6 - r * 0.15) * (r % 2 === 0 ? 1 : -1);
+      var rCol = getColor(r / numRings);
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rot);
+
+      ctx.strokeStyle = 'rgba(' + rCol.r + ',' + rCol.g + ',' + rCol.b + ',0.8)';
+      ctx.shadowColor = 'rgb(' + rCol.r + ',' + rCol.g + ',' + rCol.b + ')';
+      ctx.shadowBlur = 8;
+      ctx.lineWidth = (1.5 + (r % 2) * 1.0) * detail;
+
+      // Segmented arc notches
+      var segments = 4 + r * 2;
+      for (var s = 0; s < segments; s++) {
+        var a1 = (s / segments) * Math.PI * 2;
+        var a2 = a1 + (Math.PI * 2 / segments) * 0.65;
+        ctx.beginPath();
+        ctx.arc(0, 0, rRadius, a1, a2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Radar Telemetry Sweep Beam
+    if (showSecondary) {
+      var sweepAngle = time * 2.2;
+      var maxR = (22 + numRings * 16) * detail;
+      var beamCol = getColor(0.9);
+
+      var sweepGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, maxR);
+      sweepGrad.addColorStop(0, 'rgba(' + beamCol.r + ',' + beamCol.g + ',' + beamCol.b + ',0.6)');
+      sweepGrad.addColorStop(1, 'rgba(' + beamCol.r + ',' + beamCol.g + ',' + beamCol.b + ',0)');
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, maxR, sweepAngle - 0.45, sweepAngle);
+      ctx.closePath();
+      ctx.fillStyle = sweepGrad;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Center Plasma Core
+    var coreCol = getColor(0.5);
+    var coreR = (12 + Math.sin(time * 3.0) * 3) * detail;
+    var coreG = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreR);
+    coreG.addColorStop(0, '#FFFFFF');
+    coreG.addColorStop(0.5, 'rgba(' + coreCol.r + ',' + coreCol.g + ',' + coreCol.b + ',0.9)');
+    coreG.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = coreG;
+    ctx.beginPath();
+    ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 7. NEON RAIN ON GLASS
+  function renderNeonRain(ctx, time, getColor, density, detail, showSecondary, variation) {
+    // Ambient bokeh city background lights
+    if (showSecondary) {
+      for (var b = 0; b < 6; b++) {
+        var bx = (b / 6) * width + Math.sin(time * 0.2 + b) * 20;
+        var by = 40 + (b % 3) * 50;
+        var bCol = getColor(b / 6);
+        var bGrad = ctx.createRadialGradient(bx, by, 0, bx, by, 35);
+        bGrad.addColorStop(0, 'rgba(' + bCol.r + ',' + bCol.g + ',' + bCol.b + ',0.25)');
+        bGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = bGrad;
+        ctx.beginPath();
+        ctx.arc(bx, by, 35, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Rain Streaks
+    var rainCount = Math.floor(MAX_RAIN * density);
+    var rainCol = getColor(0.7);
+    ctx.shadowColor = 'rgb(' + rainCol.r + ',' + rainCol.g + ',' + rainCol.b + ')';
+    ctx.shadowBlur = 6;
+
+    for (var r = 0; r < rainCount; r++) {
+      var drop = rain[r];
+      drop.y += drop.speed;
+      if (drop.y > height + drop.len) {
+        drop.y = -drop.len;
+        drop.x = Math.random() * width;
+      }
+
+      ctx.strokeStyle = 'rgba(' + rainCol.r + ',' + rainCol.g + ',' + rainCol.b + ',' + drop.alpha + ')';
+      ctx.lineWidth = drop.thickness * detail;
+      ctx.beginPath();
+      ctx.moveTo(drop.x, drop.y);
+      ctx.lineTo(drop.x - 1.5, drop.y + drop.len);
+      ctx.stroke();
+    }
+  }
+
+  // 8. BIOLUMINESCENT ABYSS
+  function renderBioluminescentAbyss(ctx, time, getColor, density, detail, showSecondary, variation) {
+    // Floating glowing marine spores
+    var sporeCol = getColor(0.3);
+    for (var s = 0; s < spores.length; s++) {
+      var sp = spores[s];
+      sp.x += sp.vx;
+      sp.y += sp.vy;
+      if (sp.y < 0) {
+        sp.y = height;
+        sp.x = Math.random() * width;
+      }
+      var pAlpha = 0.3 + 0.7 * Math.sin(time * 2.0 + sp.pulse);
+      ctx.fillStyle = 'rgba(' + sporeCol.r + ',' + sporeCol.g + ',' + sporeCol.b + ',' + pAlpha + ')';
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, sp.r * detail, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Drifting Abyssal Jellyfish Domes & Tentacles
+    var numJellies = Math.floor(3 * density) + 1;
+    for (var j = 0; j < numJellies; j++) {
+      var jx = (width / (numJellies + 1)) * (j + 1) + Math.sin(time * 0.4 + j * 2) * 25;
+      var jy = 50 + Math.cos(time * 0.5 + j) * 20;
+      var jCol = getColor(j / numJellies);
+
+      // Jelly dome
+      ctx.save();
+      ctx.translate(jx, jy);
+      var pulseScale = 1.0 + Math.sin(time * 1.8 + j) * 0.15;
+      ctx.scale(pulseScale, pulseScale);
+
+      var domeGrad = ctx.createRadialGradient(0, -10, 0, 0, 0, 24 * detail);
+      domeGrad.addColorStop(0, 'rgba(' + jCol.r + ',' + jCol.g + ',' + jCol.b + ',0.85)');
+      domeGrad.addColorStop(1, 'rgba(' + jCol.r + ',' + jCol.g + ',' + jCol.b + ',0.05)');
+
+      ctx.fillStyle = domeGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, 22 * detail, Math.PI, 0);
+      ctx.fill();
+
+      // Undulating tentacles
+      ctx.strokeStyle = 'rgba(' + jCol.r + ',' + jCol.g + ',' + jCol.b + ',0.65)';
+      ctx.lineWidth = 1.2 * detail;
+      for (var t = -3; t <= 3; t++) {
+        ctx.beginPath();
+        var tx = t * 4.5 * detail;
+        ctx.moveTo(tx, 0);
+        for (var ty = 5; ty <= 55; ty += 8) {
+          var tw = Math.sin(ty * 0.12 - time * 2.2 + t) * 7;
+          ctx.lineTo(tx + tw, ty);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
+  // 9. ZEN WATER GARDEN
+  function renderZenWaterGarden(ctx, time, getColor, density, detail, showSecondary, variation) {
+    var rippleCount = Math.floor(MAX_RIPPLES * density);
+    for (var r = 0; r < rippleCount; r++) {
+      var rip = ripples[r];
+      rip.radius += rip.speed;
+      rip.alpha = Math.max(0, 1.0 - rip.radius / rip.maxRadius);
+
+      if (rip.radius > rip.maxRadius) {
+        rip.radius = 0;
+        rip.x = Math.random() * width;
+        rip.y = Math.random() * height;
+        rip.maxRadius = 35 + Math.random() * 55;
+      }
+
+      var col = getColor(r / rippleCount);
+      ctx.strokeStyle = 'rgba(' + col.r + ',' + col.g + ',' + col.b + ',' + (rip.alpha * 0.7) + ')';
+      ctx.lineWidth = 1.8 * detail;
+      ctx.shadowColor = 'rgb(' + col.r + ',' + col.g + ',' + col.b + ')';
+      ctx.shadowBlur = 8;
+
+      ctx.beginPath();
+      ctx.arc(rip.x, rip.y, rip.radius * detail, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Caustic Light Waves on Surface
+    if (showSecondary) {
+      var cCol = getColor(0.85);
+      ctx.lineWidth = 1.0 * detail;
+      ctx.strokeStyle = 'rgba(' + cCol.r + ',' + cCol.g + ',' + cCol.b + ',0.25)';
+      for (var w = 0; w < 4; w++) {
+        ctx.beginPath();
+        for (var cx = 0; cx <= width; cx += 15) {
+          var cy = (height / 5) * (w + 1) + Math.sin(cx * 0.04 + time * 1.2 + w) * 12;
+          if (cx === 0) ctx.moveTo(cx, cy);
+          else ctx.lineTo(cx, cy);
+        }
+        ctx.stroke();
+      }
+    }
+  }
+
+  // 10. LIQUID MERCURY
+  function renderLiquidMercury(ctx, time, getColor, density, detail, showSecondary, variation) {
+    var numWaves = Math.floor(8 * density) + 3;
+    for (var w = 0; w < numWaves; w++) {
+      var wFrac = w / numWaves;
+      var col = getColor(wFrac);
+
+      var baseY = (height / numWaves) * w;
+      var mGrad = ctx.createLinearGradient(0, baseY, 0, baseY + 45);
+      mGrad.addColorStop(0, 'rgba(' + Math.min(255, col.r + 60) + ',' + Math.min(255, col.g + 60) + ',' + Math.min(255, col.b + 60) + ',0.75)');
+      mGrad.addColorStop(0.5, 'rgba(' + col.r + ',' + col.g + ',' + col.b + ',0.35)');
+      mGrad.addColorStop(1, 'rgba(0,0,0,0)');
+
+      ctx.fillStyle = mGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, height);
+      for (var x = 0; x <= width; x += 10) {
+        var waveY = baseY + Math.sin(x * 0.02 + time * 1.5 + w) * 15 * detail +
+                           Math.cos(x * 0.035 - time * 0.8) * 8 * detail;
+        ctx.lineTo(x, waveY);
+      }
+      ctx.lineTo(width, height);
+      ctx.closePath();
+      ctx.fill();
+
+      // Metallic Specular Glint Highlight
+      ctx.lineWidth = 2.0 * detail;
+      ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+      ctx.beginPath();
+      for (var x2 = 0; x2 <= width; x2 += 10) {
+        var specY = baseY + Math.sin(x2 * 0.02 + time * 1.5 + w) * 15 * detail +
+                            Math.cos(x2 * 0.035 - time * 0.8) * 8 * detail;
+        if (x2 === 0) ctx.moveTo(x2, specY);
+        else ctx.lineTo(x2, specY);
+      }
+      ctx.stroke();
+    }
+  }
+
+  // 11. PRISM CAUSTICS
+  function renderPrismCaustics(ctx, time, getColor, density, detail, showSecondary, variation) {
+    var cx = width * 0.5;
+    var cy = height * 0.5;
+
+    // Central Rotating Faceted Prism
+    var prismSides = 6;
+    var prismR = 30 * detail;
+    var pRot = time * 0.35;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(pRot);
+
+    ctx.lineWidth = 2.5 * detail;
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.shadowColor = '#00F0FF';
+    ctx.shadowBlur = 12;
+
+    ctx.beginPath();
+    for (var s = 0; s < prismSides; s++) {
+      var a = (s / prismSides) * Math.PI * 2;
+      var px = Math.cos(a) * prismR;
+      var py = Math.sin(a) * prismR;
+      if (s === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.stroke();
+    ctx.restore();
+
+    // Refracted Spectral Rainbow Fans
+    var numBeams = Math.floor(12 * density) + 4;
+    for (var b = 0; b < numBeams; b++) {
+      var bFrac = b / numBeams;
+      var beamAngle = bFrac * Math.PI * 2 + time * 0.25;
+      var bCol = getColor(bFrac);
+
+      var bx = cx + Math.cos(beamAngle) * width;
+      var by = cy + Math.sin(beamAngle) * height;
+
+      var bGrad = ctx.createLinearGradient(cx, cy, bx, by);
+      bGrad.addColorStop(0, 'rgba(255,255,255,0.85)');
+      bGrad.addColorStop(0.3, 'rgba(' + bCol.r + ',' + bCol.g + ',' + bCol.b + ',0.75)');
+      bGrad.addColorStop(1, 'rgba(' + bCol.r + ',' + bCol.g + ',' + bCol.b + ',0)');
+
+      ctx.fillStyle = bGrad;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(bx - 15, by);
+      ctx.lineTo(bx + 15, by);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+
+  // 12. GLACIAL FROST
+  function renderGlacialFrost(ctx, time, getColor, density, detail, showSecondary, variation) {
+    var cx = width * 0.5;
+    var cy = height * 0.5;
+
+    var growthCycle = (Math.sin(time * 0.5) * 0.5 + 0.5); // 0 to 1 breathing
+    var frostCol = getColor(0.2);
+
+    ctx.strokeStyle = 'rgba(' + Math.min(255, frostCol.r + 70) + ',' + Math.min(255, frostCol.g + 70) + ',' + Math.min(255, frostCol.b + 70) + ',0.85)';
+    ctx.shadowColor = '#00F0FF';
+    ctx.shadowBlur = 10;
+    ctx.lineWidth = 1.6 * detail;
+
+    // Hexagonal crystal dendrites
+    var arms = 6;
+    for (var a = 0; a < arms; a++) {
+      var armAngle = (a / arms) * Math.PI * 2 + time * 0.05;
+      var maxLen = (85 * growthCycle) * detail;
+
+      var ex = cx + Math.cos(armAngle) * maxLen;
+      var ey = cy + Math.sin(armAngle) * maxLen;
+
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(ex, ey);
+      ctx.stroke();
+
+      // Sub-branches
+      var subCount = Math.floor(4 * density) + 1;
+      for (var s = 1; s <= subCount; s++) {
+        var subFrac = s / (subCount + 1);
+        if (subFrac > growthCycle) continue;
+
+        var sx = cx + Math.cos(armAngle) * (maxLen * subFrac);
+        var sy = cy + Math.sin(armAngle) * (maxLen * subFrac);
+        var subLen = 18 * (1 - subFrac) * detail;
+
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx + Math.cos(armAngle + 0.6) * subLen, sy + Math.sin(armAngle + 0.6) * subLen);
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx + Math.cos(armAngle - 0.6) * subLen, sy + Math.sin(armAngle - 0.6) * subLen);
+        ctx.stroke();
+      }
+    }
+
+    // Central Ice Core
+    var coreG = ctx.createRadialGradient(cx, cy, 0, cx, cy, 22 * detail);
+    coreG.addColorStop(0, 'rgba(255,255,255,0.9)');
+    coreG.addColorStop(0.5, 'rgba(' + frostCol.r + ',' + frostCol.g + ',' + frostCol.b + ',0.6)');
+    coreG.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = coreG;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 22 * detail, 0, Math.PI * 2);
+    ctx.fill();
+  }
+</script>
