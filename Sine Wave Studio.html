@@ -3,8 +3,10 @@
   <meta description="Master studio edition of the iconic Sine Wave effect with smooth fading ribbon trails, rainbow gradient sweeps, keyboard tap ripples, and LED matrix pixelation." />
   <meta publisher="Sine Wave Studio" />
 
-  <meta property="backgroundColor" label="Background Color" type="color" min="0" max="360" default="#021157" tooltip="Canvas background color" />
+  <meta property="backgroundColor" label="Background Color" type="color" min="0" max="360" default="#000000" tooltip="Canvas background color (Pure black gives 100% OLED contrast on keyboard LEDs)" />
   <meta property="waveColor" label="Wave Color" type="color" min="0" max="360" default="#EF0000" tooltip="Primary sine wave ribbon color" />
+  <meta property="masterBrightness" label="Master Brightness" type="number" min="20" max="100" default="85" tooltip="Overall LED brightness level (dim this if colors look too bright or washed out on your keyboard)" />
+  <meta property="colorSaturation" label="Color Saturation" type="number" min="50" max="150" default="120" tooltip="Enhances color purity and richness so the wave looks deep, punchy, and vibrant rather than pale or milky" />
   <meta property="rainbow" label="Rainbow" type="boolean" default="0" tooltip="Enables dynamic flowing spectrum rainbow colors across the wave" />
   <meta property="rainbowGranularity" label="Rainbow Granularity" type="number" min="1" max="50" default="50" tooltip="Rainbow smoothness and color transition steps (Rainbow must be enabled)" />
 
@@ -237,8 +239,10 @@
     var audioThickBoost = bassSmoothed * 14;
 
     // Parameters
-    var _bgHex = window.backgroundColor || '#021157';
+    var _bgHex = window.backgroundColor || '#000000';
     var _wHex = window.waveColor || '#EF0000';
+    var masterB = (window.masterBrightness !== undefined ? Number(window.masterBrightness) : 85) / 100.0;
+    var masterS = (window.colorSaturation !== undefined ? Number(window.colorSaturation) : 120) / 100.0;
     var _fadeIdx = Math.max(0, Math.min(9, (window.fadeRate !== undefined ? window.fadeRate : 6) - 1));
     var _thick = (window.waveThickness !== undefined ? window.waveThickness : 28) + audioThickBoost;
     var _amp = (window.amplitude !== undefined ? window.amplitude : 55) + audioAmpBoost;
@@ -285,7 +289,9 @@
     } else {
       var hslWave = hexToHSL(_wHex);
       var wHue = (hslWave.h + waveColorCycleHue) % MAX_HUE;
-      ctx.strokeStyle = 'hsl(' + wHue + ', ' + hslWave.s + '%, ' + hslWave.l + '%)';
+      var wSat = Math.max(0, Math.min(100, hslWave.s * masterS));
+      var wLight = Math.max(0, Math.min(100, hslWave.l));
+      ctx.strokeStyle = 'hsl(' + wHue + ', ' + wSat + '%, ' + wLight + '%)';
     }
     ctx.stroke();
 
@@ -352,13 +358,22 @@
       ctx.drawImage(pixelCanvas, 0, 0, lowW, lowH, 0, 0, canvasWidth, canvasHeight);
       ctx.restore();
     }
+
+    // Master Brightness Dimmer (prevents keyboard LED washout and glare)
+    if (masterB < 0.98) {
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillStyle = 'rgba(0, 0, 0, ' + (1.0 - masterB).toFixed(3) + ')';
+      ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+      ctx.restore();
+    }
   }
 
   window.onload = function () {
     canvas = document.getElementById('canvas');
     if (canvas) {
       ctx = canvas.getContext('2d');
-      var hslBg = hexToHSL(window.backgroundColor || '#021157');
+      var hslBg = hexToHSL(window.backgroundColor || '#000000');
       ctx.fillStyle = 'hsl(' + hslBg.h + ', ' + hslBg.s + '%, ' + hslBg.l + '%)';
       ctx.fillRect(0, 0, canvasWidth, canvasHeight);
       window.requestAnimationFrame(update);

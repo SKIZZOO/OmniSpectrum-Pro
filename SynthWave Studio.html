@@ -8,7 +8,9 @@
   <meta property="color1" label="Primary Accent Color" type="color" min="0" max="360" default="#FF007F" tooltip="Primary tone for custom gradient and theme blending" />
   <meta property="color2" label="Secondary Accent Color" type="color" min="0" max="360" default="#00F0FF" tooltip="Secondary tone for custom gradient and theme blending" />
   <meta property="colorTint" label="Custom Color Influence" type="number" min="0" max="100" default="0" tooltip="Blends your custom Color 1 and Color 2 into any active theme (0% = pure theme, 100% = full custom colors)" />
-  <meta property="bgColor" label="Deep Void Color" type="color" min="0" max="360" default="#06020E" tooltip="Background void color" />
+  <meta property="bgColor" label="Deep Void Color" type="color" min="0" max="360" default="#000000" tooltip="Background void color (Pure black #000000 turns inactive key LEDs off for 100% OLED contrast)" />
+  <meta property="masterBrightness" label="Master Brightness" type="number" min="20" max="100" default="85" tooltip="Controls overall LED brightness level (dim this if colors look too bright or washed out on your keyboard)" />
+  <meta property="colorSaturation" label="Color Saturation & Contrast" type="number" min="50" max="150" default="120" tooltip="Enhances color purity and richness so colors look deep, punchy, and vibrant rather than pale or milky" />
   <meta property="colorCycle" label="Dynamic Color Cycle" type="boolean" default="0" tooltip="Smoothly shifts active colors across the spectrum over time" />
   <meta property="colorCycleSpeed" label="Color Cycle Speed" type="number" min="5" max="100" default="25" tooltip="Velocity of spectrum color cycling" />
 
@@ -29,7 +31,7 @@
   <meta property="tapDuration" label="Tap Ripple Lifespan" type="number" min="10" max="100" default="50" tooltip="How long tap ripples linger before fading completely" />
 
   <meta property="glowBloom" label="Neon Glow Bloom" type="boolean" default="1" tooltip="Renders a soft glowing atmospheric aura around active visuals" />
-  <meta property="glowRadius" label="Glow Radius" type="number" min="2" max="25" default="10" tooltip="Spread radius of the neon glow bloom" />
+  <meta property="glowRadius" label="Glow Radius" type="number" min="2" max="25" default="5" tooltip="Spread radius of the neon glow bloom (lower values keep keyboard keys crisp and prevent washed-out bleed)" />
   <meta property="scanlines" label="Retro CRT Scanline Effect" type="boolean" default="0" tooltip="Applies authentic 80s arcade CRT monitor horizontal scanlines" />
   <meta property="pixelRes" label="Pixel Resolution / LED Matrix" type="number" min="5" max="100" default="100" tooltip="Downsamples canvas into crisp pixel blocks for keyboards, RAM sticks, and low-LED devices (100% = Smooth Full Res, 10% = Keyboard Matrix, 5% = Chunky Blocks)" />
 
@@ -232,40 +234,61 @@
     };
   }
 
-  // Hero Universe Palettes
+  // Perceptual Color Saturation and Brightness Adjustment
+  function adjustColor(col, brightness, saturation) {
+    var r = col.r, g = col.g, b = col.b;
+    if (saturation !== 1.0) {
+      var gray = 0.299 * r + 0.587 * g + 0.114 * b;
+      r = gray + (r - gray) * saturation;
+      g = gray + (g - gray) * saturation;
+      b = gray + (b - gray) * saturation;
+    }
+    if (brightness !== 1.0) {
+      r *= brightness;
+      g *= brightness;
+      b *= brightness;
+    }
+    return {
+      r: Math.max(0, Math.min(255, Math.round(r))),
+      g: Math.max(0, Math.min(255, Math.round(g))),
+      b: Math.max(0, Math.min(255, Math.round(b)))
+    };
+  }
+
+  // Hero Universe Palettes (Deep saturated LED calibrated tones, zero pale washout)
   var THEMES = {
     'Outrun Synthwave': [
-      { r: 255, g: 0, b: 110 }, { r: 0, g: 240, b: 255 }, { r: 255, g: 175, b: 0 }, { r: 120, g: 15, b: 215 }
+      { r: 255, g: 0, b: 100 }, { r: 0, g: 200, b: 255 }, { r: 255, g: 130, b: 0 }, { r: 140, g: 0, b: 230 }
     ],
     'Sine Wave Ribbon': [
-      { r: 239, g: 0, b: 0 }, { r: 255, g: 50, b: 50 }, { r: 255, g: 120, b: 120 }, { r: 2, g: 17, b: 87 }
+      { r: 255, g: 0, b: 35 }, { r: 220, g: 0, b: 20 }, { r: 180, g: 0, b: 10 }, { r: 120, g: 0, b: 5 }
     ],
     'Spider-Man Classic': [
-      { r: 226, g: 30, b: 30 }, { r: 10, g: 85, b: 210 }, { r: 255, g: 255, b: 255 }, { r: 15, g: 20, b: 50 }
+      { r: 235, g: 10, b: 25 }, { r: 0, g: 75, b: 230 }, { r: 180, g: 220, b: 255 }, { r: 0, g: 0, b: 0 }
     ],
     'Miles Morales (Spider-Verse)': [
-      { r: 225, g: 10, b: 40 }, { r: 255, g: 215, b: 0 }, { r: 30, g: 240, b: 255 }, { r: 15, g: 15, b: 25 }
+      { r: 235, g: 0, b: 30 }, { r: 255, g: 180, b: 0 }, { r: 0, g: 210, b: 255 }, { r: 0, g: 0, b: 0 }
     ],
     'Venom Symbiote': [
-      { r: 120, g: 20, b: 210 }, { r: 215, g: 10, b: 55 }, { r: 240, g: 235, b: 255 }, { r: 10, g: 2, b: 20 }
+      { r: 130, g: 0, b: 230 }, { r: 220, g: 0, b: 50 }, { r: 190, g: 180, b: 240 }, { r: 0, g: 0, b: 0 }
     ],
     'Iron Man (Mark 85)': [
-      { r: 195, g: 20, b: 25 }, { r: 255, g: 190, b: 10 }, { r: 0, g: 240, b: 255 }, { r: 40, g: 5, b: 10 }
+      { r: 220, g: 10, b: 20 }, { r: 255, g: 160, b: 0 }, { r: 0, g: 220, b: 255 }, { r: 0, g: 0, b: 0 }
     ],
     'Captain America': [
-      { r: 5, g: 50, b: 160 }, { r: 225, g: 25, b: 40 }, { r: 240, g: 245, b: 255 }, { r: 2, g: 15, b: 50 }
+      { r: 0, g: 60, b: 220 }, { r: 230, g: 15, b: 30 }, { r: 200, g: 220, b: 245 }, { r: 0, g: 0, b: 0 }
     ],
     'Thor (Asgardian)': [
-      { r: 0, g: 125, b: 235 }, { r: 255, g: 255, b: 255 }, { r: 255, g: 180, b: 50 }, { r: 20, g: 30, b: 70 }
+      { r: 0, g: 110, b: 240 }, { r: 180, g: 225, b: 255 }, { r: 255, g: 160, b: 30 }, { r: 0, g: 0, b: 0 }
     ],
     'Cyberpunk 2077': [
-      { r: 255, g: 235, b: 0 }, { r: 0, g: 245, b: 212 }, { r: 255, g: 0, b: 85 }, { r: 18, g: 18, b: 26 }
+      { r: 255, g: 210, b: 0 }, { r: 0, g: 220, b: 200 }, { r: 255, g: 0, b: 80 }, { r: 0, g: 0, b: 0 }
     ],
     'Miami Hotline': [
-      { r: 255, g: 10, b: 130 }, { r: 0, g: 255, b: 240 }, { r: 255, g: 195, b: 40 }, { r: 45, g: 10, b: 65 }
+      { r: 255, g: 0, b: 120 }, { r: 0, g: 230, b: 230 }, { r: 255, g: 170, b: 20 }, { r: 0, g: 0, b: 0 }
     ],
     'Sunset Vaporwave': [
-      { r: 255, g: 110, b: 160 }, { r: 160, g: 120, b: 255 }, { r: 100, g: 240, b: 200 }, { r: 35, g: 15, b: 50 }
+      { r: 255, g: 60, b: 140 }, { r: 140, g: 60, b: 255 }, { r: 0, g: 220, b: 180 }, { r: 0, g: 0, b: 0 }
     ]
   };
 
@@ -477,7 +500,9 @@
     var c1 = hexToRgb(window.color1 || '#FF007F');
     var c2 = hexToRgb(window.color2 || '#00F0FF');
     var tTheme = window.themePreset || 'Outrun Synthwave';
-    var tint = (window.colorTint !== undefined ? window.colorTint : 35) / 100.0;
+    var tint = (window.colorTint !== undefined ? Number(window.colorTint) : 0) / 100.0;
+    var masterB = (window.masterBrightness !== undefined ? Number(window.masterBrightness) : 85) / 100.0;
+    var masterS = (window.colorSaturation !== undefined ? Number(window.colorSaturation) : 120) / 100.0;
 
     var hueShift = 0;
     if (window.colorCycle) {
@@ -487,11 +512,12 @@
     function getColor(t) {
       var c = getThemeColor(t, tTheme, c1, c2, tint);
       if (hueShift !== 0) c = applyHueShift(c, hueShift);
+      if (masterS !== 1.0) c = adjustColor(c, 1.0, masterS);
       return c;
     }
 
     if (window.glowBloom) {
-      ctx.shadowBlur = (window.glowRadius !== undefined ? window.glowRadius : 10) + bassSmoothed * 8;
+      ctx.shadowBlur = (window.glowRadius !== undefined ? Number(window.glowRadius) : 5) + bassSmoothed * 4;
     } else {
       ctx.shadowBlur = 0;
     }
@@ -553,6 +579,15 @@
       ctx.drawImage(pixelCanvas, 0, 0, lowW, lowH, 0, 0, width, height);
       ctx.restore();
     }
+
+    // MASTER BRIGHTNESS DIMMER (prevents keyboard LED washout and glare)
+    if (masterB < 0.98) {
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillStyle = 'rgba(0, 0, 0, ' + (1.0 - masterB).toFixed(3) + ')';
+      ctx.fillRect(0, 0, width, height);
+      ctx.restore();
+    }
   }
 
   // 1. SINE WAVE RIBBON ENGINE (MATCHING THE SCREENSHOT)
@@ -564,7 +599,7 @@
 
     for (var w = numWaves; w >= 1; w--) {
       var wAlpha = (w === 1) ? 0.95 : (0.18 + (numWaves - w) * 0.12);
-      var col = getColor(0.1 + (w / numWaves) * 0.8);
+      var col = getColor(0.05 + (w / numWaves) * 0.7);
       var phase = time * (1.2 + bass * 0.8) - w * 0.15;
 
       ctx.strokeStyle = 'rgba(' + col.r + ',' + col.g + ',' + col.b + ',' + wAlpha + ')';
@@ -572,7 +607,7 @@
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       ctx.shadowColor = 'rgb(' + col.r + ',' + col.g + ',' + col.b + ')';
-      ctx.shadowBlur = (w === 1) ? (14 + bass * 12) : 6;
+      ctx.shadowBlur = (w === 1) ? (6 + bass * 6) : 2;
 
       ctx.beginPath();
       for (var x = 0; x <= width; x += 4) {
@@ -614,10 +649,10 @@
       { x: width * 0.5, y: 0 }, { x: width * 0.5, y: height }
     ];
 
-    ctx.strokeStyle = 'rgba(' + webWhite.r + ',' + webWhite.g + ',' + webWhite.b + ',0.85)';
-    ctx.lineWidth = 1.4 + bass * 1.5;
-    ctx.shadowColor = '#FFFFFF';
-    ctx.shadowBlur = 8 + bass * 14;
+    ctx.strokeStyle = 'rgba(' + webWhite.r + ',' + webWhite.g + ',' + webWhite.b + ',0.75)';
+    ctx.lineWidth = 1.2 + bass * 1.0;
+    ctx.shadowColor = 'rgb(' + spiderBlue.r + ',' + spiderBlue.g + ',' + spiderBlue.b + ')';
+    ctx.shadowBlur = 4 + bass * 6;
 
     for (var a = 0; a < anchors.length; a++) {
       var anc = anchors[a];
@@ -650,7 +685,7 @@
     var embR = (14 + bass * 18) * scale;
     ctx.fillStyle = 'rgb(' + embCol.r + ',' + embCol.g + ',' + embCol.b + ')';
     ctx.shadowColor = 'rgb(' + spiderBlue.r + ',' + spiderBlue.g + ',' + spiderBlue.b + ')';
-    ctx.shadowBlur = 18 + bass * 25;
+    ctx.shadowBlur = 10 + bass * 12;
     ctx.beginPath();
     ctx.arc(cx, cy, embR, 0, Math.PI * 2);
     ctx.fill();
@@ -669,10 +704,10 @@
       var sh = (6 + bass * 12) + Math.sin(time * 2.5 + sl * 2) * 4;
       var offset = (Math.sin(time * 5.0 + sl * 4) > (0.60 - bass * 0.3)) ? (Math.sin(time * 6.0) * (10 + bass * 25)) : 0;
 
-      ctx.fillStyle = 'rgba(' + glitchCyan.r + ',' + glitchCyan.g + ',' + glitchCyan.b + ',' + (0.25 + bass * 0.35) + ')';
+      ctx.fillStyle = 'rgba(' + glitchCyan.r + ',' + glitchCyan.g + ',' + glitchCyan.b + ',' + (0.20 + bass * 0.25) + ')';
       ctx.fillRect(offset, sy, width, sh);
 
-      ctx.fillStyle = 'rgba(' + venomRed.r + ',' + venomRed.g + ',' + venomRed.b + ',' + (0.25 + bass * 0.35) + ')';
+      ctx.fillStyle = 'rgba(' + venomRed.r + ',' + venomRed.g + ',' + venomRed.b + ',' + (0.20 + bass * 0.25) + ')';
       ctx.fillRect(-offset, sy + 2, width, sh);
     }
 
@@ -681,7 +716,7 @@
     ctx.strokeStyle = 'rgb(' + venomGold.r + ',' + venomGold.g + ',' + venomGold.b + ')';
     ctx.lineWidth = (2.0 + bass * 2.5) * scale;
     ctx.shadowColor = '#FFD700';
-    ctx.shadowBlur = 14 + bass * 20;
+    ctx.shadowBlur = 6 + bass * 8;
 
     var arcStep = Math.floor(time * 6.0);
     for (var a = 0; a < arcs; a++) {
@@ -714,7 +749,7 @@
     ctx.lineWidth = (12 + bass * 14) * scale;
     ctx.lineCap = 'round';
     ctx.shadowColor = 'rgb(' + vPurple.r + ',' + vPurple.g + ',' + vPurple.b + ')';
-    ctx.shadowBlur = 16 + bass * 20;
+    ctx.shadowBlur = 6 + bass * 8;
 
     for (var t = 0; t < numTendrils; t++) {
       var originX = (t / numTendrils) * width;
@@ -776,7 +811,7 @@
       ctx.strokeStyle = 'rgba(' + arcCyan.r + ',' + arcCyan.g + ',' + arcCyan.b + ',0.85)';
       ctx.lineWidth = (r === rings ? 2.5 : 1.2) + bass * 1.5;
       ctx.shadowColor = 'rgb(' + arcCyan.r + ',' + arcCyan.g + ',' + arcCyan.b + ')';
-      ctx.shadowBlur = 10 + bass * 15;
+      ctx.shadowBlur = 4 + bass * 6;
 
       var segs = 3 + r;
       for (var s = 0; s < segs; s++) {
@@ -797,8 +832,8 @@
     coreGrad.addColorStop(1, 'rgba(' + imGold.r + ',' + imGold.g + ',' + imGold.b + ',0)');
 
     ctx.fillStyle = coreGrad;
-    ctx.shadowColor = '#00F0FF';
-    ctx.shadowBlur = 24 + bass * 30;
+    ctx.shadowColor = 'rgb(' + arcCyan.r + ',' + arcCyan.g + ',' + arcCyan.b + ')';
+    ctx.shadowBlur = 10 + bass * 12;
     ctx.beginPath();
     ctx.arc(cx, cy, Math.max(1, coreR), 0, Math.PI * 2);
     ctx.fill();
@@ -811,22 +846,22 @@
     var tGold = getColor(0.65);
 
     // Asgard Storm Clouds along the top
-    var cloudGrad = ctx.createLinearGradient(0, 0, 0, 60 + bass * 30);
+    var cloudGrad = ctx.createLinearGradient(0, 0, 0, 50 + bass * 25);
     cloudGrad.addColorStop(0, 'rgba(' + tBlue.r + ',' + tBlue.g + ',' + tBlue.b + ',' + (0.9 + bass * 0.1) + ')');
     cloudGrad.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = cloudGrad;
-    ctx.fillRect(0, 0, width, 60 + bass * 30);
+    ctx.fillRect(0, 0, width, 50 + bass * 25);
 
-    // Flash background on bass kick
-    if (isKick || bass > 0.48) {
-      ctx.fillStyle = 'rgba(' + tWhite.r + ',' + tWhite.g + ',' + tWhite.b + ',' + Math.min(0.45, bass * 0.5) + ')';
-      ctx.fillRect(0, 0, width, height);
+    // Subtle cloud lightning flash on bass kick (confined to storm cloud area, avoids washing out keyboard)
+    if (isKick || bass > 0.52) {
+      ctx.fillStyle = 'rgba(' + tWhite.r + ',' + tWhite.g + ',' + tWhite.b + ',' + Math.min(0.20, bass * 0.25) + ')';
+      ctx.fillRect(0, 0, width, 45);
     }
 
     // Violent Lightning Bolts striking down to keyboard keys (calibrated cinematic rhythm)
     var strikes = Math.floor(3 * density) + 1;
-    ctx.shadowColor = '#FFFFFF';
-    ctx.shadowBlur = 18 + bass * 25;
+    ctx.shadowColor = 'rgb(' + tWhite.r + ',' + tWhite.g + ',' + tWhite.b + ')';
+    ctx.shadowBlur = 6 + bass * 8;
 
     for (var s = 0; s < strikes; s++) {
       var strikeTime = (time * 1.5 + s * 3.2) % 4.5;
@@ -892,7 +927,7 @@
     ctx.translate(capShield.x, capShield.y);
     ctx.rotate(capShield.rotation);
     ctx.shadowColor = 'rgb(' + sRed.r + ',' + sRed.g + ',' + sRed.b + ')';
-    ctx.shadowBlur = 14 + bass * 25;
+    ctx.shadowBlur = 6 + bass * 8;
 
     // Outer Red Ring
     ctx.fillStyle = 'rgb(' + sRed.r + ',' + sRed.g + ',' + sRed.b + ')';
@@ -952,7 +987,7 @@
 
     ctx.save();
     ctx.shadowColor = 'rgb(' + sunCol1.r + ',' + sunCol1.g + ',' + sunCol1.b + ')';
-    ctx.shadowBlur = 20 + bass * 25;
+    ctx.shadowBlur = 8 + bass * 10;
     ctx.beginPath();
     ctx.arc(160, horizonY, Math.max(10, sunR), Math.PI, 0, false);
     ctx.fillStyle = sunGrad;
@@ -972,7 +1007,7 @@
     ctx.lineWidth = 1.2 + bass * 1.2;
     ctx.strokeStyle = 'rgba(' + gCol.r + ',' + gCol.g + ',' + gCol.b + ',0.85)';
     ctx.shadowColor = 'rgb(' + gCol.r + ',' + gCol.g + ',' + gCol.b + ')';
-    ctx.shadowBlur = 6 + bass * 12;
+    ctx.shadowBlur = 3 + bass * 4;
 
     var numV = Math.floor(12 * density) + 4;
     for (var i = -numV; i <= numV; i++) {
