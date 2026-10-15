@@ -12,7 +12,7 @@
   <meta property="fadeRate" label="Fade Rate" type="number" min="1" max="10" default="6" tooltip="Governs trailing echo duration (1 = longest dreamy trails, 10 = crisp instant erase)" />
   <meta property="amplitude" label="Amplitude" type="number" min="1" max="100" default="55" tooltip="Vertical height of wave peaks and troughs" />
   <meta property="frequency" label="Frequency" type="number" min="1" max="100" default="45" tooltip="Wavelength frequency across the screen" />
-  <meta property="speed" label="Animation Speed" type="number" min="1" max="150" default="50" tooltip="Controls the horizontal wave flow and overall animation speed" />
+  <meta property="speed" label="Animation Speed" type="number" min="1" max="150" default="35" tooltip="Controls the horizontal wave flow and overall animation speed" />
   <meta property="reverse" label="Reverse Direction" type="boolean" default="0" tooltip="Reverses wave travel from right-to-left to left-to-right" />
 
   <meta property="colorCycleSpeedBackground" label="Color Cycle Speed - Background" type="number" min="0" max="100" default="0" tooltip="Color cycling velocity for background (0 to disable)" />
@@ -323,13 +323,13 @@
       }
     }
 
-    // Motion & color shifts
-    phaseShift += (_rev * (_spd / 10)) % canvasWidth;
+    // Motion & color shifts (Smooth delta-time calibrated pacing)
+    phaseShift += (_rev * (_spd * 0.75) * dt) % canvasWidth;
     if (window.colorCycleSpeedBackground) {
-      backgroundColorCycleHue = (backgroundColorCycleHue + window.colorCycleSpeedBackground / 20) % MAX_HUE;
+      backgroundColorCycleHue = (backgroundColorCycleHue + (window.colorCycleSpeedBackground / 20) * dt * 60) % MAX_HUE;
     }
     if (window.colorCycleSpeedWave) {
-      waveColorCycleHue = (waveColorCycleHue + window.colorCycleSpeedWave / 20) % MAX_HUE;
+      waveColorCycleHue = (waveColorCycleHue + (window.colorCycleSpeedWave / 20) * dt * 60) % MAX_HUE;
     }
 
     // 4. Pixel Resolution / LED Matrix Filter

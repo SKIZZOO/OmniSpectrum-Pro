@@ -17,7 +17,7 @@
   <meta property="volumeBoost" label="Audio Volume Boost" type="number" min="1" max="25" default="6" tooltip="Amplifies low volume or quiet audio sources (higher values make quiet songs punchy)" />
   <meta property="bassTrigger" label="Hero Power Beat Surge" type="boolean" default="1" tooltip="Triggers superhero power surges (lightning, unibeam, web bursts, symbiote spikes) on music bass drops" />
 
-  <meta property="engineSpeed" label="Animation Speed" type="number" min="5" max="150" default="50" tooltip="Controls the overall animation and motion speed across all characters and effects when audio reactivity is off or idle" />
+  <meta property="engineSpeed" label="Animation Speed" type="number" min="5" max="150" default="35" tooltip="Controls the overall animation and motion speed across all characters and effects when audio reactivity is off or idle" />
   <meta property="engineDensity" label="Detail and Element Density" type="number" min="10" max="100" default="50" tooltip="Number of web strands, grid lines, tendrils, or sparks" />
   <meta property="engineScale" label="Hero Power Energy Scale" type="number" min="20" max="100" default="50" tooltip="Scale of sun, arc reactor, shield size, or lightning width" />
   <meta property="secondaryFX" label="Secondary Particles and Accents" type="boolean" default="1" tooltip="Enables secondary details (embers, stars, spider-sense radar waves, sparks, targeting brackets)" />
@@ -114,8 +114,8 @@
   var capShield = {
     x: 160,
     y: 100,
-    vx: 2.2,
-    vy: 1.6,
+    vx: 0.85,
+    vy: 0.65,
     r: 24,
     rotation: 0
   };
@@ -354,7 +354,7 @@
     lastTick = now;
     if (dt > 0.1) dt = 0.1;
 
-    var velocity = (window.engineSpeed !== undefined ? window.engineSpeed : 50) / 50.0;
+    var velocity = ((window.engineSpeed !== undefined ? Number(window.engineSpeed) : 35) / 100.0) * 0.45;
     animTime += dt * velocity;
 
     // Audio Reactivity Engine (SignalRGB native engine.audio + fallback)
@@ -565,7 +565,7 @@
     for (var w = numWaves; w >= 1; w--) {
       var wAlpha = (w === 1) ? 0.95 : (0.18 + (numWaves - w) * 0.12);
       var col = getColor(0.1 + (w / numWaves) * 0.8);
-      var phase = time * (2.8 + bass * 1.5) - w * 0.15;
+      var phase = time * (1.2 + bass * 0.8) - w * 0.15;
 
       ctx.strokeStyle = 'rgba(' + col.r + ',' + col.g + ',' + col.b + ',' + wAlpha + ')';
       ctx.lineWidth = waveThick + (numWaves - w) * 4;
@@ -593,11 +593,11 @@
     var cx = width * 0.5;
     var cy = height * 0.5;
 
-    // Spider-Sense Radar Ring Pulses from center
+    // Spider-Sense Radar Ring Pulses from center (calm, graceful expansion)
     if (showSecondary) {
-      var ringSpeed = 45 + bass * 60;
+      var ringSpeed = 22 + bass * 35;
       for (var p = 0; p < 3; p++) {
-        var pR = ((time * ringSpeed + p * 40) % (120 + bass * 40)) * scale;
+        var pR = ((time * ringSpeed + p * 35) % (120 + bass * 40)) * scale;
         var pA = Math.max(0, 1 - pR / (120 + bass * 40));
         ctx.strokeStyle = 'rgba(' + spiderRed.r + ',' + spiderRed.g + ',' + spiderRed.b + ',' + (pA * (0.6 + bass * 0.4)) + ')';
         ctx.lineWidth = 1.6 + bass * 2.0;
@@ -621,7 +621,7 @@
 
     for (var a = 0; a < anchors.length; a++) {
       var anc = anchors[a];
-      var sag = Math.sin(time * 2.0 + a) * (12 + mid * 24);
+      var sag = Math.sin(time * 1.2 + a) * (10 + mid * 20);
       ctx.beginPath();
       ctx.moveTo(anc.x, anc.y);
       ctx.quadraticCurveTo(cx + sag, cy + sag, cx, cy);
@@ -663,11 +663,11 @@
     var glitchCyan = getColor(0.65);
 
     // Spider-Verse Chromatic Aberration RGB Glitch Bars (Surging on bass/mids)
-    var numSlices = Math.floor(5 * density) + 2;
+    var numSlices = Math.floor(4 * density) + 1;
     for (var sl = 0; sl < numSlices; sl++) {
-      var sy = (sl / numSlices) * height + Math.sin(time * 8.0 + sl) * 10;
-      var sh = (8 + bass * 18) + Math.sin(time * 5.0 + sl * 2) * 6;
-      var offset = (Math.sin(time * 15.0 + sl * 4) > (0.4 - bass * 0.3)) ? (Math.sin(time * 20.0) * (15 + bass * 35)) : 0;
+      var sy = (sl / numSlices) * height + Math.sin(time * 3.5 + sl) * 8;
+      var sh = (6 + bass * 12) + Math.sin(time * 2.5 + sl * 2) * 4;
+      var offset = (Math.sin(time * 5.0 + sl * 4) > (0.60 - bass * 0.3)) ? (Math.sin(time * 6.0) * (10 + bass * 25)) : 0;
 
       ctx.fillStyle = 'rgba(' + glitchCyan.r + ',' + glitchCyan.g + ',' + glitchCyan.b + ',' + (0.25 + bass * 0.35) + ')';
       ctx.fillRect(offset, sy, width, sh);
@@ -677,22 +677,26 @@
     }
 
     // Bio-Electric Venom Arcs leaping across the canvas on bass & kicks
-    var arcs = Math.floor((4 + bass * 6) * density);
+    var arcs = Math.floor((3 + bass * 5) * density);
     ctx.strokeStyle = 'rgb(' + venomGold.r + ',' + venomGold.g + ',' + venomGold.b + ')';
     ctx.lineWidth = (2.0 + bass * 2.5) * scale;
     ctx.shadowColor = '#FFD700';
     ctx.shadowBlur = 14 + bass * 20;
 
+    var arcStep = Math.floor(time * 6.0);
     for (var a = 0; a < arcs; a++) {
-      var startX = Math.random() * width;
+      var seed = (arcStep * 17 + a * 31);
+      var startX = ((Math.sin(seed) * 10000) % width + width) % width;
       var startY = (a / arcs) * height;
       ctx.beginPath();
       ctx.moveTo(startX, startY);
       var curX = startX;
       var curY = startY;
-      for (var seg = 0; seg < 6; seg++) {
-        curX += (Math.random() - 0.5) * (45 + bass * 30);
-        curY += (Math.random() - 0.5) * (35 + bass * 25);
+      for (var seg = 0; seg < 5; seg++) {
+        var sVal1 = Math.sin(seed + seg * 7);
+        var sVal2 = Math.cos(seed + seg * 13);
+        curX += sVal1 * (35 + bass * 25);
+        curY += sVal2 * (25 + bass * 20);
         ctx.lineTo(curX, curY);
       }
       ctx.stroke();
@@ -706,7 +710,7 @@
     var vWhite = getColor(0.65);
 
     // Crawling Viscous Symbiote Liquid Tentacles
-    var numTendrils = Math.floor(7 * density) + 3;
+    var numTendrils = Math.floor(6 * density) + 2;
     ctx.lineWidth = (12 + bass * 14) * scale;
     ctx.lineCap = 'round';
     ctx.shadowColor = 'rgb(' + vPurple.r + ',' + vPurple.g + ',' + vPurple.b + ')';
@@ -715,7 +719,7 @@
     for (var t = 0; t < numTendrils; t++) {
       var originX = (t / numTendrils) * width;
       var originY = (t % 2 === 0) ? 0 : height;
-      var reach = (60 + Math.sin(time * 2.5 + t) * 40 + bass * 75) * scale;
+      var reach = (55 + Math.sin(time * 1.4 + t) * 30 + bass * 60) * scale;
 
       ctx.strokeStyle = 'rgba(' + vPurple.r + ',' + vPurple.g + ',' + vPurple.b + ',0.85)';
       ctx.beginPath();
@@ -724,7 +728,7 @@
       var pY = originY;
       for (var p = 1; p <= 5; p++) {
         var frac = p / 5.0;
-        pX = originX + Math.sin(time * 3.0 + t + p) * (18 * frac);
+        pX = originX + Math.sin(time * 1.6 + t + p) * (14 * frac);
         pY = originY + (originY === 0 ? 1 : -1) * (reach * frac);
         ctx.lineTo(pX, pY);
       }
@@ -763,7 +767,7 @@
     var rings = 4;
     for (var r = 1; r <= rings; r++) {
       var rad = (20 + r * 18 + bass * 25) * scale;
-      var rot = time * (0.8 - r * 0.2 + bass * 1.5) * (r % 2 === 0 ? 1 : -1);
+      var rot = time * (0.35 - r * 0.08 + bass * 0.8) * (r % 2 === 0 ? 1 : -1);
 
       ctx.save();
       ctx.translate(cx, cy);
@@ -819,15 +823,16 @@
       ctx.fillRect(0, 0, width, height);
     }
 
-    // Violent Lightning Bolts striking down to keyboard keys
+    // Violent Lightning Bolts striking down to keyboard keys (calibrated cinematic rhythm)
     var strikes = Math.floor(3 * density) + 1;
     ctx.shadowColor = '#FFFFFF';
     ctx.shadowBlur = 18 + bass * 25;
 
     for (var s = 0; s < strikes; s++) {
-      var strikeTime = (time * 4.0 + s * 2.3) % 3.0;
-      if (strikeTime < 0.45 || isKick || bass > 0.42) {
-        var startX = (width / (strikes + 1)) * (s + 1) + Math.sin(time * 5.0) * 30;
+      var strikeTime = (time * 1.5 + s * 3.2) % 4.5;
+      if (strikeTime < 0.35 || isKick || bass > 0.42) {
+        var boltSeed = Math.floor(time * 8.0) + s * 19;
+        var startX = (width / (strikes + 1)) * (s + 1) + Math.sin(time * 1.5 + s) * 20;
         ctx.strokeStyle = 'rgb(' + tWhite.r + ',' + tWhite.g + ',' + tWhite.b + ')';
         ctx.lineWidth = (2.4 + bass * 4.0) * scale;
 
@@ -835,9 +840,12 @@
         ctx.moveTo(startX, 0);
         var lx = startX;
         var ly = 0;
+        var stepCount = 0;
         while (ly < height) {
-          lx += (Math.random() - 0.5) * (24 + bass * 20);
-          ly += 12 + Math.random() * 18;
+          stepCount++;
+          var rVal = Math.sin(boltSeed + stepCount * 27.7) * 0.5;
+          lx += rVal * (22 + bass * 18);
+          ly += 14 + Math.abs(Math.cos(boltSeed + stepCount * 13.3)) * 14;
           ctx.lineTo(lx, ly);
         }
         ctx.stroke();
@@ -858,12 +866,12 @@
     var sSilver = getColor(0.65);
 
     // Kinetic Physics Bounce on Canvas Walls (scales with Animation Speed and audio)
-    var rawSpeed = (window.engineSpeed !== undefined) ? Number(window.engineSpeed) : 50;
-    var animSpd = Math.max(0.05, rawSpeed / 50.0);
-    var spdMult = (1.0 + bass * 1.2) * animSpd;
+    var rawSpeed = (window.engineSpeed !== undefined) ? Number(window.engineSpeed) : 35;
+    var animSpd = Math.max(0.05, rawSpeed / 70.0);
+    var spdMult = (0.7 + bass * 0.8) * animSpd;
     capShield.x += capShield.vx * spdMult;
     capShield.y += capShield.vy * spdMult;
-    capShield.rotation += (0.08 + bass * 0.25) * animSpd;
+    capShield.rotation += (0.03 + bass * 0.12) * animSpd;
 
     if (capShield.x < capShield.r || capShield.x > width - capShield.r) {
       capShield.vx *= -1;
@@ -976,7 +984,7 @@
     }
 
     var numH = 11;
-    var gridOffset = (time * (0.8 + bass * 1.2)) % 1.0;
+    var gridOffset = (time * (0.35 + bass * 0.6)) % 1.0;
     for (var h = 0; h < numH; h++) {
       var frac = ((h + gridOffset) / numH);
       if (frac < 0 || frac > 1) continue;
