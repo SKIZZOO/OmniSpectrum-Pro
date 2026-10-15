@@ -7,12 +7,12 @@
   
   <meta property="color1" label="Primary Accent Color" type="color" min="0" max="360" default="#FF007F" tooltip="Primary tone for custom gradient and theme blending" />
   <meta property="color2" label="Secondary Accent Color" type="color" min="0" max="360" default="#00F0FF" tooltip="Secondary tone for custom gradient and theme blending" />
-  <meta property="colorTint" label="Custom Color Influence" type="number" min="0" max="100" default="35" tooltip="Blends your custom Color 1 and Color 2 into any active theme (0% = pure theme, 100% = full custom colors)" />
+  <meta property="colorTint" label="Custom Color Influence" type="number" min="0" max="100" default="0" tooltip="Blends your custom Color 1 and Color 2 into any active theme (0% = pure theme, 100% = full custom colors)" />
   <meta property="bgColor" label="Deep Void Color" type="color" min="0" max="360" default="#06020E" tooltip="Background void color" />
   <meta property="colorCycle" label="Dynamic Color Cycle" type="boolean" default="0" tooltip="Smoothly shifts active colors across the spectrum over time" />
   <meta property="colorCycleSpeed" label="Color Cycle Speed" type="number" min="5" max="100" default="25" tooltip="Velocity of spectrum color cycling" />
 
-  <meta property="audioOn" label="Audio Reactivity Toggle" type="boolean" default="1" tooltip="Syncs power surges, sun breathing, web vibration, and lightning in sync with music or microphone" />
+  <meta property="audioOn" label="Audio Reactivity Toggle" type="boolean" default="0" tooltip="Syncs power surges, sun breathing, web vibration, and lightning in sync with music or microphone" />
   <meta property="audioSens" label="Sound Sensitivity" type="number" min="5" max="100" default="50" tooltip="Sensitivity multiplier for incoming audio frequencies" />
   <meta property="volumeBoost" label="Audio Volume Boost" type="number" min="1" max="25" default="6" tooltip="Amplifies low volume or quiet audio sources (higher values make quiet songs punchy)" />
   <meta property="bassTrigger" label="Hero Power Beat Surge" type="boolean" default="1" tooltip="Triggers superhero power surges (lightning, unibeam, web bursts, symbiote spikes) on music bass drops" />
@@ -22,7 +22,7 @@
   <meta property="engineScale" label="Hero Power Energy Scale" type="number" min="20" max="100" default="50" tooltip="Scale of sun, arc reactor, shield size, or lightning width" />
   <meta property="secondaryFX" label="Secondary Particles and Accents" type="boolean" default="1" tooltip="Enables secondary details (embers, stars, spider-sense radar waves, sparks, targeting brackets)" />
 
-  <meta property="tapEnable" label="Interactive Keyboard Tap Effects" type="boolean" default="1" tooltip="Triggers reactive animations directly from the physical keys you type on" />
+  <meta property="tapEnable" label="Interactive Keyboard Tap Effects" type="boolean" default="0" tooltip="Triggers reactive animations directly from the physical keys you type on" />
   <meta property="tapStyle" label="Keyboard Tap Style" type="combobox" values="Auto Character Power,Water Ripple,Spider Web Blast,Bio-Electric Sparks,Concussive Shockwave,Laser Crossbeams" default="Auto Character Power" tooltip="Visual effect style generated under your fingertips (Auto Character Power picks the hero's power!)" />
   <meta property="tapColorMode" label="Tap Effect Color Engine" type="combobox" values="Character Accent,Web White,Electric Cyan,Crimson Red,Rainbow Burst" default="Character Accent" tooltip="Color selection engine for keypress ripple animations" />
   <meta property="tapSpeed" label="Tap Ripple Expansion Speed" type="number" min="10" max="100" default="50" tooltip="Velocity at which ripples expand outward across the keyboard" />
@@ -159,6 +159,7 @@
   });
 
   function spawnTapRipple(x, y) {
+    if (window.tapEnable === false || window.tapEnable === 0 || window.tapEnable === "0") return;
     var userStyle = window.tapStyle || 'Auto Character Power';
     var cMode = window.tapColorMode || 'Character Accent';
     var spd = ((window.tapSpeed !== undefined ? window.tapSpeed : 50) / 50.0) * 3.0;

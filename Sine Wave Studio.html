@@ -18,12 +18,12 @@
   <meta property="colorCycleSpeedBackground" label="Color Cycle Speed - Background" type="number" min="0" max="100" default="0" tooltip="Color cycling velocity for background (0 to disable)" />
   <meta property="colorCycleSpeedWave" label="Color Cycle Speed - Wave" type="number" min="0" max="100" default="0" tooltip="Color cycling velocity for wave (0 to disable)" />
 
-  <meta property="tapEnable" label="Interactive Keyboard Tap Ripples" type="boolean" default="1" tooltip="Generates expanding water ripples under your fingertips when typing on the keyboard" />
+  <meta property="tapEnable" label="Interactive Keyboard Tap Ripples" type="boolean" default="0" tooltip="Generates expanding water ripples under your fingertips when typing on the keyboard" />
   <meta property="tapColor" label="Tap Ripple Color" type="color" min="0" max="360" default="#FFFFFF" tooltip="Color of keypress ripple waves" />
-  <meta property="audioReact" label="Audio Reactivity" type="boolean" default="1" tooltip="Wave amplitude, thickness, and ripples dance dynamically to music" />
+  <meta property="audioReact" label="Audio Reactivity" type="boolean" default="0" tooltip="Wave amplitude, thickness, and ripples dance dynamically to music" />
   <meta property="audioSens" label="Sound Sensitivity" type="number" min="5" max="100" default="50" tooltip="How strongly the wave reacts to music" />
   <meta property="volumeBoost" label="Audio Volume Boost" type="number" min="1" max="25" default="6" tooltip="Amplifies low volume or quiet audio sources" />
-  <meta property="bassRipple" label="Bass Beat Water Ripples" type="boolean" default="1" tooltip="Bass drops trigger expanding water ripples on the wave" />
+  <meta property="bassRipple" label="Bass Beat Water Ripples" type="boolean" default="0" tooltip="Bass drops trigger expanding water ripples on the wave" />
 
   <meta property="pixelRes" label="Pixel Resolution / LED Matrix" type="number" min="5" max="100" default="100" tooltip="Downsamples canvas into crisp pixel blocks for keyboards, RAM sticks, and low-LED devices (100% = Smooth Full Res, 10% = Keyboard Matrix, 5% = Chunky Blocks)" />
 </head>
@@ -129,6 +129,7 @@
   });
 
   function spawnRipple(x, y) {
+    if (window.tapEnable === false || window.tapEnable === 0 || window.tapEnable === "0") return;
     var slot = null;
     for (var i = 0; i < MAX_RIPPLES; i++) {
       if (!tapRipples[i].active) {
