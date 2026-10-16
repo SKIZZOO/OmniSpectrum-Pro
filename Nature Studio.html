@@ -44,8 +44,6 @@
   <meta property="bassFlashMode" label="Bass Flash Color Tone" type="combobox" values="Primary Color,Secondary Color,Custom Color,Pure White Mist,Rainbow Auroral" default="Primary Color" tooltip="Color scheme used by the Bass Beat Flash system" />
   <meta property="bassFlashColor" label="Custom Flash Color" type="color" min="0" max="360" default="#00FF9D" tooltip="Custom color used when Bass Flash Color Tone is set to Custom Color" />
   <meta property="bassFlashIntensity" label="Bass Flash Brightness" type="number" min="10" max="100" default="50" tooltip="Peak opacity and radiance of the bass flash pulse" />
-  <meta property="bassShake" label="Seismic Impact Tremor" type="boolean" default="0" tooltip="Applies a subtle organic earth tremor displacement on heavy sub-bass beats" />
-  <meta property="shakeIntensity" label="Seismic Tremor Power" type="number" min="10" max="100" default="35" tooltip="Displacement amplitude of the seismic tremor impact" />
   <meta property="stormLightning" label="Thunderstorm Lightning Flash" type="boolean" default="0" tooltip="Flashes intense atmospheric lightning strikes across the sky on heavy musical peaks" />
   <meta property="stormIntensity" label="Lightning Flash Intensity" type="number" min="10" max="100" default="60" tooltip="Peak brightness of the atmospheric thunderstorm flash" />
 
@@ -58,11 +56,12 @@
   <meta property="secondaryFX" label="Secondary Micro-Details" type="boolean" default="1" tooltip="Toggles fine atmospheric particles like stardust, water wakes, floating pollen, and spore embers" />
 
   <!-- ================================================================= -->
-  <!-- 6. ATMOSPHERIC CANOPY AND SKY                                     -->
+  <!-- 6. ATMOSPHERIC CANOPY AND LIVING ECOSYSTEM                        -->
   <!-- ================================================================= -->
   <meta property="starFieldOn" label="Celestial Stars and Constellations" type="boolean" default="1" tooltip="Renders twinkling celestial stars in the upper sky above the horizon (Aurora, Desert, Forest biomes)" />
   <meta property="beamSpread" label="Vertical Curtain Beam Spread" type="number" min="50" max="200" default="100" tooltip="Controls the thickness and reach of vertical shimmering auroral pillars and god rays across keyboard key columns" />
   <meta property="windStrength" label="Wind Current Sway" type="number" min="10" max="100" default="50" tooltip="Adjusts the lateral wind drift of falling leaves, sakura petals, spores, and swaying rainforest lianas" />
+  <meta property="floraSway" label="Living Ecosystem Dynamic Sway" type="number" min="10" max="100" default="50" tooltip="Controls the fluid breathing, swaying, and undulating pace of tree branches, lily pads, mushroom caps, sand dunes, and forest floor foliage" />
 
   <!-- ================================================================= -->
   <!-- 7. INTERACTIVE KEYBOARD TAP EFFECTS                               -->
@@ -82,7 +81,7 @@
   <meta property="softVignette" label="Cinematic Edge Vignette" type="boolean" default="1" tooltip="Gently darkens perimeter edges to focus lighting on mechanical keycaps" />
   <meta property="vignetteStrength" label="Vignette Shadow Depth" type="number" min="10" max="100" default="50" tooltip="Depth of perimeter edge shadow falloff" />
   <meta property="rainStreaks" label="Atmospheric Mist and Rain Overlays" type="boolean" default="0" tooltip="Overlays subtle falling rain streaks and mist fog over the active biome" />
-  <meta property="pixelRes" label="LED Resolution and Matrix Downsample" type="number" min="10" max="100" default="100" tooltip="Scales internal canvas resolution (100 = full HD clarity; lower values yield vintage pixel aesthetics)" />
+  <meta property="pixelRes" label="Keyboard Matrix LED Grid Snapping" type="number" min="10" max="100" default="100" tooltip="Snaps canvas rendering into mechanical keyboard key columns and rows for clean per-key illumination" />
 
   <!-- ================================================================= -->
   <!-- 9. SCREEN GEOMETRY TRANSFORMS                                     -->
@@ -131,7 +130,7 @@
     stars.push({
       x: Math.random() * width,
       y: Math.random() * (height * 0.75),
-      r: 1.2 + Math.random() * 2.0,
+      r: 2.2 + Math.random() * 2.2,
       twinkle: 0.8 + Math.random() * 2.2,
       phase: Math.random() * Math.PI * 2
     });
@@ -145,7 +144,7 @@
       y: Math.random() * height,
       vx: (Math.random() - 0.5) * 0.5,
       vy: (Math.random() - 0.5) * 0.45,
-      r: 1.8 + Math.random() * 2.2,
+      r: 2.6 + Math.random() * 2.4,
       phase: Math.random() * Math.PI * 2,
       pulseSpeed: 1.2 + Math.random() * 1.8
     });
@@ -159,7 +158,7 @@
       y: Math.random() * height,
       vx: 0.35 + Math.random() * 0.7,
       vy: 0.4 + Math.random() * 0.85,
-      size: 3.5 + Math.random() * 4.0,
+      size: 4.8 + Math.random() * 4.5,
       rot: Math.random() * Math.PI * 2,
       rotSpeed: (Math.random() - 0.5) * 0.08,
       flutterPhase: Math.random() * Math.PI * 2
@@ -174,7 +173,7 @@
       y: height * 0.3 + Math.random() * (height * 0.7),
       vx: (Math.random() - 0.5) * 0.35,
       vy: -0.25 - Math.random() * 0.65,
-      r: 1.2 + Math.random() * 2.0,
+      r: 2.4 + Math.random() * 2.2,
       alpha: 0.4 + Math.random() * 0.6,
       phase: Math.random() * Math.PI * 2
     });
@@ -188,7 +187,7 @@
       y: height * 0.3 + Math.random() * (height * 0.7),
       vx: (Math.random() - 0.5) * 0.5,
       vy: -0.5 - Math.random() * 1.2,
-      r: 1.2 + Math.random() * 2.2,
+      r: 2.4 + Math.random() * 2.2,
       life: Math.random()
     });
   }
@@ -593,19 +592,20 @@
 
     var bassHit = Math.max(0, curBass - 0.30) * 1.8;
 
-    // Seismic Impact Tremor
-    var shakeX = 0, shakeY = 0;
-    if (window.bassShake && (bassHit > 0.18 || isBassKick)) {
-      var sMag = (bassHit * 3.0 + (isBassKick ? 2.0 : 0)) * ((window.shakeIntensity !== undefined ? Number(window.shakeIntensity) : 35) / 35.0);
-      shakeX = (Math.random() - 0.5) * sMag;
-      shakeY = (Math.random() - 0.5) * sMag;
-    }
-
     // Clear Canvas with Pure OLED Black
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = '#000000';
     ctx.fillRect(0, 0, width, height);
+
+    // Keyboard Matrix Layout Calibration
+    var kFit = window.keyboardFit || 'Full Matrix Blanket (Balanced)';
+    var fitScaleY = 1.05;
+    if (kFit.indexOf('Center') !== -1) {
+      fitScaleY = 0.78;
+    } else if (kFit.indexOf('Intense') !== -1) {
+      fitScaleY = 1.18;
+    }
 
     // Screen Geometry Transforms
     var zoom = (window.screenZoom !== undefined ? Number(window.screenZoom) : 100) / 100.0;
@@ -620,9 +620,9 @@
     var cx = width * 0.5;
     var cy = height * 0.5;
 
-    ctx.translate(cx + posX + shakeX, cy + posY + shakeY);
+    ctx.translate(cx + posX, cy + posY);
     if (rotation !== 0) ctx.rotate(rotation);
-    ctx.scale(zoom * stretchX * flipH, zoom * stretchY * flipV);
+    ctx.scale(zoom * stretchX * flipH, zoom * stretchY * flipV * fitScaleY);
     ctx.translate(-cx, -cy);
 
     // Color Controls
@@ -710,22 +710,23 @@
     // Cinematic Soft Edge Vignette
     renderEdgeVignette(ctx);
 
-    // Pixel Resolution Filter
+    // Keyboard Matrix LED Grid Snapping Filter (Avoids small noisy micro-pixels)
     var pRes = (window.pixelRes !== undefined) ? Math.max(10, Math.min(100, Number(window.pixelRes))) : 100;
     if (pRes < 100) {
-      var lowW = Math.max(6, Math.round(width * (pRes / 100)));
-      var lowH = Math.max(4, Math.round(height * (pRes / 100)));
-      if (pixelCanvas.width !== lowW || pixelCanvas.height !== lowH) {
-        pixelCanvas.width = lowW;
-        pixelCanvas.height = lowH;
+      var tFactor = pRes / 100.0;
+      var keyCols = Math.max(16, Math.round(22 * (1.0 - tFactor) + (width * 0.25) * tFactor));
+      var keyRows = Math.max(6, Math.round(6 * (1.0 - tFactor) + (height * 0.25) * tFactor));
+      if (pixelCanvas.width !== keyCols || pixelCanvas.height !== keyRows) {
+        pixelCanvas.width = keyCols;
+        pixelCanvas.height = keyRows;
       }
       pixelCtx.imageSmoothingEnabled = false;
-      pixelCtx.drawImage(canvas, 0, 0, lowW, lowH);
+      pixelCtx.drawImage(canvas, 0, 0, keyCols, keyRows);
 
       ctx.save();
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(pixelCanvas, 0, 0, lowW, lowH, 0, 0, width, height);
+      ctx.drawImage(pixelCanvas, 0, 0, keyCols, keyRows, 0, 0, width, height);
       ctx.restore();
     }
 
@@ -820,15 +821,20 @@
   function renderAtmosphericRain(ctx, time, density) {
     var drops = Math.floor(25 * density);
     ctx.save();
-    ctx.strokeStyle = 'rgba(200, 230, 255, 0.35)';
-    ctx.lineWidth = 1.0;
+    ctx.strokeStyle = 'rgba(215, 238, 255, 0.70)';
+    ctx.lineWidth = 2.4;
     for (var r = 0; r < drops; r++) {
       var rx = (r * 17.3 + time * 45) % width;
       var ry = (r * 31.7 + time * 180) % height;
       ctx.beginPath();
       ctx.moveTo(rx, ry);
-      ctx.lineTo(rx - 2, ry + 10);
+      ctx.lineTo(rx - 3, ry + 14);
       ctx.stroke();
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.beginPath();
+      ctx.arc(rx - 3, ry + 14, 1.8, 0, Math.PI * 2);
+      ctx.fill();
     }
     ctx.restore();
   }
@@ -841,45 +847,52 @@
   function renderAuroraBorealisEngine(ctx, time, getColor, density, scale, showSecondary, bass, mid, isKick, isHighEnergy, isWilderness) {
     var kFit = window.keyboardFit || 'Full Matrix Blanket (Balanced)';
     var isIntense = (kFit.indexOf('Intense') !== -1) || isHighEnergy;
+    var isCentered = (kFit.indexOf('Center') !== -1);
     var glowBoost = ((window.ledGlowBoost !== undefined ? Number(window.ledGlowBoost) : 125) / 100.0);
     var bSpread = ((window.beamSpread !== undefined ? Number(window.beamSpread) : 100) / 100.0);
+    var fSpeed = ((window.floraSway !== undefined ? Number(window.floraSway) : 50) / 50.0);
 
     var aEmerald = getColor(0.05);
     var aCyan = getColor(0.40);
     var aViolet = getColor(0.80);
 
-    // Jewel-Like Twinkling Arctic Stars across Keyboard Matrix
+    // Jewel-Like Twinkling Arctic Stars Drifting Across Keyboard Matrix
     if (showSecondary && window.starFieldOn !== false && window.starFieldOn !== 0 && window.starFieldOn !== '0') {
       var starCount = Math.min(MAX_STARS, Math.floor(MAX_STARS * density));
       for (var s = 0; s < starCount; s++) {
         var star = stars[s % MAX_STARS];
-        var sAlpha = (0.35 + 0.65 * Math.sin(time * star.twinkle + star.phase)) * (isWilderness ? 0.6 : 1.0);
-        var sRad = (star.r + (isKick ? 1.5 : 0)) * scale * glowBoost;
+        var sAlpha = (0.40 + 0.60 * Math.sin(time * star.twinkle * fSpeed + star.phase)) * (isWilderness ? 0.65 : 1.0);
+        var sRad = (star.r + (isKick ? 2.0 : 0)) * scale * glowBoost;
+        var stX = (star.x + Math.sin(time * 0.4 * fSpeed + star.phase) * (8 * scale) + width) % width;
+        var stY = star.y;
 
-        var sGrad = ctx.createRadialGradient(star.x, star.y, 0, star.x, star.y, Math.max(1, sRad * 3.5));
+        var sGrad = ctx.createRadialGradient(stX, stY, 0, stX, stY, Math.max(12, sRad * 3.8));
         sGrad.addColorStop(0, 'rgba(255, 255, 255, ' + sAlpha.toFixed(2) + ')');
-        sGrad.addColorStop(0.4, 'rgba(' + aCyan.r + ',' + aCyan.g + ',' + aCyan.b + ',' + (sAlpha * 0.45).toFixed(2) + ')');
+        sGrad.addColorStop(0.4, 'rgba(' + aCyan.r + ',' + aCyan.g + ',' + aCyan.b + ',' + (sAlpha * 0.50).toFixed(2) + ')');
         sGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
         ctx.fillStyle = sGrad;
         ctx.beginPath();
-        ctx.arc(star.x, star.y, sRad * 3.5, 0, Math.PI * 2);
+        ctx.arc(stX, stY, Math.max(12, sRad * 3.8), 0, Math.PI * 2);
         ctx.fill();
 
         ctx.fillStyle = '#FFFFFF';
         ctx.beginPath();
-        ctx.arc(star.x, star.y, Math.max(0.8, sRad * 0.6), 0, Math.PI * 2);
+        ctx.arc(stX, stY, Math.max(2.5, sRad * 0.85), 0, Math.PI * 2);
         ctx.fill();
       }
     }
 
     // Shimmering Vertical Auroral Light Pillars (Curtains of Light across Key Columns)
     if (showSecondary) {
-      var numPillars = Math.floor((isIntense ? 14 : 10) * density);
-      var pWidth = (14 + bass * 10 + mid * 6) * scale * bSpread;
+      var numPillars = Math.floor((isIntense ? 16 : 11) * density);
+      var pWidth = (18 + bass * 12 + mid * 8) * scale * bSpread;
+      var pillarTop = isCentered ? height * 0.18 : height * 0.06;
+      var pillarHeight = isCentered ? height * 0.55 : height * 0.84;
+
       for (var p = 0; p < numPillars; p++) {
-        var pX = (p / numPillars) * width + Math.sin(time * 0.7 + p * 1.6) * (20 * scale);
+        var pX = (p / numPillars) * width + Math.sin(time * 0.8 * fSpeed + p * 1.6) * (22 * scale);
         var pCol = (p % 2 === 0) ? aCyan : aEmerald;
-        var pAlpha = Math.min(0.85, (0.22 + Math.sin(time * 2.0 + p * 2.2) * 0.40 + mid * 0.30 + (isKick ? 0.25 : 0)) * (isWilderness ? 0.6 : glowBoost));
+        var pAlpha = Math.min(0.90, (0.25 + Math.sin(time * 2.2 * fSpeed + p * 2.2) * 0.40 + mid * 0.35 + (isKick ? 0.30 : 0)) * (isWilderness ? 0.6 : glowBoost));
 
         var pGrad = ctx.createLinearGradient(pX - pWidth * 0.5, 0, pX + pWidth * 0.5, 0);
         pGrad.addColorStop(0, 'rgba(' + pCol.r + ',' + pCol.g + ',' + pCol.b + ',0)');
@@ -887,7 +900,7 @@
         pGrad.addColorStop(1, 'rgba(' + pCol.r + ',' + pCol.g + ',' + pCol.b + ',0)');
 
         ctx.fillStyle = pGrad;
-        ctx.fillRect(pX - pWidth * 0.5, height * 0.08, pWidth, height * 0.84);
+        ctx.fillRect(pX - pWidth * 0.5, pillarTop, pWidth, pillarHeight);
       }
     }
 
@@ -896,16 +909,16 @@
     ctx.save();
     for (var r = 0; r < numTiers; r++) {
       var tierFrac = (r + 0.5) / numTiers;
-      var rY = height * (0.16 + tierFrac * 0.65);
+      var rY = isCentered ? height * (0.28 + tierFrac * 0.46) : height * (0.16 + tierFrac * 0.65);
       var rCol = (r % 3 === 0) ? aEmerald : (r % 3 === 1 ? aCyan : aViolet);
-      var rAmp = (20 + r * 5 + bass * 22 + mid * 10 + (isKick ? 18 : 0)) * scale;
+      var rAmp = (22 + r * 6 + bass * 25 + mid * 12 + (isKick ? 20 : 0)) * scale;
       var rFreq = (0.012 + r * 0.003) * density;
-      var rSpeed = 0.7 + r * 0.25;
+      var rSpeed = (0.7 + r * 0.25) * fSpeed;
 
       ctx.beginPath();
       ctx.moveTo(0, rY);
       for (var x = 0; x <= width; x += 5) {
-        var wave = Math.sin(x * rFreq + time * rSpeed + r * 1.8) * rAmp + Math.cos(x * 0.025 - time * 0.4) * (8 * scale);
+        var wave = Math.sin(x * rFreq + time * rSpeed + r * 1.8) * rAmp + Math.cos(x * 0.025 - time * 0.5 * fSpeed) * (9 * scale);
         ctx.lineTo(x, rY + wave);
       }
       ctx.lineTo(width, height);
@@ -913,7 +926,7 @@
       ctx.closePath();
 
       var rGrad = ctx.createLinearGradient(0, rY - rAmp, 0, rY + rAmp * 1.6);
-      var peakAlpha = Math.min(0.95, (isWilderness ? 0.50 : (0.75 + bass * 0.20 + mid * 0.15)) * glowBoost);
+      var peakAlpha = Math.min(0.96, (isWilderness ? 0.52 : (0.78 + bass * 0.22 + mid * 0.16)) * glowBoost);
       rGrad.addColorStop(0, 'rgba(' + rCol.r + ',' + rCol.g + ',' + rCol.b + ',0)');
       rGrad.addColorStop(0.3, 'rgba(' + rCol.r + ',' + rCol.g + ',' + rCol.b + ',' + peakAlpha.toFixed(3) + ')');
       rGrad.addColorStop(0.7, 'rgba(' + rCol.r + ',' + rCol.g + ',' + rCol.b + ',' + (peakAlpha * 0.45).toFixed(3) + ')');
@@ -921,15 +934,15 @@
 
       ctx.fillStyle = rGrad;
       ctx.shadowColor = 'rgb(' + rCol.r + ',' + rCol.g + ',' + rCol.b + ')';
-      ctx.shadowBlur = (isWilderness ? 3 : 8) + bass * 10;
+      ctx.shadowBlur = (isWilderness ? 4 : 10) + bass * 12;
       ctx.fill();
 
-      // Brilliant Luminous Wave Crest Outline for Keycap Sparkle
-      ctx.strokeStyle = 'rgba(255, 255, 255, ' + Math.min(0.9, 0.4 + bass * 0.4).toFixed(2) + ')';
-      ctx.lineWidth = Math.max(1.0, 1.8 * scale);
+      // Brilliant Luminous Wave Crest Outline for Mechanical Keycap Illumination
+      ctx.strokeStyle = 'rgba(255, 255, 255, ' + Math.min(0.95, 0.45 + bass * 0.45).toFixed(2) + ')';
+      ctx.lineWidth = Math.max(2.2, 3.0 * scale);
       ctx.beginPath();
       for (var x2 = 0; x2 <= width; x2 += 5) {
-        var w2 = Math.sin(x2 * rFreq + time * rSpeed + r * 1.8) * rAmp + Math.cos(x2 * 0.025 - time * 0.4) * (8 * scale);
+        var w2 = Math.sin(x2 * rFreq + time * rSpeed + r * 1.8) * rAmp + Math.cos(x2 * 0.025 - time * 0.5 * fSpeed) * (9 * scale);
         if (x2 === 0) ctx.moveTo(x2, rY + w2);
         else ctx.lineTo(x2, rY + w2);
       }
@@ -937,11 +950,11 @@
     }
 
     // Sub-Bass Auroral Corona Surge on Kick
-    if (isKick || bass > 0.5) {
-      var cRadius = ((time * 40) % (width * 0.6) + bass * 30) * scale;
+    if (isKick || bass > 0.48) {
+      var cRadius = ((time * 45 * fSpeed) % (width * 0.6) + bass * 35) * scale;
       var cAlpha = Math.max(0, 1.0 - cRadius / (width * 0.6));
-      ctx.strokeStyle = 'rgba(' + aCyan.r + ',' + aCyan.g + ',' + aCyan.b + ',' + (cAlpha * 0.8 * glowBoost).toFixed(3) + ')';
-      ctx.lineWidth = 3.5 * scale;
+      ctx.strokeStyle = 'rgba(' + aCyan.r + ',' + aCyan.g + ',' + aCyan.b + ',' + (cAlpha * 0.88 * glowBoost).toFixed(3) + ')';
+      ctx.lineWidth = 4.2 * scale;
       ctx.beginPath();
       ctx.arc(width * 0.5, height * 0.5, cRadius, 0, Math.PI * 2);
       ctx.stroke();
@@ -951,7 +964,12 @@
 
   // 2. BIOLUMINESCENT ABYSSAL DEEP
   function renderBioluminescentAbyssalEngine(ctx, time, getColor, density, scale, showSecondary, bass, mid, isKick, isHighEnergy, isWilderness) {
+    var kFit = window.keyboardFit || 'Full Matrix Blanket (Balanced)';
+    var isIntense = (kFit.indexOf('Intense') !== -1) || isHighEnergy;
+    var isCentered = (kFit.indexOf('Center') !== -1);
     var glowBoost = ((window.ledGlowBoost !== undefined ? Number(window.ledGlowBoost) : 125) / 100.0);
+    var fSpeed = ((window.floraSway !== undefined ? Number(window.floraSway) : 50) / 50.0);
+
     var jCyan = getColor(0.1);
     var jBlue = getColor(0.5);
     var jViolet = getColor(0.85);
@@ -959,66 +977,92 @@
     var cx = width * 0.5;
     var cy = height * 0.50;
 
-    // Drifting Bioluminescent Plankton Bubbles with Glowing Halos
+    // Undulating Oceanic Abyss Current Ribbon across Seabed
+    ctx.save();
+    var currY = isCentered ? height * 0.52 : height * 0.70;
+    var cGrad = ctx.createLinearGradient(0, currY - 30 * scale, 0, height);
+    var curAlpha = ((0.32 + bass * 0.30 + mid * 0.15) * (isWilderness ? 0.6 : glowBoost));
+    cGrad.addColorStop(0, 'rgba(' + jBlue.r + ',' + jBlue.g + ',' + jBlue.b + ',0)');
+    cGrad.addColorStop(0.4, 'rgba(' + jCyan.r + ',' + jCyan.g + ',' + jCyan.b + ',' + curAlpha.toFixed(3) + ')');
+    cGrad.addColorStop(1, 'rgba(' + jViolet.r + ',' + jViolet.g + ',' + jViolet.b + ',' + (curAlpha * 0.5).toFixed(3) + ')');
+
+    ctx.fillStyle = cGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, height);
+    ctx.lineTo(0, currY);
+    for (var cxw = 0; cxw <= width; cxw += 10) {
+      var currWave = Math.sin(cxw * 0.016 + time * 1.1 * fSpeed) * (15 * scale) + Math.cos(cxw * 0.032 - time * 0.7 * fSpeed) * (8 * scale);
+      ctx.lineTo(cxw, currY + currWave);
+    }
+    ctx.lineTo(width, height);
+    ctx.closePath();
+    ctx.fill();
+
+    // Drifting Bioluminescent Plankton Bubbles with Bold Glowing Halos
     if (showSecondary) {
       for (var sp = 0; sp < MAX_SPORES; sp++) {
         var bub = spores[sp];
         bub.y += bub.vy * frameDt * 60.0 * (isHighEnergy ? 1.3 : 1.0);
-        bub.x += bub.vx * frameDt * 60.0 + Math.sin(time * 1.5 + sp) * 0.3;
+        bub.x += bub.vx * frameDt * 60.0 + Math.sin(time * 1.6 * fSpeed + sp) * 0.45;
         if (bub.y < 0) { bub.y = height + 5; bub.x = Math.random() * width; }
 
-        var bAlpha = Math.min(0.95, (bub.alpha * (0.65 + bass * 0.4 + mid * 0.25)) * glowBoost);
-        var bRad = (bub.r + bass * 1.2) * scale * glowBoost;
+        var bAlpha = Math.min(0.96, (bub.alpha * (0.70 + bass * 0.45 + mid * 0.28)) * glowBoost);
+        var bRad = (bub.r + bass * 1.5) * scale * glowBoost;
 
-        ctx.fillStyle = 'rgba(' + jCyan.r + ',' + jCyan.g + ',' + jCyan.b + ',' + bAlpha.toFixed(3) + ')';
+        var bHaloGrad = ctx.createRadialGradient(bub.x, bub.y, 0, bub.x, bub.y, Math.max(12, bRad * 3.5));
+        bHaloGrad.addColorStop(0, 'rgba(' + jCyan.r + ',' + jCyan.g + ',' + jCyan.b + ',' + bAlpha.toFixed(3) + ')');
+        bHaloGrad.addColorStop(0.5, 'rgba(' + jBlue.r + ',' + jBlue.g + ',' + jBlue.b + ',' + (bAlpha * 0.4).toFixed(3) + ')');
+        bHaloGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+        ctx.fillStyle = bHaloGrad;
         ctx.beginPath();
-        ctx.arc(bub.x, bub.y, bRad * 2.2, 0, Math.PI * 2);
+        ctx.arc(bub.x, bub.y, Math.max(12, bRad * 3.5), 0, Math.PI * 2);
         ctx.fill();
 
         ctx.fillStyle = '#FFFFFF';
         ctx.beginPath();
-        ctx.arc(bub.x, bub.y, Math.max(0.6, bRad * 0.5), 0, Math.PI * 2);
+        ctx.arc(bub.x, bub.y, Math.max(2.5, bRad * 0.75), 0, Math.PI * 2);
         ctx.fill();
       }
     }
 
     // Translucent Jellyfish Floating across Top and Middle Key Rows
     var numJelly = Math.floor((isHighEnergy ? 4 : 3) * density) + 1;
-    ctx.save();
     for (var j = 0; j < numJelly; j++) {
       var jOffset = j * (width / (numJelly + 1));
-      var jx = jOffset + width * 0.15 + Math.sin(time * 0.6 + j * 2) * (20 * scale);
-      var jy = height * (0.22 + (j % 2) * 0.28) + Math.cos(time * 0.8 + j) * (18 * scale);
-      var jPulse = Math.sin(time * 2.2 + j * 1.5) * 0.5 + 0.5;
-      var jR = (24 + jPulse * 9 + bass * 18 + mid * 6 + (isKick ? 14 : 0)) * scale;
+      var jx = jOffset + width * 0.15 + Math.sin(time * 0.7 * fSpeed + j * 2) * (22 * scale);
+      var jyBase = isCentered ? height * (0.34 + (j % 2) * 0.22) : height * (0.22 + (j % 2) * 0.28);
+      var jy = jyBase + Math.cos(time * 0.9 * fSpeed + j) * (20 * scale);
+      var jPulse = Math.sin(time * 2.2 * fSpeed + j * 1.5) * 0.5 + 0.5;
+      var jR = (26 + jPulse * 10 + bass * 20 + mid * 8 + (isKick ? 15 : 0)) * scale;
 
       // Jellyfish Translucent Bell Umbrella
       var bGrad = ctx.createRadialGradient(jx, jy, 0, jx, jy, Math.max(1, jR));
       var col = (j % 2 === 0) ? jCyan : jViolet;
-      bGrad.addColorStop(0, 'rgba(' + col.r + ',' + col.g + ',' + col.b + ',0.92)');
-      bGrad.addColorStop(0.6, 'rgba(' + jBlue.r + ',' + jBlue.g + ',' + jBlue.b + ',0.55)');
+      bGrad.addColorStop(0, 'rgba(' + col.r + ',' + col.g + ',' + col.b + ',0.94)');
+      bGrad.addColorStop(0.6, 'rgba(' + jBlue.r + ',' + jBlue.g + ',' + jBlue.b + ',0.58)');
       bGrad.addColorStop(1, 'rgba(' + col.r + ',' + col.g + ',' + col.b + ',0)');
 
       ctx.fillStyle = bGrad;
       ctx.shadowColor = 'rgb(' + col.r + ',' + col.g + ',' + col.b + ')';
-      ctx.shadowBlur = (isWilderness ? 3 : 8) + bass * 10;
+      ctx.shadowBlur = (isWilderness ? 4 : 10) + bass * 12;
       ctx.beginPath();
-      ctx.arc(jx, jy, Math.max(2, jR), Math.PI, 0, false);
+      ctx.arc(jx, jy, Math.max(4, jR), Math.PI, 0, false);
       ctx.fill();
 
       // Trailing Bioluminescent Tentacles extending down through spacebar rows
-      var tentacles = 6;
-      ctx.lineWidth = (1.6 + bass * 1.0) * scale;
+      var tentacles = isIntense ? 7 : 6;
+      ctx.lineWidth = (2.2 + bass * 1.2) * scale;
       for (var t = 0; t < tentacles; t++) {
         var tx = jx - jR * 0.6 + (t / (tentacles - 1)) * (jR * 1.2);
-        ctx.strokeStyle = 'rgba(' + col.r + ',' + col.g + ',' + col.b + ',0.75)';
+        ctx.strokeStyle = 'rgba(' + col.r + ',' + col.g + ',' + col.b + ',0.80)';
         ctx.beginPath();
         ctx.moveTo(tx, jy);
         var curY = jy;
-        var totalLen = (height * 0.42 + bass * 25) * scale;
+        var totalLen = (height * (isCentered ? 0.36 : 0.44) + bass * 28) * scale;
         for (var seg = 1; seg <= 5; seg++) {
           var frac = seg / 5.0;
-          var sway = Math.sin(time * 2.0 + j + t + seg) * (12 * frac * scale);
+          var sway = Math.sin(time * 2.2 * fSpeed + j + t + seg) * (14 * frac * scale);
           curY = jy + totalLen * frac;
           ctx.lineTo(tx + sway, curY);
         }
@@ -1027,17 +1071,17 @@
         // Glowing Bioluminescent Nodes along tentacles
         ctx.fillStyle = '#FFFFFF';
         ctx.beginPath();
-        ctx.arc(tx + sway, curY, (2.0 + bass * 1.8) * scale, 0, Math.PI * 2);
+        ctx.arc(tx + sway, curY, Math.max(2.6, (2.6 + bass * 2.0) * scale), 0, Math.PI * 2);
         ctx.fill();
       }
     }
 
     // Concussive Bioluminescent Shockwave on Kick
     if (isKick || bass > 0.45) {
-      var shockR = ((time * 45) % (width * 0.55) + bass * 30) * scale;
+      var shockR = ((time * 48 * fSpeed) % (width * 0.55) + bass * 35) * scale;
       var sAlpha = Math.max(0, 1.0 - shockR / (width * 0.55));
-      ctx.strokeStyle = 'rgba(' + jCyan.r + ',' + jCyan.g + ',' + jCyan.b + ',' + (sAlpha * 0.85 * glowBoost).toFixed(3) + ')';
-      ctx.lineWidth = 3.5 * scale;
+      ctx.strokeStyle = 'rgba(' + jCyan.r + ',' + jCyan.g + ',' + jCyan.b + ',' + (sAlpha * 0.88 * glowBoost).toFixed(3) + ')';
+      ctx.lineWidth = 4.2 * scale;
       ctx.beginPath();
       ctx.arc(cx, cy, shockR, 0, Math.PI * 2);
       ctx.stroke();
@@ -1047,30 +1091,51 @@
 
   // 3. ENCHANTED FIREFLY GROVE
   function renderFireflyGroveEngine(ctx, time, getColor, density, scale, showSecondary, bass, mid, isKick, isHighEnergy, isWilderness) {
+    var kFit = window.keyboardFit || 'Full Matrix Blanket (Balanced)';
+    var isIntense = (kFit.indexOf('Intense') !== -1) || isHighEnergy;
+    var isCentered = (kFit.indexOf('Center') !== -1);
     var glowBoost = ((window.ledGlowBoost !== undefined ? Number(window.ledGlowBoost) : 125) / 100.0);
+    var fSpeed = ((window.floraSway !== undefined ? Number(window.floraSway) : 50) / 50.0);
+
     var fGold = getColor(0.15);
     var fGreen = getColor(0.60);
     var fEmerald = getColor(0.90);
 
-    var numFireflies = Math.floor((isHighEnergy ? 32 : 24) * density);
+    var numFireflies = Math.floor((isHighEnergy ? 34 : 26) * density);
 
-    // Bioluminescent Forest Floor Carpet (Spacebar & Bottom Rows)
+    // Living Bioluminescent Moss Hills on Forest Floor (Spacebar & Bottom Rows)
     ctx.save();
-    var floorGrad = ctx.createLinearGradient(0, height * 0.70, 0, height);
-    var fFloorAlpha = (isWilderness ? 0.30 : 0.60) + bass * 0.25;
+    var floorBaseY = isCentered ? height * 0.64 : height * 0.70;
+    var floorGrad = ctx.createLinearGradient(0, floorBaseY, 0, height);
+    var fFloorAlpha = (isWilderness ? 0.35 : 0.65) + bass * 0.28;
     floorGrad.addColorStop(0, 'rgba(' + fEmerald.r + ',' + fEmerald.g + ',' + fEmerald.b + ',0)');
-    floorGrad.addColorStop(0.5, 'rgba(' + fGreen.r + ',' + fGreen.g + ',' + fGreen.b + ',' + fFloorAlpha.toFixed(3) + ')');
-    floorGrad.addColorStop(1, 'rgba(' + fGold.r + ',' + fGold.g + ',' + fGold.b + ',' + (fFloorAlpha * 0.7).toFixed(3) + ')');
+    floorGrad.addColorStop(0.45, 'rgba(' + fGreen.r + ',' + fGreen.g + ',' + fGreen.b + ',' + fFloorAlpha.toFixed(3) + ')');
+    floorGrad.addColorStop(1, 'rgba(' + fGold.r + ',' + fGold.g + ',' + fGold.b + ',' + (fFloorAlpha * 0.75).toFixed(3) + ')');
     ctx.fillStyle = floorGrad;
-    ctx.fillRect(0, height * 0.70, width, height * 0.30);
 
-    // Ancient Tree Canopy Silhouette at Top
+    ctx.beginPath();
+    ctx.moveTo(0, height);
+    ctx.lineTo(0, floorBaseY);
+    for (var fxw = 0; fxw <= width; fxw += 10) {
+      var hillWave = Math.sin(fxw * 0.02 + time * 1.1 * fSpeed) * (9 * scale) + Math.cos(fxw * 0.045 - time * 0.7 * fSpeed) * (5 * scale);
+      ctx.lineTo(fxw, floorBaseY + hillWave);
+    }
+    ctx.lineTo(width, height);
+    ctx.closePath();
+    ctx.fill();
+
+    // Ancient Tree Canopy Silhouette Swaying Gently at Top
     if (showSecondary) {
-      ctx.fillStyle = 'rgba(4, 14, 8, ' + (isWilderness ? '0.85' : '0.65') + ')';
+      var bSway1 = Math.sin(time * 1.1 * fSpeed) * (18 * scale);
+      var bSway2 = Math.cos(time * 0.9 * fSpeed) * (16 * scale);
+      var bDip1 = height * (0.28 + Math.sin(time * 0.8 * fSpeed) * 0.05);
+      var bDip2 = height * (0.25 + Math.cos(time * 1.0 * fSpeed) * 0.05);
+
+      ctx.fillStyle = 'rgba(4, 14, 8, ' + (isWilderness ? '0.88' : '0.68') + ')';
       ctx.beginPath();
       ctx.moveTo(0, 0);
-      ctx.quadraticCurveTo(width * 0.25, height * 0.32, width * 0.5, 0);
-      ctx.quadraticCurveTo(width * 0.75, height * 0.28, width, 0);
+      ctx.quadraticCurveTo(width * 0.25 + bSway1, bDip1, width * 0.5, 0);
+      ctx.quadraticCurveTo(width * 0.75 + bSway2, bDip2, width, 0);
       ctx.lineTo(width, 0);
       ctx.lineTo(0, 0);
       ctx.fill();
@@ -1086,26 +1151,26 @@
       if (fly.y < 0) fly.y = height;
       if (fly.y > height) fly.y = 0;
 
-      var glowPulse = Math.sin(time * fly.pulseSpeed + fly.phase) * 0.5 + 0.5;
+      var glowPulse = Math.sin(time * fly.pulseSpeed * fSpeed + fly.phase) * 0.5 + 0.5;
       var fCol = (f % 2 === 0) ? fGold : fGreen;
-      var fAlpha = Math.min(1.0, (0.40 + glowPulse * 0.60 + bass * 0.35 + mid * 0.20 + (isKick ? 0.3 : 0)) * glowBoost);
-      var fRad = (fly.r + glowPulse * 1.8 + bass * 3.0 + (isKick ? 2.5 : 0)) * scale * glowBoost;
+      var fAlpha = Math.min(1.0, (0.45 + glowPulse * 0.55 + bass * 0.38 + mid * 0.22 + (isKick ? 0.35 : 0)) * glowBoost);
+      var fRad = (fly.r + glowPulse * 2.2 + bass * 3.2 + (isKick ? 2.8 : 0)) * scale * glowBoost;
 
       // Expansive Soft Glow Halo for Physical Keyboard Keycaps
-      var gGrad = ctx.createRadialGradient(fly.x, fly.y, 0, fly.x, fly.y, Math.max(1, fRad * 4.0));
+      var gGrad = ctx.createRadialGradient(fly.x, fly.y, 0, fly.x, fly.y, Math.max(14, fRad * 4.5));
       gGrad.addColorStop(0, 'rgba(' + fCol.r + ',' + fCol.g + ',' + fCol.b + ',' + fAlpha.toFixed(3) + ')');
-      gGrad.addColorStop(0.45, 'rgba(' + fEmerald.r + ',' + fEmerald.g + ',' + fEmerald.b + ',' + (fAlpha * 0.40).toFixed(3) + ')');
+      gGrad.addColorStop(0.45, 'rgba(' + fEmerald.r + ',' + fEmerald.g + ',' + fEmerald.b + ',' + (fAlpha * 0.42).toFixed(3) + ')');
       gGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
 
       ctx.fillStyle = gGrad;
       ctx.beginPath();
-      ctx.arc(fly.x, fly.y, fRad * 4.0, 0, Math.PI * 2);
+      ctx.arc(fly.x, fly.y, Math.max(14, fRad * 4.5), 0, Math.PI * 2);
       ctx.fill();
 
-      // Intense White Diamond Core Spark
+      // Intense White Diamond Core Spark (Physical LED Visibility)
       ctx.fillStyle = '#FFFFFF';
       ctx.beginPath();
-      ctx.arc(fly.x, fly.y, Math.max(0.8, fRad * 0.5), 0, Math.PI * 2);
+      ctx.arc(fly.x, fly.y, Math.max(2.6, fRad * 0.7), 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
@@ -1113,34 +1178,41 @@
 
   // 4. SAKURA BLOSSOM DRIFT (CHERRY BLOSSOM)
   function renderSakuraBlossomEngine(ctx, time, getColor, density, scale, showSecondary, bass, mid, isKick, isHighEnergy, isWilderness) {
+    var kFit = window.keyboardFit || 'Full Matrix Blanket (Balanced)';
+    var isIntense = (kFit.indexOf('Intense') !== -1) || isHighEnergy;
+    var isCentered = (kFit.indexOf('Center') !== -1);
     var glowBoost = ((window.ledGlowBoost !== undefined ? Number(window.ledGlowBoost) : 125) / 100.0);
+    var wind = ((window.windStrength !== undefined ? Number(window.windStrength) : 50) / 50.0);
+    var fSpeed = ((window.floraSway !== undefined ? Number(window.floraSway) : 50) / 50.0);
+
     var sPink = getColor(0.05);
     var sRose = getColor(0.40);
     var sWhite = getColor(0.85);
 
-    var numPetals = Math.floor((isHighEnergy ? 36 : 26) * density);
-    var wind = ((window.windStrength !== undefined ? Number(window.windStrength) : 50) / 50.0);
+    var numPetals = Math.floor((isHighEnergy ? 38 : 28) * density);
 
     ctx.save();
     ctx.shadowColor = 'rgb(' + sRose.r + ',' + sRose.g + ',' + sRose.b + ')';
-    ctx.shadowBlur = (isWilderness ? 2 : 6) + bass * 8;
+    ctx.shadowBlur = (isWilderness ? 3 : 8) + bass * 10;
 
-    // Luminous Wind Current Ribbons across Keyboard Rows
+    // Luminous Wind Current Ribbons across Keyboard Rows (Dynamic Wave Sway)
     if (showSecondary) {
-      for (var w = 0; w < 4; w++) {
-        var wY = height * (0.2 + w * 0.22);
-        var wAlpha = (0.15 + Math.sin(time * 1.5 + w) * 0.12 + mid * 0.15) * glowBoost;
+      var numRibbons = isIntense ? 5 : 4;
+      for (var w = 0; w < numRibbons; w++) {
+        var baseY = isCentered ? height * (0.30 + w * 0.12) : height * (0.16 + w * 0.22);
+        var wY = baseY + Math.sin(time * 1.2 * fSpeed + w * 1.4) * (14 * scale);
+        var wAlpha = (0.18 + Math.sin(time * 1.8 * fSpeed + w) * 0.14 + mid * 0.18) * glowBoost;
         var wGrad = ctx.createLinearGradient(0, wY, width, wY);
         wGrad.addColorStop(0, 'rgba(' + sPink.r + ',' + sPink.g + ',' + sPink.b + ',0)');
         wGrad.addColorStop(0.5, 'rgba(' + sWhite.r + ',' + sWhite.g + ',' + sWhite.b + ',' + wAlpha.toFixed(3) + ')');
         wGrad.addColorStop(1, 'rgba(' + sRose.r + ',' + sRose.g + ',' + sRose.b + ',0)');
 
         ctx.strokeStyle = wGrad;
-        ctx.lineWidth = (6 + bass * 6) * scale;
+        ctx.lineWidth = (8 + bass * 8) * scale;
         ctx.beginPath();
         ctx.moveTo(0, wY);
         for (var wx = 0; wx <= width; wx += 20) {
-          ctx.lineTo(wx, wY + Math.sin(wx * 0.02 + time * 2.0 + w) * (10 * scale));
+          ctx.lineTo(wx, wY + Math.sin(wx * 0.02 + time * 2.2 * fSpeed + w) * (12 * scale));
         }
         ctx.stroke();
       }
@@ -1149,40 +1221,40 @@
     // Swirling Sakura Petals Tumbling Across Keys
     for (var p = 0; p < numPetals; p++) {
       var leaf = leaves[p % MAX_LEAVES];
-      leaf.x += (leaf.vx * wind + 0.4) * frameDt * 60.0;
+      leaf.x += (leaf.vx * wind + 0.45) * frameDt * 60.0;
       leaf.y += leaf.vy * frameDt * 60.0;
       leaf.rot += leaf.rotSpeed * frameDt * 60.0;
 
-      if (leaf.x > width + 20) leaf.x = -20;
-      if (leaf.y > height + 20) { leaf.y = -20; leaf.x = Math.random() * width; }
+      if (leaf.x > width + 25) leaf.x = -25;
+      if (leaf.y > height + 25) { leaf.y = -25; leaf.x = Math.random() * width; }
 
       var pCol = (p % 3 === 0) ? sWhite : (p % 3 === 1 ? sPink : sRose);
-      var pSize = (leaf.size * 1.1 + bass * 2.2 + mid * 1.2 + (isKick ? 3.0 : 0)) * scale * glowBoost;
+      var pSize = Math.max(5.5, (leaf.size * 1.3 + bass * 2.8 + mid * 1.5 + (isKick ? 3.5 : 0)) * scale * glowBoost);
 
       ctx.save();
       ctx.translate(leaf.x, leaf.y);
-      ctx.rotate(leaf.rot + Math.sin(time * 2.0 + p) * (0.3 + mid * 0.15));
+      ctx.rotate(leaf.rot + Math.sin(time * 2.2 * fSpeed + p) * (0.4 + mid * 0.20));
 
-      // Petal Glow Halo
-      var pGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, Math.max(1, pSize * 2.5));
-      pGrad.addColorStop(0, 'rgba(' + pCol.r + ',' + pCol.g + ',' + pCol.b + ',0.92)');
-      pGrad.addColorStop(0.5, 'rgba(' + sPink.r + ',' + sPink.g + ',' + sPink.b + ',0.40)');
+      // Petal Glow Halo for Mechanical Keycap Illumination
+      var pGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, Math.max(14, pSize * 2.6));
+      pGrad.addColorStop(0, 'rgba(' + pCol.r + ',' + pCol.g + ',' + pCol.b + ',0.94)');
+      pGrad.addColorStop(0.5, 'rgba(' + sPink.r + ',' + sPink.g + ',' + sPink.b + ',0.45)');
       pGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
       ctx.fillStyle = pGrad;
       ctx.beginPath();
-      ctx.ellipse(0, 0, pSize * 1.8, pSize * 1.0, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, pSize * 1.9, pSize * 1.1, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Sharp Core Petal
-      ctx.fillStyle = 'rgba(' + pCol.r + ',' + pCol.g + ',' + pCol.b + ',0.95)';
+      // Sharp Radiant Core Petal
+      ctx.fillStyle = 'rgba(' + pCol.r + ',' + pCol.g + ',' + pCol.b + ',0.96)';
       ctx.beginPath();
-      ctx.ellipse(0, 0, pSize, pSize * 0.55, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, pSize, pSize * 0.58, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Petal Central Vein Line
+      // Bold Petal Central Vein Line (Clear LED Definition)
       if (showSecondary) {
         ctx.strokeStyle = '#FFFFFF';
-        ctx.lineWidth = 0.8;
+        ctx.lineWidth = Math.max(1.8, 2.2 * scale);
         ctx.beginPath();
         ctx.moveTo(-pSize * 0.8, 0);
         ctx.lineTo(pSize * 0.8, 0);
@@ -1193,10 +1265,10 @@
 
     // Sakura Whirlwind Vortex on Kick
     if (isKick) {
-      ctx.strokeStyle = 'rgba(' + sPink.r + ',' + sPink.g + ',' + sPink.b + ',' + (0.75 * glowBoost).toFixed(2) + ')';
-      ctx.lineWidth = 2.8 * scale;
+      ctx.strokeStyle = 'rgba(' + sPink.r + ',' + sPink.g + ',' + sPink.b + ',' + (0.80 * glowBoost).toFixed(2) + ')';
+      ctx.lineWidth = 4.2 * scale;
       ctx.beginPath();
-      var vortexR = (30 + bass * 40) * scale;
+      var vortexR = (35 + bass * 45) * scale;
       ctx.arc(width * 0.5, height * 0.5, vortexR, 0, Math.PI * 2);
       ctx.stroke();
     }
@@ -1205,53 +1277,92 @@
 
   // 5. AMAZONIAN RAINFOREST CANOPY
   function renderRainforestCanopyEngine(ctx, time, getColor, density, scale, showSecondary, bass, mid, isKick, isHighEnergy, isWilderness) {
+    var kFit = window.keyboardFit || 'Full Matrix Blanket (Balanced)';
+    var isIntense = (kFit.indexOf('Intense') !== -1) || isHighEnergy;
+    var isCentered = (kFit.indexOf('Center') !== -1);
     var glowBoost = ((window.ledGlowBoost !== undefined ? Number(window.ledGlowBoost) : 125) / 100.0);
+    var wind = ((window.windStrength !== undefined ? Number(window.windStrength) : 50) / 50.0);
+    var fSpeed = ((window.floraSway !== undefined ? Number(window.floraSway) : 50) / 50.0);
+
     var rEmerald = getColor(0.05);
     var rGreen = getColor(0.45);
     var rGold = getColor(0.85);
 
-    var numVines = Math.floor((isHighEnergy ? 9 : 7) * density) + 2;
-    var wind = ((window.windStrength !== undefined ? Number(window.windStrength) : 50) / 50.0);
+    var numVines = Math.floor((isHighEnergy ? 10 : 8) * density) + 2;
 
-    // Rainforest Floor Undergrowth (Spacebar & Bottom Rows)
+    // Living Rainforest Floor & Undulating Undergrowth (Spacebar & Bottom Rows)
     ctx.save();
-    var floorGrad = ctx.createLinearGradient(0, height * 0.72, 0, height);
-    var fAlpha = (isWilderness ? 0.35 : 0.65) + bass * 0.25;
+    var floorBaseY = isCentered ? height * 0.66 : height * 0.72;
+    var floorGrad = ctx.createLinearGradient(0, floorBaseY, 0, height);
+    var fAlpha = (isWilderness ? 0.38 : 0.68) + bass * 0.28;
     floorGrad.addColorStop(0, 'rgba(' + rEmerald.r + ',' + rEmerald.g + ',' + rEmerald.b + ',0)');
     floorGrad.addColorStop(0.5, 'rgba(' + rGreen.r + ',' + rGreen.g + ',' + rGreen.b + ',' + fAlpha.toFixed(3) + ')');
-    floorGrad.addColorStop(1, 'rgba(' + rGold.r + ',' + rGold.g + ',' + rGold.b + ',' + (fAlpha * 0.8).toFixed(3) + ')');
+    floorGrad.addColorStop(1, 'rgba(' + rGold.r + ',' + rGold.g + ',' + rGold.b + ',' + (fAlpha * 0.82).toFixed(3) + ')');
     ctx.fillStyle = floorGrad;
-    ctx.fillRect(0, height * 0.72, width, height * 0.28);
 
-    // Warm Canopy God Rays Filtering Diagonally
+    ctx.beginPath();
+    ctx.moveTo(0, height);
+    ctx.lineTo(0, floorBaseY);
+    for (var rxw = 0; rxw <= width; rxw += 10) {
+      var underWave = Math.sin(rxw * 0.02 + time * 1.1 * fSpeed) * (8 * scale);
+      ctx.lineTo(rxw, floorBaseY + underWave);
+    }
+    ctx.lineTo(width, height);
+    ctx.closePath();
+    ctx.fill();
+
+    // Swaying Living Fern Fronds along the Floor
+    var numFerns = Math.floor((isIntense ? 10 : 7) * density);
+    for (var f = 0; f < numFerns; f++) {
+      var fernX = (f / (numFerns - 1)) * width;
+      var fernH = (26 + (f % 3) * 8 + bass * 14) * scale;
+      var fernSway = Math.sin(time * 1.5 * fSpeed + f * 1.3) * (15 * scale);
+      ctx.strokeStyle = 'rgba(' + rGreen.r + ',' + rGreen.g + ',' + rGreen.b + ',0.88)';
+      ctx.lineWidth = (2.6 + bass * 1.4) * scale;
+      ctx.beginPath();
+      ctx.moveTo(fernX, floorBaseY);
+      ctx.quadraticCurveTo(fernX, floorBaseY - fernH * 0.6, fernX + fernSway, floorBaseY - fernH);
+      ctx.stroke();
+
+      if (showSecondary) {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(fernX + fernSway, floorBaseY - fernH, Math.max(2.4, 2.6 * scale), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Dynamic Sweeping Canopy God Rays Filtering Diagonally
     if (showSecondary) {
       for (var gr = 0; gr < 4; gr++) {
         var grX = (gr / 3) * width;
-        var rGrad = ctx.createLinearGradient(grX, 0, grX + 35, height);
-        var grAlpha = Math.min(0.45, (0.15 + Math.sin(time * 0.8 + gr) * 0.12 + mid * 0.18) * (isWilderness ? 0.5 : glowBoost));
+        var raySweep = Math.sin(time * 0.7 * fSpeed + gr * 1.3) * (36 * scale);
+        var rGrad = ctx.createLinearGradient(grX + raySweep, 0, grX + raySweep + 40, height);
+        var grAlpha = Math.min(0.48, (0.16 + Math.sin(time * 0.9 * fSpeed + gr) * 0.14 + mid * 0.20) * (isWilderness ? 0.5 : glowBoost));
         rGrad.addColorStop(0, 'rgba(' + rGold.r + ',' + rGold.g + ',' + rGold.b + ',' + grAlpha.toFixed(3) + ')');
         rGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
         ctx.fillStyle = rGrad;
         ctx.beginPath();
-        ctx.moveTo(grX - 20, 0);
-        ctx.lineTo(grX + 50, height);
-        ctx.lineTo(grX + 95, height);
-        ctx.lineTo(grX + 25, 0);
+        ctx.moveTo(grX - 25 + raySweep, 0);
+        ctx.lineTo(grX + 45 + raySweep, height);
+        ctx.lineTo(grX + 90 + raySweep, height);
+        ctx.lineTo(grX + 20 + raySweep, 0);
         ctx.fill();
       }
     }
 
     // Hanging Rainforest Lianas & Vines Draping through All Key Rows
-    ctx.lineWidth = (2.6 + bass * 2.0) * scale;
+    ctx.lineWidth = (2.8 + bass * 2.2) * scale;
     ctx.lineCap = 'round';
     for (var v = 0; v < numVines; v++) {
       var vx = (v / (numVines - 1)) * width;
-      var vLen = (height * 0.65 + Math.sin(v * 2.3) * (height * 0.25) + bass * 25 + (isKick ? 20 : 0)) * scale;
+      var vMaxH = isCentered ? height * 0.50 : height * 0.68;
+      var vLen = (vMaxH + Math.sin(v * 2.3) * (height * 0.20) + bass * 28 + (isKick ? 22 : 0)) * scale;
       var vCol = (v % 2 === 0) ? rEmerald : rGreen;
 
-      ctx.strokeStyle = 'rgba(' + vCol.r + ',' + vCol.g + ',' + vCol.b + ',0.92)';
+      ctx.strokeStyle = 'rgba(' + vCol.r + ',' + vCol.g + ',' + vCol.b + ',0.94)';
       ctx.shadowColor = 'rgb(' + vCol.r + ',' + vCol.g + ',' + vCol.b + ')';
-      ctx.shadowBlur = (isWilderness ? 2 : 6) + bass * 8;
+      ctx.shadowBlur = (isWilderness ? 3 : 8) + bass * 10;
 
       ctx.beginPath();
       ctx.moveTo(vx, 0);
@@ -1260,7 +1371,7 @@
       var segments = 7;
       for (var seg = 1; seg <= segments; seg++) {
         var frac = seg / segments;
-        var sway = Math.sin(time * 1.4 + v + seg * 0.5) * (15 * frac * wind * scale);
+        var sway = Math.sin(time * 1.5 * fSpeed + v + seg * 0.5) * (16 * frac * wind * scale);
         curX = vx + sway;
         curY = vLen * frac;
         ctx.lineTo(curX, curY);
@@ -1269,7 +1380,7 @@
         if (showSecondary && seg % 2 === 0) {
           ctx.fillStyle = '#FFFFFF';
           ctx.beginPath();
-          ctx.arc(curX, curY, (2.2 + bass * 2.0) * scale, 0, Math.PI * 2);
+          ctx.arc(curX, curY, Math.max(2.6, (2.6 + bass * 2.2) * scale), 0, Math.PI * 2);
           ctx.fill();
         }
       }
@@ -1280,60 +1391,80 @@
 
   // 6. AUTUMN TWILIGHT & FALLING LEAVES
   function renderAutumnLeavesEngine(ctx, time, getColor, density, scale, showSecondary, bass, mid, isKick, isHighEnergy, isWilderness) {
+    var kFit = window.keyboardFit || 'Full Matrix Blanket (Balanced)';
+    var isIntense = (kFit.indexOf('Intense') !== -1) || isHighEnergy;
+    var isCentered = (kFit.indexOf('Center') !== -1);
     var glowBoost = ((window.ledGlowBoost !== undefined ? Number(window.ledGlowBoost) : 125) / 100.0);
+    var wind = ((window.windStrength !== undefined ? Number(window.windStrength) : 50) / 50.0);
+    var fSpeed = ((window.floraSway !== undefined ? Number(window.floraSway) : 50) / 50.0);
+
     var aOrange = getColor(0.05);
     var aCrimson = getColor(0.40);
     var aGold = getColor(0.85);
 
-    // Warm Atmospheric Full-Dusk Gradient across Keyboard
+    // Warm Atmospheric Full-Dusk Sky with Rolling Twilight Thermal Waves
     ctx.save();
     var hGrad = ctx.createLinearGradient(0, 0, 0, height);
-    var hAlpha = (isWilderness ? 0.40 : 0.65) + bass * 0.25;
-    hGrad.addColorStop(0, 'rgba(' + aCrimson.r + ',' + aCrimson.g + ',' + aCrimson.b + ',' + (hAlpha * 0.4).toFixed(3) + ')');
+    var hAlpha = (isWilderness ? 0.42 : 0.68) + bass * 0.28;
+    hGrad.addColorStop(0, 'rgba(' + aCrimson.r + ',' + aCrimson.g + ',' + aCrimson.b + ',' + (hAlpha * 0.45).toFixed(3) + ')');
     hGrad.addColorStop(0.5, 'rgba(' + aOrange.r + ',' + aOrange.g + ',' + aOrange.b + ',' + hAlpha.toFixed(3) + ')');
-    hGrad.addColorStop(1, 'rgba(' + aGold.r + ',' + aGold.g + ',' + aGold.b + ',' + (hAlpha * 0.8).toFixed(3) + ')');
+    hGrad.addColorStop(1, 'rgba(' + aGold.r + ',' + aGold.g + ',' + aGold.b + ',' + (hAlpha * 0.85).toFixed(3) + ')');
     ctx.fillStyle = hGrad;
     ctx.fillRect(0, 0, width, height);
+
+    // Rolling Dusk Thermal Atmospheric Waves across Twilight Sky
+    for (var tw = 0; tw < 3; tw++) {
+      var twBaseY = isCentered ? height * (0.30 + tw * 0.16) : height * (0.22 + tw * 0.25);
+      var twY = twBaseY + Math.sin(time * 0.8 * fSpeed + tw * 1.5) * (14 * scale);
+      var twAlpha = (0.16 + Math.sin(time * 1.2 * fSpeed + tw) * 0.12 + mid * 0.15) * glowBoost;
+
+      ctx.beginPath();
+      ctx.moveTo(0, twY);
+      for (var twx = 0; twx <= width; twx += 15) {
+        ctx.lineTo(twx, twY + Math.sin(twx * 0.018 + time * 1.6 * fSpeed + tw) * (10 * scale));
+      }
+      ctx.strokeStyle = 'rgba(' + aOrange.r + ',' + aOrange.g + ',' + aOrange.b + ',' + twAlpha.toFixed(3) + ')';
+      ctx.lineWidth = (6 + bass * 6) * scale;
+      ctx.stroke();
+    }
 
     // Swirling Golden Wind Currents
     if (showSecondary) {
       for (var w = 0; w < 3; w++) {
-        var wY = height * (0.25 + w * 0.25);
-        var wAlpha = (0.12 + Math.sin(time * 1.6 + w) * 0.10 + mid * 0.15) * glowBoost;
-        ctx.strokeStyle = 'rgba(255, 230, 160, ' + wAlpha.toFixed(3) + ')';
-        ctx.lineWidth = (4.0 + bass * 4.0) * scale;
+        var wY = isCentered ? height * (0.32 + w * 0.16) : height * (0.25 + w * 0.25);
+        var wAlpha = (0.15 + Math.sin(time * 1.8 * fSpeed + w) * 0.12 + mid * 0.18) * glowBoost;
+        ctx.strokeStyle = 'rgba(255, 235, 175, ' + wAlpha.toFixed(3) + ')';
+        ctx.lineWidth = (5.5 + bass * 5.0) * scale;
         ctx.beginPath();
         ctx.moveTo(0, wY);
         for (var wx = 0; wx <= width; wx += 25) {
-          ctx.lineTo(wx, wY + Math.sin(wx * 0.02 + time * 2.2 + w) * (12 * scale));
+          ctx.lineTo(wx, wY + Math.sin(wx * 0.02 + time * 2.2 * fSpeed + w) * (14 * scale));
         }
         ctx.stroke();
       }
     }
 
     // Swirling Autumn Maple Leaves
-    var numLeaves = Math.floor((isHighEnergy ? 35 : 25) * density);
-    var wind = ((window.windStrength !== undefined ? Number(window.windStrength) : 50) / 50.0);
-
+    var numLeaves = Math.floor((isHighEnergy ? 36 : 26) * density);
     for (var l = 0; l < numLeaves; l++) {
       var leaf = leaves[l % MAX_LEAVES];
-      leaf.x += (leaf.vx * wind + 0.45) * frameDt * 60.0;
+      leaf.x += (leaf.vx * wind + 0.48) * frameDt * 60.0;
       leaf.y += leaf.vy * frameDt * 60.0;
       leaf.rot += leaf.rotSpeed * frameDt * 60.0;
 
-      if (leaf.x > width + 20) leaf.x = -20;
-      if (leaf.y > height + 20) { leaf.y = -20; leaf.x = Math.random() * width; }
+      if (leaf.x > width + 25) leaf.x = -25;
+      if (leaf.y > height + 25) { leaf.y = -25; leaf.x = Math.random() * width; }
 
       var lCol = (l % 3 === 0) ? aCrimson : (l % 3 === 1 ? aOrange : aGold);
-      var lSize = (leaf.size * 1.3 + bass * 2.8 + mid * 1.6 + (isKick ? 3.5 : 0)) * scale * glowBoost;
+      var lSize = Math.max(6.0, (leaf.size * 1.3 + bass * 3.0 + mid * 1.8 + (isKick ? 3.8 : 0)) * scale * glowBoost);
 
       ctx.save();
       ctx.translate(leaf.x, leaf.y);
-      ctx.rotate(leaf.rot + Math.sin(time * 2.2 + l) * (0.4 + mid * 0.25));
+      ctx.rotate(leaf.rot + Math.sin(time * 2.2 * fSpeed + l) * (0.45 + mid * 0.25));
 
-      ctx.fillStyle = 'rgba(' + lCol.r + ',' + lCol.g + ',' + lCol.b + ',0.95)';
+      ctx.fillStyle = 'rgba(' + lCol.r + ',' + lCol.g + ',' + lCol.b + ',0.96)';
       ctx.shadowColor = 'rgb(' + lCol.r + ',' + lCol.g + ',' + lCol.b + ')';
-      ctx.shadowBlur = (isWilderness ? 2 : 6) + bass * 8;
+      ctx.shadowBlur = (isWilderness ? 3 : 8) + bass * 10;
 
       // 5-Point Maple Leaf Geometry
       ctx.beginPath();
@@ -1350,9 +1481,10 @@
       ctx.closePath();
       ctx.fill();
 
+      // Bold Leaf Central Vein Line (Physical Keyboard Visibility)
       if (showSecondary) {
         ctx.strokeStyle = '#FFFFFF';
-        ctx.lineWidth = 1.0;
+        ctx.lineWidth = Math.max(2.0, 2.5 * scale);
         ctx.beginPath();
         ctx.moveTo(0, -lSize * 0.8);
         ctx.lineTo(0, lSize * 0.8);
@@ -1365,12 +1497,17 @@
 
   // 7. VOLCANIC CALDERA & MAGMA FISSURES
   function renderVolcanicCalderaEngine(ctx, time, getColor, density, scale, showSecondary, bass, mid, isKick, isHighEnergy, isWilderness) {
+    var kFit = window.keyboardFit || 'Full Matrix Blanket (Balanced)';
+    var isIntense = (kFit.indexOf('Intense') !== -1) || isHighEnergy;
+    var isCentered = (kFit.indexOf('Center') !== -1);
     var glowBoost = ((window.ledGlowBoost !== undefined ? Number(window.ledGlowBoost) : 125) / 100.0);
+    var fSpeed = ((window.floraSway !== undefined ? Number(window.floraSway) : 50) / 50.0);
+
     var mFire = getColor(0.05);
     var mOrange = getColor(0.40);
     var mRed = getColor(0.85);
 
-    // Glowing Magma Fissure Rivers Spanning Spacebar and Middle Rows
+    // Glowing Magma Fissure Rivers with Active Molten Currents
     var fissures = Math.floor((isHighEnergy ? 7 : 5) * density) + 1;
     ctx.save();
     ctx.lineCap = 'round';
@@ -1379,58 +1516,63 @@
     ctx.shadowBlur = (isWilderness ? 4 : 10) + bass * 14 + (isKick ? 18 : 0);
 
     for (var f = 0; f < fissures; f++) {
-      var startY = height * (0.45 + (f / fissures) * 0.48);
-      var fWidth = (3.0 + bass * 4.0 + (isKick ? 3.5 : 0)) * scale * glowBoost;
+      var startY = isCentered ? height * (0.35 + (f / fissures) * 0.35) : height * (0.42 + (f / fissures) * 0.50);
+      var fWidth = (4.0 + bass * 4.5 + (isKick ? 4.0 : 0)) * scale * glowBoost;
       ctx.lineWidth = fWidth;
-      ctx.strokeStyle = 'rgba(' + mFire.r + ',' + mFire.g + ',' + mFire.b + ',0.95)';
+      ctx.strokeStyle = 'rgba(' + mFire.r + ',' + mFire.g + ',' + mFire.b + ',0.96)';
       ctx.beginPath();
       ctx.moveTo(0, startY);
 
       var steps = 10;
+      var flowPhase = time * 2.8 * fSpeed;
       for (var s = 1; s <= steps; s++) {
         var sx = (s / steps) * width;
-        var sy = startY + Math.sin(time * 1.5 + f + s) * (10 * scale) + (s % 2 === 0 ? 7 : -7);
+        var sy = startY + Math.sin(sx * 0.025 - flowPhase + f) * (12 * scale) + Math.cos(sx * 0.05 + time * 1.0 * fSpeed) * (7 * scale) + (s % 2 === 0 ? 8 : -8);
         ctx.lineTo(sx, sy);
       }
       ctx.stroke();
 
-      // White-Hot Molten Fissure Core
+      // White-Hot Molten Fissure Core (Physical Keycap Radiance)
       if (showSecondary) {
-        ctx.strokeStyle = 'rgba(255, 252, 200, 0.90)';
-        ctx.lineWidth = Math.max(1.0, fWidth * 0.4);
+        ctx.strokeStyle = 'rgba(255, 252, 200, 0.95)';
+        ctx.lineWidth = Math.max(2.4, fWidth * 0.45);
         ctx.stroke();
       }
     }
 
-    // Rising Fiery Volcanic Cinders & Smoke Embers
-    var numCinders = Math.floor((isHighEnergy ? 40 : 28) * density);
+    // Rising Fiery Volcanic Cinders & Smoke Embers with Thermal Drift
+    var numCinders = Math.floor((isHighEnergy ? 42 : 30) * density);
     for (var c = 0; c < numCinders; c++) {
       var cin = cinders[c % MAX_CINDERS];
       cin.y += cin.vy * frameDt * 60.0;
-      cin.x += cin.vx * frameDt * 60.0 + Math.sin(time * 2.0 + c) * (0.5 + mid * 0.45);
+      cin.x += cin.vx * frameDt * 60.0 + Math.sin(time * 2.2 * fSpeed + c) * (0.8 + mid * 0.5);
       if (cin.y < 0) { cin.y = height + 5; cin.x = Math.random() * width; }
 
       var cCol = (c % 2 === 0) ? mFire : mOrange;
-      var cAlpha = Math.min(1.0, (0.50 + bass * 0.40 + mid * 0.25 + (isKick ? 0.35 : 0)) * glowBoost);
-      var cRad = (cin.r + bass * 2.0 + mid * 1.0) * scale * glowBoost;
+      var cAlpha = Math.min(1.0, (0.55 + bass * 0.42 + mid * 0.28 + (isKick ? 0.38 : 0)) * glowBoost);
+      var cRad = (cin.r + bass * 2.2 + mid * 1.2) * scale * glowBoost;
 
-      ctx.fillStyle = 'rgba(' + cCol.r + ',' + cCol.g + ',' + cCol.b + ',' + cAlpha.toFixed(3) + ')';
+      var cHalo = ctx.createRadialGradient(cin.x, cin.y, 0, cin.x, cin.y, Math.max(12, cRad * 3.6));
+      cHalo.addColorStop(0, 'rgba(' + cCol.r + ',' + cCol.g + ',' + cCol.b + ',' + cAlpha.toFixed(3) + ')');
+      cHalo.addColorStop(0.5, 'rgba(' + mRed.r + ',' + mRed.g + ',' + mRed.b + ',' + (cAlpha * 0.40).toFixed(3) + ')');
+      cHalo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = cHalo;
       ctx.beginPath();
-      ctx.arc(cin.x, cin.y, cRad * 2.2, 0, Math.PI * 2);
+      ctx.arc(cin.x, cin.y, Math.max(12, cRad * 3.6), 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = '#FFFFFF';
       ctx.beginPath();
-      ctx.arc(cin.x, cin.y, Math.max(0.6, cRad * 0.5), 0, Math.PI * 2);
+      ctx.arc(cin.x, cin.y, Math.max(2.5, cRad * 0.8), 0, Math.PI * 2);
       ctx.fill();
     }
 
     // Magma Eruption Shockwave on Kick
     if (isKick || bass > 0.45) {
-      var erR = ((time * 40) % (width * 0.55) + bass * 30) * scale;
+      var erR = ((time * 42 * fSpeed) % (width * 0.55) + bass * 35) * scale;
       var erAlpha = Math.max(0, 1.0 - erR / (width * 0.55));
-      ctx.strokeStyle = 'rgba(' + mRed.r + ',' + mRed.g + ',' + mRed.b + ',' + (erAlpha * 0.85 * glowBoost).toFixed(3) + ')';
-      ctx.lineWidth = 3.5 * scale;
+      ctx.strokeStyle = 'rgba(' + mRed.r + ',' + mRed.g + ',' + mRed.b + ',' + (erAlpha * 0.88 * glowBoost).toFixed(3) + ')';
+      ctx.lineWidth = 4.5 * scale;
       ctx.beginPath();
       ctx.arc(width * 0.5, height * 0.65, erR, 0, Math.PI * 2);
       ctx.stroke();
@@ -1440,55 +1582,66 @@
 
   // 8. TROPICAL MONSOON & WATER RIPPLES
   function renderTropicalMonsoonEngine(ctx, time, getColor, density, scale, showSecondary, bass, mid, isKick, isHighEnergy, isWilderness) {
+    var kFit = window.keyboardFit || 'Full Matrix Blanket (Balanced)';
+    var isIntense = (kFit.indexOf('Intense') !== -1) || isHighEnergy;
+    var isCentered = (kFit.indexOf('Center') !== -1);
     var glowBoost = ((window.ledGlowBoost !== undefined ? Number(window.ledGlowBoost) : 125) / 100.0);
+    var fSpeed = ((window.floraSway !== undefined ? Number(window.floraSway) : 50) / 50.0);
+
     var mCyan = getColor(0.05);
     var mBlue = getColor(0.40);
     var mWhite = getColor(0.85);
 
     // Heavy Slashing Raindrop Streaks Across Full Canvas
-    var rainCount = Math.floor((isHighEnergy ? 50 : 35) * density);
+    var rainCount = Math.floor((isHighEnergy ? 52 : 38) * density);
     ctx.save();
-    ctx.strokeStyle = 'rgba(' + mCyan.r + ',' + mCyan.g + ',' + mCyan.b + ',0.75)';
+    ctx.strokeStyle = 'rgba(' + mCyan.r + ',' + mCyan.g + ',' + mCyan.b + ',0.82)';
     ctx.shadowColor = 'rgb(' + mCyan.r + ',' + mCyan.g + ',' + mCyan.b + ')';
-    ctx.shadowBlur = (isWilderness ? 2 : 6) + bass * 6;
-    ctx.lineWidth = (1.6 + bass * 1.2) * scale * glowBoost;
+    ctx.shadowBlur = (isWilderness ? 3 : 8) + bass * 8;
+    ctx.lineWidth = Math.max(2.4, (2.4 + bass * 1.5) * scale * glowBoost);
 
-    var rLen = (18 + mid * 12 + (isKick ? 12 : 0)) * scale;
+    var rLen = (22 + mid * 14 + (isKick ? 15 : 0)) * scale;
     for (var r = 0; r < rainCount; r++) {
-      var rx = (r * 19.3 + time * 75) % width;
+      var rx = (r * 19.3 + time * 75 * fSpeed) % width;
       var ry = (r * 29.7 + time * 280) % height;
       ctx.beginPath();
       ctx.moveTo(rx, ry);
       ctx.lineTo(rx - 4, ry + rLen);
       ctx.stroke();
+
+      // Radiant Droplet Head
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(rx - 4, ry + rLen, 1.8, 0, Math.PI * 2);
+      ctx.fill();
     }
 
-    // Multi-Tier Concentric Lake Water Ripples (Blanketing Upper, Middle, and Spacebar Tiers)
+    // Multi-Tier Concentric Lake Water Ripples with Dynamically Migrating Centers
     var numTiers = isHighEnergy ? 6 : 4;
     for (var w = 0; w < numTiers; w++) {
-      var wx = (w / numTiers) * width + width * 0.12;
-      var wy = height * (0.28 + (w % 3) * 0.28);
-      var wRad = ((time * 28 + w * 22) % 75 + bass * 20) * scale * glowBoost;
-      var wAlpha = Math.max(0, (1.0 - wRad / (75 * scale * glowBoost)) * (0.75 + bass * 0.35));
+      var wx = (w / numTiers) * width + Math.sin(time * 0.8 * fSpeed + w * 2.2) * (26 * scale);
+      var wy = (isCentered ? height * (0.35 + (w % 3) * 0.15) : height * (0.24 + (w % 3) * 0.26)) + Math.cos(time * 0.7 * fSpeed + w * 1.6) * (14 * scale);
+      var wRad = ((time * 28 * fSpeed + w * 22) % 75 + bass * 22) * scale * glowBoost;
+      var wAlpha = Math.max(0, (1.0 - wRad / (75 * scale * glowBoost)) * (0.78 + bass * 0.38));
 
       ctx.strokeStyle = 'rgba(' + mWhite.r + ',' + mWhite.g + ',' + mWhite.b + ',' + wAlpha.toFixed(3) + ')';
-      ctx.lineWidth = 1.8 * scale;
+      ctx.lineWidth = Math.max(2.2, 2.8 * scale);
       ctx.beginPath();
-      ctx.ellipse(wx, wy, wRad, wRad * 0.35, 0, 0, Math.PI * 2);
+      ctx.ellipse(wx, wy, wRad, wRad * 0.38, 0, 0, Math.PI * 2);
       ctx.stroke();
 
       if (showSecondary) {
-        var splashR = (4 + mid * 4) * scale;
-        ctx.fillStyle = 'rgba(' + mWhite.r + ',' + mWhite.g + ',' + mWhite.b + ',0.85)';
+        var splashR = (5 + mid * 5) * scale;
+        ctx.fillStyle = 'rgba(' + mWhite.r + ',' + mWhite.g + ',' + mWhite.b + ',0.90)';
         ctx.beginPath();
-        ctx.arc(wx + Math.sin(time * 5.0 + w) * 10, wy - 3, Math.max(1, splashR * 0.6), 0, Math.PI * 2);
+        ctx.arc(wx + Math.sin(time * 5.0 * fSpeed + w) * 10, wy - 3, Math.max(2.5, splashR * 0.8), 0, Math.PI * 2);
         ctx.fill();
       }
     }
 
     // Ambient Lightning Illumination on Kick
     if (isKick) {
-      ctx.fillStyle = 'rgba(' + mWhite.r + ',' + mWhite.g + ',' + mWhite.b + ',' + (0.25 * glowBoost).toFixed(2) + ')';
+      ctx.fillStyle = 'rgba(' + mWhite.r + ',' + mWhite.g + ',' + mWhite.b + ',' + (0.30 * glowBoost).toFixed(2) + ')';
       ctx.fillRect(0, 0, width, height);
     }
     ctx.restore();
@@ -1496,69 +1649,84 @@
 
   // 9. CELESTIAL DESERT DUNES
   function renderCelestialDesertEngine(ctx, time, getColor, density, scale, showSecondary, bass, mid, isKick, isHighEnergy, isWilderness) {
+    var kFit = window.keyboardFit || 'Full Matrix Blanket (Balanced)';
+    var isIntense = (kFit.indexOf('Intense') !== -1) || isHighEnergy;
+    var isCentered = (kFit.indexOf('Center') !== -1);
     var glowBoost = ((window.ledGlowBoost !== undefined ? Number(window.ledGlowBoost) : 125) / 100.0);
+    var fSpeed = ((window.floraSway !== undefined ? Number(window.floraSway) : 50) / 50.0);
+
     var dGold = getColor(0.05);
     var dSand = getColor(0.40);
     var dViolet = getColor(0.85);
 
-    // Radiant Cosmic Starfield
+    // Radiant Cosmic Starfield (Drifting Gently)
     if (showSecondary && window.starFieldOn !== false && window.starFieldOn !== 0 && window.starFieldOn !== '0') {
       var numStars = Math.min(MAX_STARS, Math.floor(MAX_STARS * density));
       for (var s = 0; s < numStars; s++) {
         var star = stars[s % MAX_STARS];
-        var sAlpha = (0.35 + 0.65 * Math.sin(time * star.twinkle + star.phase)) * (isWilderness ? 0.6 : 1.0);
-        var sRad = (star.r + (isKick ? 1.2 : 0)) * scale * glowBoost;
+        var sAlpha = (0.40 + 0.60 * Math.sin(time * star.twinkle * fSpeed + star.phase)) * (isWilderness ? 0.65 : 1.0);
+        var sRad = (star.r + (isKick ? 1.6 : 0)) * scale * glowBoost;
+        var stX = (star.x + Math.sin(time * 0.3 * fSpeed + star.phase) * (6 * scale) + width) % width;
+        var stY = star.y * 0.75;
 
-        ctx.fillStyle = 'rgba(' + dViolet.r + ',' + dViolet.g + ',' + dViolet.b + ',' + sAlpha.toFixed(2) + ')';
+        var sGrad = ctx.createRadialGradient(stX, stY, 0, stX, stY, Math.max(12, sRad * 3.5));
+        sGrad.addColorStop(0, 'rgba(' + dViolet.r + ',' + dViolet.g + ',' + dViolet.b + ',' + sAlpha.toFixed(2) + ')');
+        sGrad.addColorStop(0.5, 'rgba(' + dGold.r + ',' + dGold.g + ',' + dGold.b + ',' + (sAlpha * 0.45).toFixed(2) + ')');
+        sGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = sGrad;
         ctx.beginPath();
-        ctx.arc(star.x, star.y * 0.75, sRad * 2.5, 0, Math.PI * 2);
+        ctx.arc(stX, stY, Math.max(12, sRad * 3.5), 0, Math.PI * 2);
         ctx.fill();
 
         ctx.fillStyle = '#FFFFFF';
         ctx.beginPath();
-        ctx.arc(star.x, star.y * 0.75, Math.max(0.7, sRad * 0.5), 0, Math.PI * 2);
+        ctx.arc(stX, stY, Math.max(2.5, sRad * 0.8), 0, Math.PI * 2);
         ctx.fill();
       }
     }
 
-    // Sweeping Multi-Tier Desert Sand Dunes Across Keyboard
+    // Undulating Living Multi-Tier Desert Sand Dunes Across Keyboard
     var dunes = isHighEnergy ? 5 : 4;
     ctx.save();
     for (var d = 0; d < dunes; d++) {
-      var dY = height * (0.35 + d * 0.15 * scale);
+      var dY = isCentered ? height * (0.36 + d * 0.12 * scale) : height * (0.35 + d * 0.15 * scale);
       var dCol = (d === 0) ? dViolet : (d === 1 ? dSand : dGold);
-      ctx.fillStyle = 'rgba(' + dCol.r + ',' + dCol.g + ',' + dCol.b + ',0.92)';
+      ctx.fillStyle = 'rgba(' + dCol.r + ',' + dCol.g + ',' + dCol.b + ',0.94)';
       ctx.shadowColor = 'rgb(' + dCol.r + ',' + dCol.g + ',' + dCol.b + ')';
-      ctx.shadowBlur = (isWilderness ? 2 : 6) + bass * 8;
+      ctx.shadowBlur = (isWilderness ? 3 : 8) + bass * 10;
+
+      var dShift = Math.sin(time * 0.7 * fSpeed + d * 1.6) * (24 * scale);
+      var dHeightOsc = Math.sin(time * 1.1 * fSpeed + d) * (10 * scale);
+      var crestY = dY - (28 + dHeightOsc + bass * 18 + mid * 12) * scale;
 
       ctx.beginPath();
       ctx.moveTo(0, dY);
-      ctx.quadraticCurveTo(width * 0.35, dY - (28 + bass * 16 + mid * 12) * scale, width * 0.7, dY + 12 * scale);
-      ctx.quadraticCurveTo(width * 0.85, dY + 22 * scale, width, dY);
+      ctx.quadraticCurveTo(width * 0.35 + dShift, crestY, width * 0.7 - dShift * 0.5, dY + 14 * scale);
+      ctx.quadraticCurveTo(width * 0.85, dY + 24 * scale, width, dY);
       ctx.lineTo(width, height);
       ctx.lineTo(0, height);
       ctx.closePath();
       ctx.fill();
 
-      // Glowing Golden Crest Rim Line
-      ctx.strokeStyle = 'rgba(255, 240, 180, ' + (0.55 + bass * 0.35).toFixed(2) + ')';
-      ctx.lineWidth = 1.4 * scale;
+      // Glowing Golden Crest Rim Line (Physical Keycap Ridge)
+      ctx.strokeStyle = 'rgba(255, 242, 190, ' + (0.65 + bass * 0.35).toFixed(2) + ')';
+      ctx.lineWidth = Math.max(2.2, 2.8 * scale);
       ctx.beginPath();
       ctx.moveTo(0, dY);
-      ctx.quadraticCurveTo(width * 0.35, dY - (28 + bass * 16 + mid * 12) * scale, width * 0.7, dY + 12 * scale);
-      ctx.quadraticCurveTo(width * 0.85, dY + 22 * scale, width, dY);
+      ctx.quadraticCurveTo(width * 0.35 + dShift, crestY, width * 0.7 - dShift * 0.5, dY + 14 * scale);
+      ctx.quadraticCurveTo(width * 0.85, dY + 24 * scale, width, dY);
       ctx.stroke();
     }
 
     // Shooting Star Streaks Across Top Rows
-    var shootCycle = (time * 0.45) % 4.0;
+    var shootCycle = (time * 0.45 * fSpeed) % 4.0;
     if (shootCycle < 0.65 || isKick) {
       var shootX = (shootCycle / 0.65) * width;
       var shootY = (shootCycle / 0.65) * (height * 0.48);
       ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = (2.2 + mid * 1.0) * scale * glowBoost;
+      ctx.lineWidth = Math.max(2.6, (2.6 + mid * 1.4) * scale * glowBoost);
       ctx.beginPath();
-      ctx.moveTo(shootX - 30 * scale, shootY - 18 * scale);
+      ctx.moveTo(shootX - 35 * scale, shootY - 20 * scale);
       ctx.lineTo(shootX, shootY);
       ctx.stroke();
     }
@@ -1567,35 +1735,62 @@
 
   // 10. MYSTIC FUNGI & SPORE CLOUD
   function renderMysticFungiEngine(ctx, time, getColor, density, scale, showSecondary, bass, mid, isKick, isHighEnergy, isWilderness) {
+    var kFit = window.keyboardFit || 'Full Matrix Blanket (Balanced)';
+    var isIntense = (kFit.indexOf('Intense') !== -1) || isHighEnergy;
+    var isCentered = (kFit.indexOf('Center') !== -1);
     var glowBoost = ((window.ledGlowBoost !== undefined ? Number(window.ledGlowBoost) : 125) / 100.0);
+    var fSpeed = ((window.floraSway !== undefined ? Number(window.floraSway) : 50) / 50.0);
+
     var fMagenta = getColor(0.05);
     var fCyan = getColor(0.40);
     var fViolet = getColor(0.85);
 
-    // Glowing Forest Floor Mycelium Roots (Bottom Spacebar Rows)
-    var floorY = height * 0.75;
+    // Living Mycelium Root Carpet with Undulating Bio-Electric Waves
+    var floorY = isCentered ? height * 0.68 : height * 0.74;
     ctx.save();
     var mGrad = ctx.createLinearGradient(0, floorY, 0, height);
     mGrad.addColorStop(0, 'rgba(' + fViolet.r + ',' + fViolet.g + ',' + fViolet.b + ',0)');
-    mGrad.addColorStop(0.5, 'rgba(' + fMagenta.r + ',' + fMagenta.g + ',' + fMagenta.b + ',0.45)');
-    mGrad.addColorStop(1, 'rgba(' + fCyan.r + ',' + fCyan.g + ',' + fCyan.b + ',0.65)');
+    mGrad.addColorStop(0.5, 'rgba(' + fMagenta.r + ',' + fMagenta.g + ',' + fMagenta.b + ',' + ((0.48 + bass * 0.25) * glowBoost).toFixed(3) + ')');
+    mGrad.addColorStop(1, 'rgba(' + fCyan.r + ',' + fCyan.g + ',' + fCyan.b + ',' + ((0.68 + mid * 0.22) * glowBoost).toFixed(3) + ')');
     ctx.fillStyle = mGrad;
-    ctx.fillRect(0, floorY, width, height - floorY);
 
-    // Diverse Glowing Mushroom Clusters Spanning Middle and Bottom Keys
+    ctx.beginPath();
+    ctx.moveTo(0, height);
+    ctx.lineTo(0, floorY);
+    for (var mxw = 0; mxw <= width; mxw += 10) {
+      var rootWave = Math.sin(mxw * 0.025 + time * 1.5 * fSpeed) * (7 * scale) + Math.cos(mxw * 0.05 - time * 0.8 * fSpeed) * (4 * scale);
+      ctx.lineTo(mxw, floorY + rootWave);
+    }
+    ctx.lineTo(width, height);
+    ctx.closePath();
+    ctx.fill();
+
+    // Diverse Glowing Mushroom Clusters with Flexing Stems & Swaying Caps
     var numMushrooms = Math.floor((isHighEnergy ? 7 : 5) * density) + 1;
     for (var m = 0; m < numMushrooms; m++) {
       var mx = (m / numMushrooms) * width + width * 0.08;
-      var mR = (18 + (m % 3) * 7 + bass * 16 + (isKick ? 12 : 0)) * scale * glowBoost;
+      var mR = (22 + (m % 3) * 7 + bass * 18 + (isKick ? 14 : 0)) * scale * glowBoost;
       var mCol = (m % 2 === 0) ? fMagenta : fCyan;
-      var mY = floorY - (m % 2 === 0 ? 0 : 15 * scale);
+      var mY = floorY - (m % 2 === 0 ? 0 : 16 * scale);
 
-      // Mushroom Stem
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
-      ctx.fillRect(mx - 3 * scale, mY - mR, 6 * scale, mR);
+      // Living Flexing Mushroom Stem
+      var mSway = Math.sin(time * 1.5 * fSpeed + m * 1.7) * (12 * scale);
+      var stemW = Math.max(3.5, 4.5 * scale);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+      ctx.beginPath();
+      ctx.moveTo(mx - stemW, mY);
+      ctx.quadraticCurveTo(mx, mY - mR * 0.5, mx + mSway - stemW, mY - mR);
+      ctx.lineTo(mx + mSway + stemW, mY - mR);
+      ctx.quadraticCurveTo(mx, mY - mR * 0.5, mx + stemW, mY);
+      ctx.closePath();
+      ctx.fill();
 
-      // Glowing Dome Cap with Radial Gradient
-      var capGrad = ctx.createRadialGradient(mx, mY - mR, 0, mx, mY - mR, Math.max(1, mR));
+      // Swaying Glowing Dome Cap
+      ctx.save();
+      ctx.translate(mx + mSway, mY - mR);
+      ctx.rotate(Math.sin(time * 1.5 * fSpeed + m) * 0.12);
+
+      var capGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, Math.max(1, mR));
       capGrad.addColorStop(0, '#FFFFFF');
       capGrad.addColorStop(0.5, 'rgb(' + mCol.r + ',' + mCol.g + ',' + mCol.b + ')');
       capGrad.addColorStop(1, 'rgba(' + fViolet.r + ',' + fViolet.g + ',' + fViolet.b + ',0)');
@@ -1604,40 +1799,45 @@
       ctx.shadowColor = 'rgb(' + mCol.r + ',' + mCol.g + ',' + mCol.b + ')';
       ctx.shadowBlur = (isWilderness ? 4 : 10) + bass * 12;
       ctx.beginPath();
-      ctx.arc(mx, mY - mR, Math.max(2, mR), Math.PI, 0, false);
+      ctx.arc(0, 0, Math.max(6, mR), Math.PI, 0, false);
       ctx.fill();
 
-      // Bioluminescent Cap Spots & Gills
+      // Bioluminescent Cap Spots & Gills (Physical Keycap Visibility)
       if (showSecondary) {
         ctx.fillStyle = '#FFFFFF';
         ctx.beginPath();
-        ctx.arc(mx - mR * 0.35, mY - mR * 1.15, 2.2 * scale, 0, Math.PI * 2);
-        ctx.arc(mx + mR * 0.35, mY - mR * 1.15, 2.2 * scale, 0, Math.PI * 2);
-        ctx.arc(mx, mY - mR * 1.4, 2.5 * scale, 0, Math.PI * 2);
+        ctx.arc(-mR * 0.35, -mR * 0.18, Math.max(2.5, 2.8 * scale), 0, Math.PI * 2);
+        ctx.arc(mR * 0.35, -mR * 0.18, Math.max(2.5, 2.8 * scale), 0, Math.PI * 2);
+        ctx.arc(0, -mR * 0.42, Math.max(2.6, 3.2 * scale), 0, Math.PI * 2);
         ctx.fill();
       }
+      ctx.restore();
     }
 
     // Swirling Rising Bioluminescent Spore Clouds Across All Keys
-    var numSpores = Math.floor((isHighEnergy ? 45 : 32) * density);
+    var numSpores = Math.floor((isHighEnergy ? 46 : 34) * density);
     for (var s = 0; s < numSpores; s++) {
       var sp = spores[s % MAX_SPORES];
       sp.y += sp.vy * frameDt * 60.0;
-      sp.x += sp.vx * frameDt * 60.0 + Math.sin(time * 1.8 + s) * (0.6 + mid * 0.5);
+      sp.x += sp.vx * frameDt * 60.0 + Math.sin(time * 1.8 * fSpeed + s) * (0.7 + mid * 0.5);
       if (sp.y < 0) { sp.y = height + 5; sp.x = Math.random() * width; }
 
       var sCol = (s % 2 === 0) ? fCyan : fMagenta;
-      var sAlpha = Math.min(0.95, (sp.alpha * (0.65 + bass * 0.4 + mid * 0.25)) * glowBoost);
-      var sRad = (sp.r + bass * 1.8) * scale * glowBoost;
+      var sAlpha = Math.min(0.96, (sp.alpha * (0.70 + bass * 0.42 + mid * 0.28)) * glowBoost);
+      var sRad = (sp.r + bass * 2.0) * scale * glowBoost;
 
-      ctx.fillStyle = 'rgba(' + sCol.r + ',' + sCol.g + ',' + sCol.b + ',' + sAlpha.toFixed(3) + ')';
+      var sHalo = ctx.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, Math.max(12, sRad * 3.6));
+      sHalo.addColorStop(0, 'rgba(' + sCol.r + ',' + sCol.g + ',' + sCol.b + ',' + sAlpha.toFixed(3) + ')');
+      sHalo.addColorStop(0.5, 'rgba(' + fViolet.r + ',' + fViolet.g + ',' + fViolet.b + ',' + (sAlpha * 0.40).toFixed(3) + ')');
+      sHalo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = sHalo;
       ctx.beginPath();
-      ctx.arc(sp.x, sp.y, sRad * 2.2, 0, Math.PI * 2);
+      ctx.arc(sp.x, sp.y, Math.max(12, sRad * 3.6), 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = '#FFFFFF';
       ctx.beginPath();
-      ctx.arc(sp.x, sp.y, Math.max(0.6, sRad * 0.5), 0, Math.PI * 2);
+      ctx.arc(sp.x, sp.y, Math.max(2.5, sRad * 0.8), 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
@@ -1645,54 +1845,61 @@
 
   // 11. CRYSTAL GEODE CAVERN
   function renderCrystalGeodeEngine(ctx, time, getColor, density, scale, showSecondary, bass, mid, isKick, isHighEnergy, isWilderness) {
+    var kFit = window.keyboardFit || 'Full Matrix Blanket (Balanced)';
+    var isIntense = (kFit.indexOf('Intense') !== -1) || isHighEnergy;
+    var isCentered = (kFit.indexOf('Center') !== -1);
     var glowBoost = ((window.ledGlowBoost !== undefined ? Number(window.ledGlowBoost) : 125) / 100.0);
+    var fSpeed = ((window.floraSway !== undefined ? Number(window.floraSway) : 50) / 50.0);
+
     var cAmethyst = getColor(0.05);
     var cEmerald = getColor(0.40);
     var cWhite = getColor(0.85);
 
     var numCrystals = Math.floor((isHighEnergy ? 12 : 9) * density) + 2;
     var cx = width * 0.5;
-    var cy = height * 0.5;
+    var cy = isCentered ? height * 0.50 : height * 0.52;
 
     ctx.save();
     ctx.shadowColor = 'rgb(' + cEmerald.r + ',' + cEmerald.g + ',' + cEmerald.b + ')';
-    ctx.shadowBlur = (isWilderness ? 3 : 8) + bass * 10;
+    ctx.shadowBlur = (isWilderness ? 4 : 10) + bass * 12;
 
     for (var c = 0; c < numCrystals; c++) {
-      var ang = (c / numCrystals) * Math.PI * 2 + time * 0.15;
-      var cLen = (40 + (c % 3) * 14 + bass * 28 + mid * 14 + (isKick ? 18 : 0)) * scale * glowBoost;
+      var baseAng = (c / numCrystals) * Math.PI * 2 + time * 0.15 * fSpeed;
+      var oscAng = baseAng + Math.sin(time * 1.2 * fSpeed + c) * 0.08;
+      var cLen = (46 + Math.sin(time * 1.8 * fSpeed + c * 2.0) * 14 + (c % 3) * 15 + bass * 30 + mid * 15 + (isKick ? 20 : 0)) * scale * glowBoost;
       var cCol = (c % 2 === 0) ? cAmethyst : cEmerald;
+      var facetW = (12 + mid * 6) * scale;
 
-      var x1 = cx + Math.cos(ang) * (height * 0.48);
-      var y1 = cy + Math.sin(ang) * (height * 0.48);
-      var tipX = x1 - Math.cos(ang) * cLen;
-      var tipY = y1 - Math.sin(ang) * cLen;
+      var x1 = cx + Math.cos(oscAng) * (height * 0.48);
+      var y1 = cy + Math.sin(oscAng) * (height * 0.48);
+      var tipX = x1 - Math.cos(oscAng) * cLen;
+      var tipY = y1 - Math.sin(oscAng) * cLen;
 
       // Hexagonal Crystal Facet Point
-      ctx.fillStyle = 'rgba(' + cCol.r + ',' + cCol.g + ',' + cCol.b + ',0.90)';
+      ctx.fillStyle = 'rgba(' + cCol.r + ',' + cCol.g + ',' + cCol.b + ',0.92)';
       ctx.beginPath();
-      ctx.moveTo(x1 - Math.sin(ang) * 8 * scale, y1 + Math.cos(ang) * 8 * scale);
+      ctx.moveTo(x1 - Math.sin(oscAng) * facetW, y1 + Math.cos(oscAng) * facetW);
       ctx.lineTo(tipX, tipY);
-      ctx.lineTo(x1 + Math.sin(ang) * 8 * scale, y1 - Math.cos(ang) * 8 * scale);
+      ctx.lineTo(x1 + Math.sin(oscAng) * facetW, y1 - Math.cos(oscAng) * facetW);
       ctx.closePath();
       ctx.fill();
 
       // Specular Light Refraction Glint Flaring White-Hot
       if (showSecondary) {
-        var glint = Math.sin(time * 3.0 + c) * 0.5 + 0.5 + mid * 0.30;
-        ctx.fillStyle = 'rgba(255, 255, 255, ' + Math.min(1.0, glint * 0.95 * glowBoost).toFixed(2) + ')';
+        var glint = Math.sin(time * 3.0 * fSpeed + c) * 0.5 + 0.5 + mid * 0.35;
+        ctx.fillStyle = 'rgba(255, 255, 255, ' + Math.min(1.0, glint * 0.96 * glowBoost).toFixed(2) + ')';
         ctx.beginPath();
-        ctx.arc(tipX, tipY, (2.5 + bass * 2.5) * scale * glowBoost, 0, Math.PI * 2);
+        ctx.arc(tipX, tipY, Math.max(3.2, (3.2 + bass * 2.8) * scale * glowBoost), 0, Math.PI * 2);
         ctx.fill();
       }
     }
 
     // Prismatic Geode Shockwave on Kick
     if (isKick) {
-      ctx.strokeStyle = 'rgba(' + cWhite.r + ',' + cWhite.g + ',' + cWhite.b + ',' + (0.8 * glowBoost).toFixed(2) + ')';
-      ctx.lineWidth = 3.0 * scale;
+      ctx.strokeStyle = 'rgba(' + cWhite.r + ',' + cWhite.g + ',' + cWhite.b + ',' + (0.85 * glowBoost).toFixed(2) + ')';
+      ctx.lineWidth = 4.5 * scale;
       ctx.beginPath();
-      ctx.arc(cx, cy, (35 + bass * 45) * scale, 0, Math.PI * 2);
+      ctx.arc(cx, cy, (40 + bass * 50) * scale, 0, Math.PI * 2);
       ctx.stroke();
     }
     ctx.restore();
@@ -1700,52 +1907,76 @@
 
   // 12. ZEN KOI POND & WATER LILIES
   function renderZenKoiPondEngine(ctx, time, getColor, density, scale, showSecondary, bass, mid, isKick, isHighEnergy, isWilderness) {
+    var kFit = window.keyboardFit || 'Full Matrix Blanket (Balanced)';
+    var isIntense = (kFit.indexOf('Intense') !== -1) || isHighEnergy;
+    var isCentered = (kFit.indexOf('Center') !== -1);
     var glowBoost = ((window.ledGlowBoost !== undefined ? Number(window.ledGlowBoost) : 125) / 100.0);
+    var fSpeed = ((window.floraSway !== undefined ? Number(window.floraSway) : 50) / 50.0);
+
     var kOrange = getColor(0.05);
     var kWhite = getColor(0.40);
     var kGreen = getColor(0.85);
 
-    // Floating Circular Water Lily Pads Across Keys
+    // Floating, Drifting & Bobbing Water Lily Pads Across Keys
     var numLilies = Math.floor((isHighEnergy ? 6 : 5) * density);
     ctx.save();
     for (var l = 0; l < numLilies; l++) {
       var lx = (l / numLilies) * width + width * 0.10;
-      var ly = (l % 2 === 0) ? height * 0.30 : height * 0.68;
-      var lR = (22 + l * 4 + mid * 10) * scale * glowBoost;
+      var lyBase = isCentered ? height * (0.38 + (l % 2) * 0.22) : ((l % 2 === 0) ? height * 0.28 : height * 0.68);
+      var padDriftX = lx + Math.sin(time * 0.8 * fSpeed + l * 1.8) * (20 * scale);
+      var padDriftY = lyBase + Math.cos(time * 0.7 * fSpeed + l * 1.5) * (12 * scale);
+      var padTilt = Math.sin(time * 1.2 * fSpeed + l) * 0.15;
+      var lR = (24 + l * 4 + mid * 12) * scale * glowBoost;
 
-      ctx.fillStyle = 'rgba(' + kGreen.r + ',' + kGreen.g + ',' + kGreen.b + ',0.88)';
+      ctx.save();
+      ctx.translate(padDriftX, padDriftY);
+      ctx.rotate(padTilt);
+
+      ctx.fillStyle = 'rgba(' + kGreen.r + ',' + kGreen.g + ',' + kGreen.b + ',0.90)';
       ctx.shadowColor = 'rgb(' + kGreen.r + ',' + kGreen.g + ',' + kGreen.b + ')';
-      ctx.shadowBlur = (isWilderness ? 2 : 5) + bass * 6;
+      ctx.shadowBlur = (isWilderness ? 3 : 7) + bass * 8;
 
       // Lily Pad with Slice Cutout
       ctx.beginPath();
-      ctx.arc(lx, ly, Math.max(2, lR), 0.25, Math.PI * 2 - 0.25);
-      ctx.lineTo(lx, ly);
+      ctx.arc(0, 0, Math.max(14, lR), 0.25, Math.PI * 2 - 0.25);
+      ctx.lineTo(0, 0);
       ctx.closePath();
       ctx.fill();
 
-      // Glowing Lotus Flower Bloom in Center
+      // Glowing Lotus Flower Bloom in Center (Physical Keycap Visibility)
       if (showSecondary) {
         ctx.fillStyle = '#FFFFFF';
         ctx.beginPath();
-        ctx.arc(lx, ly, (3.0 + mid * 2.0) * scale, 0, Math.PI * 2);
+        ctx.arc(0, 0, Math.max(3.2, (3.2 + mid * 2.5) * scale), 0, Math.PI * 2);
         ctx.fill();
+
+        // 5 Radiant Blooming Petals
+        for (var lp = 0; lp < 5; lp++) {
+          var lpAng = (lp / 5) * Math.PI * 2 + time * 0.5 * fSpeed;
+          var lpx = Math.cos(lpAng) * (7 * scale);
+          var lpy = Math.sin(lpAng) * (7 * scale);
+          ctx.fillStyle = 'rgba(255, 230, 245, 0.85)';
+          ctx.beginPath();
+          ctx.arc(lpx, lpy, Math.max(2.4, 2.6 * scale), 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
+      ctx.restore();
     }
 
     // Swimming Koi Fish with Sinusoidal Spine Dynamics
     var numKoi = Math.floor((isHighEnergy ? 4 : 3) * density) + 1;
     for (var k = 0; k < numKoi; k++) {
-      var kTime = time * (0.8 + k * 0.2) + k * 2.5;
+      var kTime = time * (0.8 + k * 0.2) * fSpeed + k * 2.5;
       var kx = width * 0.5 + Math.sin(kTime) * (width * 0.38);
-      var ky = height * 0.5 + Math.cos(kTime * 1.4) * (height * 0.28);
+      var ky = (isCentered ? height * 0.50 : height * 0.50) + Math.cos(kTime * 1.4) * (height * (isCentered ? 0.22 : 0.28));
       var kAngle = Math.atan2(Math.cos(kTime * 1.4) * -1.4, Math.cos(kTime));
 
       ctx.save();
       ctx.translate(kx, ky);
       ctx.rotate(kAngle);
 
-      var kLen = (28 + bass * 14 + (isKick ? 12 : 0)) * scale * glowBoost;
+      var kLen = (32 + bass * 16 + (isKick ? 14 : 0)) * scale * glowBoost;
       var kCol = (k % 2 === 0) ? kOrange : kWhite;
 
       // Koi Fish Body
@@ -1754,11 +1985,11 @@
       ctx.shadowBlur = (isWilderness ? 3 : 8) + bass * 10;
 
       ctx.beginPath();
-      ctx.ellipse(0, 0, kLen * 0.6, kLen * 0.24, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, kLen * 0.65, kLen * 0.26, 0, 0, Math.PI * 2);
       ctx.fill();
 
       // Flexible Waving Caudal Tail Fin
-      var tailWiggle = Math.sin(time * 5.0 + k) * 0.45;
+      var tailWiggle = Math.sin(time * 5.0 * fSpeed + k) * 0.45;
       ctx.beginPath();
       ctx.moveTo(-kLen * 0.5, 0);
       ctx.lineTo(-kLen * 0.95, -kLen * 0.28 + tailWiggle * 10);
@@ -1768,13 +1999,13 @@
 
       // Pectoral Fins
       if (showSecondary) {
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-        ctx.lineWidth = 1.2 * scale;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
+        ctx.lineWidth = Math.max(2.0, 2.5 * scale);
         ctx.beginPath();
         ctx.moveTo(kLen * 0.1, -kLen * 0.2);
-        ctx.lineTo(kLen * 0.32, -kLen * 0.55);
+        ctx.lineTo(kLen * 0.35, -kLen * 0.58);
         ctx.moveTo(kLen * 0.1, kLen * 0.2);
-        ctx.lineTo(kLen * 0.32, kLen * 0.55);
+        ctx.lineTo(kLen * 0.35, kLen * 0.58);
         ctx.stroke();
       }
 
@@ -1804,7 +2035,7 @@
       var c = rip.color;
       ctx.save();
       ctx.shadowColor = 'rgb(' + c.r + ',' + c.g + ',' + c.b + ')';
-      ctx.shadowBlur = 6;
+      ctx.shadowBlur = 8;
 
       if (rip.style === 'Firefly Swarm Burst') {
         var sparks = 8;
@@ -1815,7 +2046,7 @@
           var sy = rip.y + Math.sin(sAng) * sDist;
           ctx.fillStyle = 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + rip.alpha + ')';
           ctx.beginPath();
-          ctx.arc(sx, sy, Math.max(0.5, (1.8 * (1.0 - rip.age / rip.maxAge))), 0, Math.PI * 2);
+          ctx.arc(sx, sy, Math.max(2.4, (3.2 * (1.0 - rip.age / rip.maxAge))), 0, Math.PI * 2);
           ctx.fill();
         }
 
@@ -1831,7 +2062,7 @@
           ctx.rotate(pAng + rip.age * 0.1);
           ctx.fillStyle = 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + rip.alpha + ')';
           ctx.beginPath();
-          ctx.ellipse(0, 0, 4.0, 2.2, 0, 0, Math.PI * 2);
+          ctx.ellipse(0, 0, 5.5, 3.2, 0, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
         }
@@ -1843,15 +2074,15 @@
           var pfDist = rip.radius * 0.7;
           var pfx = rip.x + Math.cos(pfAng) * pfDist;
           var pfy = rip.y + Math.sin(pfAng) * pfDist;
-          ctx.fillStyle = 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + (rip.alpha * 0.7) + ')';
+          ctx.fillStyle = 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + (rip.alpha * 0.75) + ')';
           ctx.beginPath();
-          ctx.arc(pfx, pfy, Math.max(0.5, 2.5 * (1.0 - rip.age / rip.maxAge)), 0, Math.PI * 2);
+          ctx.arc(pfx, pfy, Math.max(2.4, 3.5 * (1.0 - rip.age / rip.maxAge)), 0, Math.PI * 2);
           ctx.fill();
         }
 
       } else if (rip.style === 'Lightning Strike') {
         ctx.strokeStyle = 'rgba(255, 255, 255, ' + rip.alpha + ')';
-        ctx.lineWidth = 2.2;
+        ctx.lineWidth = 3.0;
         ctx.beginPath();
         ctx.moveTo(rip.x, 0);
         var curLx = rip.x;
@@ -1872,7 +2103,7 @@
           var dpy = rip.y + Math.sin(dpAng) * dpDist;
           ctx.fillStyle = 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + rip.alpha + ')';
           ctx.beginPath();
-          ctx.arc(dpx, dpy, Math.max(0.5, 2.2 * (1.0 - rip.age / rip.maxAge)), 0, Math.PI * 2);
+          ctx.arc(dpx, dpy, Math.max(2.4, 3.2 * (1.0 - rip.age / rip.maxAge)), 0, Math.PI * 2);
           ctx.fill();
         }
 
@@ -1885,7 +2116,7 @@
           var lfy = rip.y + Math.sin(lfAng) * lfDist;
           ctx.fillStyle = 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + rip.alpha + ')';
           ctx.beginPath();
-          ctx.arc(lfx, lfy, Math.max(0.5, 2.8 * (1.0 - rip.age / rip.maxAge)), 0, Math.PI * 2);
+          ctx.arc(lfx, lfy, Math.max(2.6, 3.8 * (1.0 - rip.age / rip.maxAge)), 0, Math.PI * 2);
           ctx.fill();
         }
 
@@ -1898,17 +2129,17 @@
           var shy = rip.y + Math.sin(shAng) * shDist;
           ctx.fillStyle = 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + rip.alpha + ')';
           ctx.beginPath();
-          ctx.moveTo(shx, shy - 4);
-          ctx.lineTo(shx + 3, shy);
-          ctx.lineTo(shx, shy + 4);
-          ctx.lineTo(shx - 3, shy);
+          ctx.moveTo(shx, shy - 6);
+          ctx.lineTo(shx + 4, shy);
+          ctx.lineTo(shx, shy + 6);
+          ctx.lineTo(shx - 4, shy);
           ctx.closePath();
           ctx.fill();
         }
 
       } else {
         // Water Ripple
-        ctx.lineWidth = 2.0;
+        ctx.lineWidth = 2.8;
         ctx.strokeStyle = 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + rip.alpha + ')';
         ctx.beginPath();
         ctx.ellipse(rip.x, rip.y, rip.radius, rip.radius * 0.45, 0, 0, Math.PI * 2);
