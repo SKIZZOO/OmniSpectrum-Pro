@@ -42,11 +42,19 @@ Build-ZipPackage -ZipName "Sine Wave Studio.zip" -FilesToInclude @(
     "g:\AntiGraivty\Playground\Shareable_Packs\Instructiuni Instalare.txt"
 )
 
+Build-ZipPackage -ZipName "Nature Studio.zip" -FilesToInclude @(
+    "g:\AntiGraivty\Playground\Nature Studio.html",
+    "g:\AntiGraivty\Playground\Nature Studio.png",
+    "g:\AntiGraivty\Playground\Shareable_Packs\Instructiuni Instalare.txt"
+)
+
 Build-ZipPackage -ZipName "SignalRGB_Studio_Effects_Pack.zip" -FilesToInclude @(
     "g:\AntiGraivty\Playground\SynthWave Studio.html",
     "g:\AntiGraivty\Playground\SynthWave Studio.png",
     "g:\AntiGraivty\Playground\Sine Wave Studio.html",
     "g:\AntiGraivty\Playground\Sine Wave Studio.png",
+    "g:\AntiGraivty\Playground\Nature Studio.html",
+    "g:\AntiGraivty\Playground\Nature Studio.png",
     "g:\AntiGraivty\Playground\Aetheria Ambient Studio.html",
     "g:\AntiGraivty\Playground\Aetheria Ambient Studio.png",
     "g:\AntiGraivty\Playground\Shareable_Packs\Instructiuni Instalare.txt"
