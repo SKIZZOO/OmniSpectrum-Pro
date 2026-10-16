@@ -10,6 +10,8 @@
   <!-- ================================================================= -->
   <meta property="themePreset" label="Nature Biome Preset" type="combobox" values="Aurora Borealis (Northern Lights),Bioluminescent Abyssal Deep,Enchanted Firefly Grove,Sakura Blossom Drift,Amazonian Rainforest Canopy,Autumn Twilight and Falling Leaves,Volcanic Caldera and Magma Fissures,Tropical Monsoon and Water Ripples,Celestial Desert Dunes,Mystic Fungi and Spore Cloud,Crystal Geode Cavern,Zen Koi Pond and Water Lilies" default="Aurora Borealis (Northern Lights)" tooltip="Select from 12 distinct flagship organic nature engines, each with procedural atmospheric physics and zero visual overlap" />
   <meta property="modeStyle" label="Aesthetic Rendering Style" type="combobox" values="Style A - Organic Flow (Balanced),Style B - High Energy Monsoon (Intense),Style C - Deep Midnight Wilderness (Minimalist OLED)" default="Style A - Organic Flow (Balanced)" tooltip="Style A offers fluid natural organic motion; Style B elevates particle intensity and storm dynamics; Style C delivers deep minimalist contrast for OLED and keyboard keycaps" />
+  <meta property="keyboardFit" label="Keyboard Matrix Coverage" type="combobox" values="Full Matrix Blanket (Balanced),Full Matrix Intense (High Contrast),Center Focused Horizon" default="Full Matrix Blanket (Balanced)" tooltip="Calibrates vertical wave and particle distribution so lighting perfectly blankets all keyboard key rows without dead zones" />
+  <meta property="ledGlowBoost" label="LED Key Radiance Boost" type="number" min="50" max="200" default="125" tooltip="Amplifies radiant glow and core brightness of particles, beams, and wave crests so mechanical keyboard switches pop with intense color" />
 
   <!-- ================================================================= -->
   <!-- 2. NATURE COLOR PALETTE AND LIGHTING                              -->
@@ -59,6 +61,7 @@
   <!-- 6. ATMOSPHERIC CANOPY AND SKY                                     -->
   <!-- ================================================================= -->
   <meta property="starFieldOn" label="Celestial Stars and Constellations" type="boolean" default="1" tooltip="Renders twinkling celestial stars in the upper sky above the horizon (Aurora, Desert, Forest biomes)" />
+  <meta property="beamSpread" label="Vertical Curtain Beam Spread" type="number" min="50" max="200" default="100" tooltip="Controls the thickness and reach of vertical shimmering auroral pillars and god rays across keyboard key columns" />
   <meta property="windStrength" label="Wind Current Sway" type="number" min="10" max="100" default="50" tooltip="Adjusts the lateral wind drift of falling leaves, sakura petals, spores, and swaying rainforest lianas" />
 
   <!-- ================================================================= -->
@@ -127,9 +130,9 @@
   for (var s = 0; s < MAX_STARS; s++) {
     stars.push({
       x: Math.random() * width,
-      y: Math.random() * (height * 0.6),
-      r: 0.5 + Math.random() * 1.3,
-      twinkle: 0.6 + Math.random() * 2.2,
+      y: Math.random() * (height * 0.75),
+      r: 1.2 + Math.random() * 2.0,
+      twinkle: 0.8 + Math.random() * 2.2,
       phase: Math.random() * Math.PI * 2
     });
   }
@@ -140,9 +143,9 @@
     fireflies.push({
       x: Math.random() * width,
       y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.4,
-      vy: (Math.random() - 0.5) * 0.35,
-      r: 1.2 + Math.random() * 1.6,
+      vx: (Math.random() - 0.5) * 0.5,
+      vy: (Math.random() - 0.5) * 0.45,
+      r: 1.8 + Math.random() * 2.2,
       phase: Math.random() * Math.PI * 2,
       pulseSpeed: 1.2 + Math.random() * 1.8
     });
@@ -154,9 +157,9 @@
     leaves.push({
       x: Math.random() * width,
       y: Math.random() * height,
-      vx: 0.3 + Math.random() * 0.6,
-      vy: 0.4 + Math.random() * 0.8,
-      size: 3.0 + Math.random() * 3.5,
+      vx: 0.35 + Math.random() * 0.7,
+      vy: 0.4 + Math.random() * 0.85,
+      size: 3.5 + Math.random() * 4.0,
       rot: Math.random() * Math.PI * 2,
       rotSpeed: (Math.random() - 0.5) * 0.08,
       flutterPhase: Math.random() * Math.PI * 2
@@ -168,11 +171,11 @@
   for (var sp = 0; sp < MAX_SPORES; sp++) {
     spores.push({
       x: Math.random() * width,
-      y: height * 0.5 + Math.random() * (height * 0.5),
-      vx: (Math.random() - 0.5) * 0.3,
-      vy: -0.2 - Math.random() * 0.6,
-      r: 0.8 + Math.random() * 1.6,
-      alpha: 0.3 + Math.random() * 0.7,
+      y: height * 0.3 + Math.random() * (height * 0.7),
+      vx: (Math.random() - 0.5) * 0.35,
+      vy: -0.25 - Math.random() * 0.65,
+      r: 1.2 + Math.random() * 2.0,
+      alpha: 0.4 + Math.random() * 0.6,
       phase: Math.random() * Math.PI * 2
     });
   }
@@ -182,10 +185,10 @@
   for (var cn = 0; cn < MAX_CINDERS; cn++) {
     cinders.push({
       x: Math.random() * width,
-      y: height * 0.4 + Math.random() * (height * 0.6),
+      y: height * 0.3 + Math.random() * (height * 0.7),
       vx: (Math.random() - 0.5) * 0.5,
       vy: -0.5 - Math.random() * 1.2,
-      r: 0.8 + Math.random() * 1.8,
+      r: 1.2 + Math.random() * 2.2,
       life: Math.random()
     });
   }
@@ -836,132 +839,187 @@
 
   // 1. AURORA BOREALIS (NORTHERN LIGHTS)
   function renderAuroraBorealisEngine(ctx, time, getColor, density, scale, showSecondary, bass, mid, isKick, isHighEnergy, isWilderness) {
-    var numRibbons = Math.floor((isHighEnergy ? 5 : 4) * density) + 1;
+    var kFit = window.keyboardFit || 'Full Matrix Blanket (Balanced)';
+    var isIntense = (kFit.indexOf('Intense') !== -1) || isHighEnergy;
+    var glowBoost = ((window.ledGlowBoost !== undefined ? Number(window.ledGlowBoost) : 125) / 100.0);
+    var bSpread = ((window.beamSpread !== undefined ? Number(window.beamSpread) : 100) / 100.0);
+
     var aEmerald = getColor(0.05);
     var aCyan = getColor(0.40);
     var aViolet = getColor(0.80);
 
-    // Twinkling Arctic Stars in Sky
+    // Jewel-Like Twinkling Arctic Stars across Keyboard Matrix
     if (showSecondary && window.starFieldOn !== false && window.starFieldOn !== 0 && window.starFieldOn !== '0') {
-      for (var s = 0; s < MAX_STARS; s++) {
-        var star = stars[s];
-        var sAlpha = (0.25 + 0.65 * Math.sin(time * star.twinkle + star.phase)) * (isWilderness ? 0.6 : 1.0);
-        ctx.fillStyle = 'rgba(255, 255, 255, ' + sAlpha.toFixed(2) + ')';
+      var starCount = Math.min(MAX_STARS, Math.floor(MAX_STARS * density));
+      for (var s = 0; s < starCount; s++) {
+        var star = stars[s % MAX_STARS];
+        var sAlpha = (0.35 + 0.65 * Math.sin(time * star.twinkle + star.phase)) * (isWilderness ? 0.6 : 1.0);
+        var sRad = (star.r + (isKick ? 1.5 : 0)) * scale * glowBoost;
+
+        var sGrad = ctx.createRadialGradient(star.x, star.y, 0, star.x, star.y, Math.max(1, sRad * 3.5));
+        sGrad.addColorStop(0, 'rgba(255, 255, 255, ' + sAlpha.toFixed(2) + ')');
+        sGrad.addColorStop(0.4, 'rgba(' + aCyan.r + ',' + aCyan.g + ',' + aCyan.b + ',' + (sAlpha * 0.45).toFixed(2) + ')');
+        sGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = sGrad;
         ctx.beginPath();
-        ctx.arc(star.x, star.y, star.r * scale, 0, Math.PI * 2);
+        ctx.arc(star.x, star.y, sRad * 3.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, Math.max(0.8, sRad * 0.6), 0, Math.PI * 2);
         ctx.fill();
       }
     }
 
-    // Shimmering Aurora Ribbon Curtains
+    // Shimmering Vertical Auroral Light Pillars (Curtains of Light across Key Columns)
+    if (showSecondary) {
+      var numPillars = Math.floor((isIntense ? 14 : 10) * density);
+      var pWidth = (14 + bass * 10 + mid * 6) * scale * bSpread;
+      for (var p = 0; p < numPillars; p++) {
+        var pX = (p / numPillars) * width + Math.sin(time * 0.7 + p * 1.6) * (20 * scale);
+        var pCol = (p % 2 === 0) ? aCyan : aEmerald;
+        var pAlpha = Math.min(0.85, (0.22 + Math.sin(time * 2.0 + p * 2.2) * 0.40 + mid * 0.30 + (isKick ? 0.25 : 0)) * (isWilderness ? 0.6 : glowBoost));
+
+        var pGrad = ctx.createLinearGradient(pX - pWidth * 0.5, 0, pX + pWidth * 0.5, 0);
+        pGrad.addColorStop(0, 'rgba(' + pCol.r + ',' + pCol.g + ',' + pCol.b + ',0)');
+        pGrad.addColorStop(0.5, 'rgba(' + pCol.r + ',' + pCol.g + ',' + pCol.b + ',' + pAlpha.toFixed(3) + ')');
+        pGrad.addColorStop(1, 'rgba(' + pCol.r + ',' + pCol.g + ',' + pCol.b + ',0)');
+
+        ctx.fillStyle = pGrad;
+        ctx.fillRect(pX - pWidth * 0.5, height * 0.08, pWidth, height * 0.84);
+      }
+    }
+
+    // Multi-Tier Auroral Curtains (Blanketing F-Row, Home Row, and Spacebar)
+    var numTiers = isIntense ? 5 : 4;
     ctx.save();
-    for (var r = 0; r < numRibbons; r++) {
-      var rY = height * 0.22 + r * 16 * scale;
-      var rCol = (r % 2 === 0) ? aEmerald : (r % 3 === 1 ? aCyan : aViolet);
-      var rAmp = (22 + r * 6 + bass * 25 + (isKick ? 15 : 0)) * scale;
-      var rFreq = (0.015 + r * 0.003) * density;
-      var rSpeed = 0.8 + r * 0.2;
+    for (var r = 0; r < numTiers; r++) {
+      var tierFrac = (r + 0.5) / numTiers;
+      var rY = height * (0.16 + tierFrac * 0.65);
+      var rCol = (r % 3 === 0) ? aEmerald : (r % 3 === 1 ? aCyan : aViolet);
+      var rAmp = (20 + r * 5 + bass * 22 + mid * 10 + (isKick ? 18 : 0)) * scale;
+      var rFreq = (0.012 + r * 0.003) * density;
+      var rSpeed = 0.7 + r * 0.25;
 
       ctx.beginPath();
       ctx.moveTo(0, rY);
-      for (var x = 0; x <= width; x += 6) {
-        var wave = Math.sin(x * rFreq + time * rSpeed + r) * rAmp + Math.cos(x * 0.03 + time * 0.5) * (8 * scale);
+      for (var x = 0; x <= width; x += 5) {
+        var wave = Math.sin(x * rFreq + time * rSpeed + r * 1.8) * rAmp + Math.cos(x * 0.025 - time * 0.4) * (8 * scale);
         ctx.lineTo(x, rY + wave);
       }
       ctx.lineTo(width, height);
       ctx.lineTo(0, height);
       ctx.closePath();
 
-      var rGrad = ctx.createLinearGradient(0, rY - rAmp, 0, rY + rAmp * 1.8);
-      var rAlpha = isWilderness ? 0.45 : (0.65 + bass * 0.25);
+      var rGrad = ctx.createLinearGradient(0, rY - rAmp, 0, rY + rAmp * 1.6);
+      var peakAlpha = Math.min(0.95, (isWilderness ? 0.50 : (0.75 + bass * 0.20 + mid * 0.15)) * glowBoost);
       rGrad.addColorStop(0, 'rgba(' + rCol.r + ',' + rCol.g + ',' + rCol.b + ',0)');
-      rGrad.addColorStop(0.35, 'rgba(' + rCol.r + ',' + rCol.g + ',' + rCol.b + ',' + rAlpha.toFixed(3) + ')');
+      rGrad.addColorStop(0.3, 'rgba(' + rCol.r + ',' + rCol.g + ',' + rCol.b + ',' + peakAlpha.toFixed(3) + ')');
+      rGrad.addColorStop(0.7, 'rgba(' + rCol.r + ',' + rCol.g + ',' + rCol.b + ',' + (peakAlpha * 0.45).toFixed(3) + ')');
       rGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
 
       ctx.fillStyle = rGrad;
       ctx.shadowColor = 'rgb(' + rCol.r + ',' + rCol.g + ',' + rCol.b + ')';
       ctx.shadowBlur = (isWilderness ? 3 : 8) + bass * 10;
       ctx.fill();
+
+      // Brilliant Luminous Wave Crest Outline for Keycap Sparkle
+      ctx.strokeStyle = 'rgba(255, 255, 255, ' + Math.min(0.9, 0.4 + bass * 0.4).toFixed(2) + ')';
+      ctx.lineWidth = Math.max(1.0, 1.8 * scale);
+      ctx.beginPath();
+      for (var x2 = 0; x2 <= width; x2 += 5) {
+        var w2 = Math.sin(x2 * rFreq + time * rSpeed + r * 1.8) * rAmp + Math.cos(x2 * 0.025 - time * 0.4) * (8 * scale);
+        if (x2 === 0) ctx.moveTo(x2, rY + w2);
+        else ctx.lineTo(x2, rY + w2);
+      }
+      ctx.stroke();
     }
 
-    // Vertical Shimmering Light Striations
-    if (showSecondary) {
-      ctx.lineWidth = (1.2 + bass * 1.5) * scale;
-      for (var st = 0; st < 8; st++) {
-        var stX = (st / 8) * width + Math.sin(time * 0.8 + st) * 20;
-        var stAlpha = Math.min(0.65, 0.20 + Math.sin(time * 1.6 + st * 2) * 0.35 + mid * 0.25);
-        ctx.strokeStyle = 'rgba(' + aCyan.r + ',' + aCyan.g + ',' + aCyan.b + ',' + stAlpha.toFixed(3) + ')';
-        ctx.beginPath();
-        ctx.moveTo(stX, height * 0.1);
-        ctx.lineTo(stX + Math.sin(time + st) * 12, height * 0.65);
-        ctx.stroke();
-      }
+    // Sub-Bass Auroral Corona Surge on Kick
+    if (isKick || bass > 0.5) {
+      var cRadius = ((time * 40) % (width * 0.6) + bass * 30) * scale;
+      var cAlpha = Math.max(0, 1.0 - cRadius / (width * 0.6));
+      ctx.strokeStyle = 'rgba(' + aCyan.r + ',' + aCyan.g + ',' + aCyan.b + ',' + (cAlpha * 0.8 * glowBoost).toFixed(3) + ')';
+      ctx.lineWidth = 3.5 * scale;
+      ctx.beginPath();
+      ctx.arc(width * 0.5, height * 0.5, cRadius, 0, Math.PI * 2);
+      ctx.stroke();
     }
     ctx.restore();
   }
 
   // 2. BIOLUMINESCENT ABYSSAL DEEP
   function renderBioluminescentAbyssalEngine(ctx, time, getColor, density, scale, showSecondary, bass, mid, isKick, isHighEnergy, isWilderness) {
+    var glowBoost = ((window.ledGlowBoost !== undefined ? Number(window.ledGlowBoost) : 125) / 100.0);
     var jCyan = getColor(0.1);
     var jBlue = getColor(0.5);
     var jViolet = getColor(0.85);
 
     var cx = width * 0.5;
-    var cy = height * 0.52;
+    var cy = height * 0.50;
 
-    // Drifting Microscopic Bioluminescent Plankton Bubbles
+    // Drifting Bioluminescent Plankton Bubbles with Glowing Halos
     if (showSecondary) {
       for (var sp = 0; sp < MAX_SPORES; sp++) {
         var bub = spores[sp];
         bub.y += bub.vy * frameDt * 60.0 * (isHighEnergy ? 1.3 : 1.0);
-        bub.x += bub.vx * frameDt * 60.0;
+        bub.x += bub.vx * frameDt * 60.0 + Math.sin(time * 1.5 + sp) * 0.3;
         if (bub.y < 0) { bub.y = height + 5; bub.x = Math.random() * width; }
 
-        var bAlpha = Math.min(0.85, bub.alpha * (0.6 + bass * 0.4 + mid * 0.2));
+        var bAlpha = Math.min(0.95, (bub.alpha * (0.65 + bass * 0.4 + mid * 0.25)) * glowBoost);
+        var bRad = (bub.r + bass * 1.2) * scale * glowBoost;
+
         ctx.fillStyle = 'rgba(' + jCyan.r + ',' + jCyan.g + ',' + jCyan.b + ',' + bAlpha.toFixed(3) + ')';
         ctx.beginPath();
-        ctx.arc(bub.x, bub.y, bub.r * scale, 0, Math.PI * 2);
+        ctx.arc(bub.x, bub.y, bRad * 2.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(bub.x, bub.y, Math.max(0.6, bRad * 0.5), 0, Math.PI * 2);
         ctx.fill();
       }
     }
 
-    // Floating Translucent Jellyfish Bells
+    // Translucent Jellyfish Floating across Top and Middle Key Rows
     var numJelly = Math.floor((isHighEnergy ? 4 : 3) * density) + 1;
     ctx.save();
     for (var j = 0; j < numJelly; j++) {
       var jOffset = j * (width / (numJelly + 1));
       var jx = jOffset + width * 0.15 + Math.sin(time * 0.6 + j * 2) * (20 * scale);
-      var jy = cy + Math.cos(time * 0.8 + j) * (25 * scale);
+      var jy = height * (0.22 + (j % 2) * 0.28) + Math.cos(time * 0.8 + j) * (18 * scale);
       var jPulse = Math.sin(time * 2.2 + j * 1.5) * 0.5 + 0.5;
-      var jR = (22 + jPulse * 8 + bass * 16 + (isKick ? 12 : 0)) * scale;
+      var jR = (24 + jPulse * 9 + bass * 18 + mid * 6 + (isKick ? 14 : 0)) * scale;
 
       // Jellyfish Translucent Bell Umbrella
       var bGrad = ctx.createRadialGradient(jx, jy, 0, jx, jy, Math.max(1, jR));
       var col = (j % 2 === 0) ? jCyan : jViolet;
-      bGrad.addColorStop(0, 'rgba(' + col.r + ',' + col.g + ',' + col.b + ',0.85)');
-      bGrad.addColorStop(0.6, 'rgba(' + jBlue.r + ',' + jBlue.g + ',' + jBlue.b + ',0.45)');
+      bGrad.addColorStop(0, 'rgba(' + col.r + ',' + col.g + ',' + col.b + ',0.92)');
+      bGrad.addColorStop(0.6, 'rgba(' + jBlue.r + ',' + jBlue.g + ',' + jBlue.b + ',0.55)');
       bGrad.addColorStop(1, 'rgba(' + col.r + ',' + col.g + ',' + col.b + ',0)');
 
       ctx.fillStyle = bGrad;
       ctx.shadowColor = 'rgb(' + col.r + ',' + col.g + ',' + col.b + ')';
-      ctx.shadowBlur = (isWilderness ? 3 : 7) + bass * 8;
+      ctx.shadowBlur = (isWilderness ? 3 : 8) + bass * 10;
       ctx.beginPath();
       ctx.arc(jx, jy, Math.max(2, jR), Math.PI, 0, false);
       ctx.fill();
 
-      // Trailing Bioluminescent Tentacle Filaments
-      var tentacles = 5;
-      ctx.lineWidth = (1.2 + bass * 0.8) * scale;
+      // Trailing Bioluminescent Tentacles extending down through spacebar rows
+      var tentacles = 6;
+      ctx.lineWidth = (1.6 + bass * 1.0) * scale;
       for (var t = 0; t < tentacles; t++) {
         var tx = jx - jR * 0.6 + (t / (tentacles - 1)) * (jR * 1.2);
-        ctx.strokeStyle = 'rgba(' + col.r + ',' + col.g + ',' + col.b + ',0.65)';
+        ctx.strokeStyle = 'rgba(' + col.r + ',' + col.g + ',' + col.b + ',0.75)';
         ctx.beginPath();
         ctx.moveTo(tx, jy);
         var curY = jy;
-        for (var seg = 1; seg <= 4; seg++) {
-          var frac = seg / 4.0;
-          var sway = Math.sin(time * 2.0 + j + t + seg) * (8 * frac * scale);
-          curY = jy + (28 + bass * 18) * frac * scale;
+        var totalLen = (height * 0.42 + bass * 25) * scale;
+        for (var seg = 1; seg <= 5; seg++) {
+          var frac = seg / 5.0;
+          var sway = Math.sin(time * 2.0 + j + t + seg) * (12 * frac * scale);
+          curY = jy + totalLen * frac;
           ctx.lineTo(tx + sway, curY);
         }
         ctx.stroke();
@@ -969,17 +1027,17 @@
         // Glowing Bioluminescent Nodes along tentacles
         ctx.fillStyle = '#FFFFFF';
         ctx.beginPath();
-        ctx.arc(tx + sway, curY, (1.6 + bass * 1.5) * scale, 0, Math.PI * 2);
+        ctx.arc(tx + sway, curY, (2.0 + bass * 1.8) * scale, 0, Math.PI * 2);
         ctx.fill();
       }
     }
 
     // Concussive Bioluminescent Shockwave on Kick
     if (isKick || bass > 0.45) {
-      var shockR = ((time * 45) % 130 + bass * 30) * scale;
-      var sAlpha = Math.max(0, 1.0 - shockR / (130 * scale));
-      ctx.strokeStyle = 'rgba(' + jCyan.r + ',' + jCyan.g + ',' + jCyan.b + ',' + (sAlpha * 0.75).toFixed(3) + ')';
-      ctx.lineWidth = 2.8 * scale;
+      var shockR = ((time * 45) % (width * 0.55) + bass * 30) * scale;
+      var sAlpha = Math.max(0, 1.0 - shockR / (width * 0.55));
+      ctx.strokeStyle = 'rgba(' + jCyan.r + ',' + jCyan.g + ',' + jCyan.b + ',' + (sAlpha * 0.85 * glowBoost).toFixed(3) + ')';
+      ctx.lineWidth = 3.5 * scale;
       ctx.beginPath();
       ctx.arc(cx, cy, shockR, 0, Math.PI * 2);
       ctx.stroke();
@@ -989,31 +1047,39 @@
 
   // 3. ENCHANTED FIREFLY GROVE
   function renderFireflyGroveEngine(ctx, time, getColor, density, scale, showSecondary, bass, mid, isKick, isHighEnergy, isWilderness) {
+    var glowBoost = ((window.ledGlowBoost !== undefined ? Number(window.ledGlowBoost) : 125) / 100.0);
     var fGold = getColor(0.15);
     var fGreen = getColor(0.60);
     var fEmerald = getColor(0.90);
 
-    var numFireflies = Math.floor((isHighEnergy ? 28 : 20) * density);
+    var numFireflies = Math.floor((isHighEnergy ? 32 : 24) * density);
 
-    // Ancient Tree Canopy Branch Silhouettes
+    // Bioluminescent Forest Floor Carpet (Spacebar & Bottom Rows)
+    ctx.save();
+    var floorGrad = ctx.createLinearGradient(0, height * 0.70, 0, height);
+    var fFloorAlpha = (isWilderness ? 0.30 : 0.60) + bass * 0.25;
+    floorGrad.addColorStop(0, 'rgba(' + fEmerald.r + ',' + fEmerald.g + ',' + fEmerald.b + ',0)');
+    floorGrad.addColorStop(0.5, 'rgba(' + fGreen.r + ',' + fGreen.g + ',' + fGreen.b + ',' + fFloorAlpha.toFixed(3) + ')');
+    floorGrad.addColorStop(1, 'rgba(' + fGold.r + ',' + fGold.g + ',' + fGold.b + ',' + (fFloorAlpha * 0.7).toFixed(3) + ')');
+    ctx.fillStyle = floorGrad;
+    ctx.fillRect(0, height * 0.70, width, height * 0.30);
+
+    // Ancient Tree Canopy Silhouette at Top
     if (showSecondary) {
-      ctx.save();
-      ctx.fillStyle = 'rgba(4, 12, 6, ' + (isWilderness ? '0.85' : '0.65') + ')';
+      ctx.fillStyle = 'rgba(4, 14, 8, ' + (isWilderness ? '0.85' : '0.65') + ')';
       ctx.beginPath();
       ctx.moveTo(0, 0);
-      ctx.quadraticCurveTo(width * 0.25, height * 0.35, width * 0.5, 0);
-      ctx.quadraticCurveTo(width * 0.75, height * 0.30, width, 0);
+      ctx.quadraticCurveTo(width * 0.25, height * 0.32, width * 0.5, 0);
+      ctx.quadraticCurveTo(width * 0.75, height * 0.28, width, 0);
       ctx.lineTo(width, 0);
       ctx.lineTo(0, 0);
       ctx.fill();
-      ctx.restore();
     }
 
-    // Drifting Fireflies with Breathing Bioluminescent Glow
-    ctx.save();
+    // Drifting Fireflies with Radiant Breathing Bioluminescent Halos
     for (var f = 0; f < numFireflies; f++) {
       var fly = fireflies[f % MAX_FIREFLIES];
-      fly.x += fly.vx * frameDt * 60.0 * (1.0 + mid * 0.3);
+      fly.x += fly.vx * frameDt * 60.0 * (1.0 + mid * 0.35);
       fly.y += fly.vy * frameDt * 60.0;
       if (fly.x < 0) fly.x = width;
       if (fly.x > width) fly.x = 0;
@@ -1022,24 +1088,24 @@
 
       var glowPulse = Math.sin(time * fly.pulseSpeed + fly.phase) * 0.5 + 0.5;
       var fCol = (f % 2 === 0) ? fGold : fGreen;
-      var fAlpha = Math.min(1.0, 0.35 + glowPulse * 0.65 + bass * 0.35 + (isKick ? 0.3 : 0));
-      var fRad = (fly.r + glowPulse * 1.5 + bass * 2.5 + (isKick ? 2.0 : 0)) * scale;
+      var fAlpha = Math.min(1.0, (0.40 + glowPulse * 0.60 + bass * 0.35 + mid * 0.20 + (isKick ? 0.3 : 0)) * glowBoost);
+      var fRad = (fly.r + glowPulse * 1.8 + bass * 3.0 + (isKick ? 2.5 : 0)) * scale * glowBoost;
 
-      // Soft Glow Halo
-      var gGrad = ctx.createRadialGradient(fly.x, fly.y, 0, fly.x, fly.y, Math.max(1, fRad * 3.2));
+      // Expansive Soft Glow Halo for Physical Keyboard Keycaps
+      var gGrad = ctx.createRadialGradient(fly.x, fly.y, 0, fly.x, fly.y, Math.max(1, fRad * 4.0));
       gGrad.addColorStop(0, 'rgba(' + fCol.r + ',' + fCol.g + ',' + fCol.b + ',' + fAlpha.toFixed(3) + ')');
-      gGrad.addColorStop(0.5, 'rgba(' + fEmerald.r + ',' + fEmerald.g + ',' + fEmerald.b + ',' + (fAlpha * 0.3).toFixed(3) + ')');
+      gGrad.addColorStop(0.45, 'rgba(' + fEmerald.r + ',' + fEmerald.g + ',' + fEmerald.b + ',' + (fAlpha * 0.40).toFixed(3) + ')');
       gGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
 
       ctx.fillStyle = gGrad;
       ctx.beginPath();
-      ctx.arc(fly.x, fly.y, fRad * 3.2, 0, Math.PI * 2);
+      ctx.arc(fly.x, fly.y, fRad * 4.0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Sharp Core Spark
+      // Intense White Diamond Core Spark
       ctx.fillStyle = '#FFFFFF';
       ctx.beginPath();
-      ctx.arc(fly.x, fly.y, Math.max(0.6, fRad * 0.4), 0, Math.PI * 2);
+      ctx.arc(fly.x, fly.y, Math.max(0.8, fRad * 0.5), 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
@@ -1047,20 +1113,43 @@
 
   // 4. SAKURA BLOSSOM DRIFT (CHERRY BLOSSOM)
   function renderSakuraBlossomEngine(ctx, time, getColor, density, scale, showSecondary, bass, mid, isKick, isHighEnergy, isWilderness) {
+    var glowBoost = ((window.ledGlowBoost !== undefined ? Number(window.ledGlowBoost) : 125) / 100.0);
     var sPink = getColor(0.05);
     var sRose = getColor(0.40);
     var sWhite = getColor(0.85);
 
-    var numPetals = Math.floor((isHighEnergy ? 35 : 24) * density);
+    var numPetals = Math.floor((isHighEnergy ? 36 : 26) * density);
     var wind = ((window.windStrength !== undefined ? Number(window.windStrength) : 50) / 50.0);
 
     ctx.save();
     ctx.shadowColor = 'rgb(' + sRose.r + ',' + sRose.g + ',' + sRose.b + ')';
-    ctx.shadowBlur = (isWilderness ? 2 : 5) + bass * 6;
+    ctx.shadowBlur = (isWilderness ? 2 : 6) + bass * 8;
 
+    // Luminous Wind Current Ribbons across Keyboard Rows
+    if (showSecondary) {
+      for (var w = 0; w < 4; w++) {
+        var wY = height * (0.2 + w * 0.22);
+        var wAlpha = (0.15 + Math.sin(time * 1.5 + w) * 0.12 + mid * 0.15) * glowBoost;
+        var wGrad = ctx.createLinearGradient(0, wY, width, wY);
+        wGrad.addColorStop(0, 'rgba(' + sPink.r + ',' + sPink.g + ',' + sPink.b + ',0)');
+        wGrad.addColorStop(0.5, 'rgba(' + sWhite.r + ',' + sWhite.g + ',' + sWhite.b + ',' + wAlpha.toFixed(3) + ')');
+        wGrad.addColorStop(1, 'rgba(' + sRose.r + ',' + sRose.g + ',' + sRose.b + ',0)');
+
+        ctx.strokeStyle = wGrad;
+        ctx.lineWidth = (6 + bass * 6) * scale;
+        ctx.beginPath();
+        ctx.moveTo(0, wY);
+        for (var wx = 0; wx <= width; wx += 20) {
+          ctx.lineTo(wx, wY + Math.sin(wx * 0.02 + time * 2.0 + w) * (10 * scale));
+        }
+        ctx.stroke();
+      }
+    }
+
+    // Swirling Sakura Petals Tumbling Across Keys
     for (var p = 0; p < numPetals; p++) {
       var leaf = leaves[p % MAX_LEAVES];
-      leaf.x += (leaf.vx * wind + 0.3) * frameDt * 60.0;
+      leaf.x += (leaf.vx * wind + 0.4) * frameDt * 60.0;
       leaf.y += leaf.vy * frameDt * 60.0;
       leaf.rot += leaf.rotSpeed * frameDt * 60.0;
 
@@ -1068,20 +1157,31 @@
       if (leaf.y > height + 20) { leaf.y = -20; leaf.x = Math.random() * width; }
 
       var pCol = (p % 3 === 0) ? sWhite : (p % 3 === 1 ? sPink : sRose);
-      var pSize = (leaf.size + bass * 2.0 + (isKick ? 2.5 : 0)) * scale;
+      var pSize = (leaf.size * 1.1 + bass * 2.2 + mid * 1.2 + (isKick ? 3.0 : 0)) * scale * glowBoost;
 
       ctx.save();
       ctx.translate(leaf.x, leaf.y);
       ctx.rotate(leaf.rot + Math.sin(time * 2.0 + p) * (0.3 + mid * 0.15));
 
-      ctx.fillStyle = 'rgba(' + pCol.r + ',' + pCol.g + ',' + pCol.b + ',0.88)';
+      // Petal Glow Halo
+      var pGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, Math.max(1, pSize * 2.5));
+      pGrad.addColorStop(0, 'rgba(' + pCol.r + ',' + pCol.g + ',' + pCol.b + ',0.92)');
+      pGrad.addColorStop(0.5, 'rgba(' + sPink.r + ',' + sPink.g + ',' + sPink.b + ',0.40)');
+      pGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = pGrad;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, pSize * 1.8, pSize * 1.0, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Sharp Core Petal
+      ctx.fillStyle = 'rgba(' + pCol.r + ',' + pCol.g + ',' + pCol.b + ',0.95)';
       ctx.beginPath();
       ctx.ellipse(0, 0, pSize, pSize * 0.55, 0, 0, Math.PI * 2);
       ctx.fill();
 
       // Petal Central Vein Line
       if (showSecondary) {
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.strokeStyle = '#FFFFFF';
         ctx.lineWidth = 0.8;
         ctx.beginPath();
         ctx.moveTo(-pSize * 0.8, 0);
@@ -1091,12 +1191,12 @@
       ctx.restore();
     }
 
-    // Sakura Whirlwind Gust on Kick
+    // Sakura Whirlwind Vortex on Kick
     if (isKick) {
-      ctx.strokeStyle = 'rgba(' + sPink.r + ',' + sPink.g + ',' + sPink.b + ',0.65)';
-      ctx.lineWidth = 2.0 * scale;
+      ctx.strokeStyle = 'rgba(' + sPink.r + ',' + sPink.g + ',' + sPink.b + ',' + (0.75 * glowBoost).toFixed(2) + ')';
+      ctx.lineWidth = 2.8 * scale;
       ctx.beginPath();
-      var vortexR = (25 + bass * 35) * scale;
+      var vortexR = (30 + bass * 40) * scale;
       ctx.arc(width * 0.5, height * 0.5, vortexR, 0, Math.PI * 2);
       ctx.stroke();
     }
@@ -1105,63 +1205,71 @@
 
   // 5. AMAZONIAN RAINFOREST CANOPY
   function renderRainforestCanopyEngine(ctx, time, getColor, density, scale, showSecondary, bass, mid, isKick, isHighEnergy, isWilderness) {
+    var glowBoost = ((window.ledGlowBoost !== undefined ? Number(window.ledGlowBoost) : 125) / 100.0);
     var rEmerald = getColor(0.05);
     var rGreen = getColor(0.45);
     var rGold = getColor(0.85);
 
-    var numVines = Math.floor((isHighEnergy ? 8 : 6) * density) + 2;
+    var numVines = Math.floor((isHighEnergy ? 9 : 7) * density) + 2;
     var wind = ((window.windStrength !== undefined ? Number(window.windStrength) : 50) / 50.0);
 
-    // Warm Canopy God Rays Filtering from Top
+    // Rainforest Floor Undergrowth (Spacebar & Bottom Rows)
+    ctx.save();
+    var floorGrad = ctx.createLinearGradient(0, height * 0.72, 0, height);
+    var fAlpha = (isWilderness ? 0.35 : 0.65) + bass * 0.25;
+    floorGrad.addColorStop(0, 'rgba(' + rEmerald.r + ',' + rEmerald.g + ',' + rEmerald.b + ',0)');
+    floorGrad.addColorStop(0.5, 'rgba(' + rGreen.r + ',' + rGreen.g + ',' + rGreen.b + ',' + fAlpha.toFixed(3) + ')');
+    floorGrad.addColorStop(1, 'rgba(' + rGold.r + ',' + rGold.g + ',' + rGold.b + ',' + (fAlpha * 0.8).toFixed(3) + ')');
+    ctx.fillStyle = floorGrad;
+    ctx.fillRect(0, height * 0.72, width, height * 0.28);
+
+    // Warm Canopy God Rays Filtering Diagonally
     if (showSecondary) {
-      ctx.save();
       for (var gr = 0; gr < 4; gr++) {
         var grX = (gr / 3) * width;
-        var rGrad = ctx.createLinearGradient(grX, 0, grX + 30, height);
-        var grAlpha = Math.min(0.35, (0.12 + Math.sin(time * 0.8 + gr) * 0.10 + mid * 0.15) * (isWilderness ? 0.5 : 1.0));
+        var rGrad = ctx.createLinearGradient(grX, 0, grX + 35, height);
+        var grAlpha = Math.min(0.45, (0.15 + Math.sin(time * 0.8 + gr) * 0.12 + mid * 0.18) * (isWilderness ? 0.5 : glowBoost));
         rGrad.addColorStop(0, 'rgba(' + rGold.r + ',' + rGold.g + ',' + rGold.b + ',' + grAlpha.toFixed(3) + ')');
         rGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
         ctx.fillStyle = rGrad;
         ctx.beginPath();
-        ctx.moveTo(grX - 15, 0);
-        ctx.lineTo(grX + 45, height);
-        ctx.lineTo(grX + 85, height);
-        ctx.lineTo(grX + 15, 0);
+        ctx.moveTo(grX - 20, 0);
+        ctx.lineTo(grX + 50, height);
+        ctx.lineTo(grX + 95, height);
+        ctx.lineTo(grX + 25, 0);
         ctx.fill();
       }
-      ctx.restore();
     }
 
-    // Hanging Rainforest Lianas & Vines
-    ctx.save();
-    ctx.lineWidth = (2.2 + bass * 1.5) * scale;
+    // Hanging Rainforest Lianas & Vines Draping through All Key Rows
+    ctx.lineWidth = (2.6 + bass * 2.0) * scale;
     ctx.lineCap = 'round';
     for (var v = 0; v < numVines; v++) {
       var vx = (v / (numVines - 1)) * width;
-      var vLen = (height * 0.55 + Math.sin(v * 2.3) * (height * 0.25) + bass * 20 + (isKick ? 15 : 0)) * scale;
+      var vLen = (height * 0.65 + Math.sin(v * 2.3) * (height * 0.25) + bass * 25 + (isKick ? 20 : 0)) * scale;
       var vCol = (v % 2 === 0) ? rEmerald : rGreen;
 
-      ctx.strokeStyle = 'rgba(' + vCol.r + ',' + vCol.g + ',' + vCol.b + ',0.85)';
+      ctx.strokeStyle = 'rgba(' + vCol.r + ',' + vCol.g + ',' + vCol.b + ',0.92)';
       ctx.shadowColor = 'rgb(' + vCol.r + ',' + vCol.g + ',' + vCol.b + ')';
-      ctx.shadowBlur = (isWilderness ? 2 : 5) + bass * 6;
+      ctx.shadowBlur = (isWilderness ? 2 : 6) + bass * 8;
 
       ctx.beginPath();
       ctx.moveTo(vx, 0);
       var curX = vx;
       var curY = 0;
-      var segments = 6;
+      var segments = 7;
       for (var seg = 1; seg <= segments; seg++) {
         var frac = seg / segments;
-        var sway = Math.sin(time * 1.4 + v + seg * 0.5) * (14 * frac * wind * scale);
+        var sway = Math.sin(time * 1.4 + v + seg * 0.5) * (15 * frac * wind * scale);
         curX = vx + sway;
         curY = vLen * frac;
         ctx.lineTo(curX, curY);
 
-        // Hanging Dewdrop Light Beads
+        // Hanging Dewdrop Light Beads along vines
         if (showSecondary && seg % 2 === 0) {
           ctx.fillStyle = '#FFFFFF';
           ctx.beginPath();
-          ctx.arc(curX, curY, (1.8 + bass * 1.6) * scale, 0, Math.PI * 2);
+          ctx.arc(curX, curY, (2.2 + bass * 2.0) * scale, 0, Math.PI * 2);
           ctx.fill();
         }
       }
@@ -1172,28 +1280,44 @@
 
   // 6. AUTUMN TWILIGHT & FALLING LEAVES
   function renderAutumnLeavesEngine(ctx, time, getColor, density, scale, showSecondary, bass, mid, isKick, isHighEnergy, isWilderness) {
+    var glowBoost = ((window.ledGlowBoost !== undefined ? Number(window.ledGlowBoost) : 125) / 100.0);
     var aOrange = getColor(0.05);
     var aCrimson = getColor(0.40);
     var aGold = getColor(0.85);
 
-    // Warm Twilight Horizon Gradient
+    // Warm Atmospheric Full-Dusk Gradient across Keyboard
     ctx.save();
-    var hGrad = ctx.createLinearGradient(0, height * 0.5, 0, height);
-    var hAlpha = (isWilderness ? 0.35 : 0.55) + bass * 0.25;
-    hGrad.addColorStop(0, 'rgba(' + aOrange.r + ',' + aOrange.g + ',' + aOrange.b + ',' + hAlpha.toFixed(3) + ')');
-    hGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    var hGrad = ctx.createLinearGradient(0, 0, 0, height);
+    var hAlpha = (isWilderness ? 0.40 : 0.65) + bass * 0.25;
+    hGrad.addColorStop(0, 'rgba(' + aCrimson.r + ',' + aCrimson.g + ',' + aCrimson.b + ',' + (hAlpha * 0.4).toFixed(3) + ')');
+    hGrad.addColorStop(0.5, 'rgba(' + aOrange.r + ',' + aOrange.g + ',' + aOrange.b + ',' + hAlpha.toFixed(3) + ')');
+    hGrad.addColorStop(1, 'rgba(' + aGold.r + ',' + aGold.g + ',' + aGold.b + ',' + (hAlpha * 0.8).toFixed(3) + ')');
     ctx.fillStyle = hGrad;
-    ctx.fillRect(0, height * 0.5, width, height * 0.5);
-    ctx.restore();
+    ctx.fillRect(0, 0, width, height);
+
+    // Swirling Golden Wind Currents
+    if (showSecondary) {
+      for (var w = 0; w < 3; w++) {
+        var wY = height * (0.25 + w * 0.25);
+        var wAlpha = (0.12 + Math.sin(time * 1.6 + w) * 0.10 + mid * 0.15) * glowBoost;
+        ctx.strokeStyle = 'rgba(255, 230, 160, ' + wAlpha.toFixed(3) + ')';
+        ctx.lineWidth = (4.0 + bass * 4.0) * scale;
+        ctx.beginPath();
+        ctx.moveTo(0, wY);
+        for (var wx = 0; wx <= width; wx += 25) {
+          ctx.lineTo(wx, wY + Math.sin(wx * 0.02 + time * 2.2 + w) * (12 * scale));
+        }
+        ctx.stroke();
+      }
+    }
 
     // Swirling Autumn Maple Leaves
-    var numLeaves = Math.floor((isHighEnergy ? 32 : 22) * density);
+    var numLeaves = Math.floor((isHighEnergy ? 35 : 25) * density);
     var wind = ((window.windStrength !== undefined ? Number(window.windStrength) : 50) / 50.0);
 
-    ctx.save();
     for (var l = 0; l < numLeaves; l++) {
       var leaf = leaves[l % MAX_LEAVES];
-      leaf.x += (leaf.vx * wind + 0.4) * frameDt * 60.0;
+      leaf.x += (leaf.vx * wind + 0.45) * frameDt * 60.0;
       leaf.y += leaf.vy * frameDt * 60.0;
       leaf.rot += leaf.rotSpeed * frameDt * 60.0;
 
@@ -1201,15 +1325,15 @@
       if (leaf.y > height + 20) { leaf.y = -20; leaf.x = Math.random() * width; }
 
       var lCol = (l % 3 === 0) ? aCrimson : (l % 3 === 1 ? aOrange : aGold);
-      var lSize = (leaf.size * 1.2 + bass * 2.5 + mid * 1.5 + (isKick ? 3.0 : 0)) * scale;
+      var lSize = (leaf.size * 1.3 + bass * 2.8 + mid * 1.6 + (isKick ? 3.5 : 0)) * scale * glowBoost;
 
       ctx.save();
       ctx.translate(leaf.x, leaf.y);
       ctx.rotate(leaf.rot + Math.sin(time * 2.2 + l) * (0.4 + mid * 0.25));
 
-      ctx.fillStyle = 'rgba(' + lCol.r + ',' + lCol.g + ',' + lCol.b + ',0.92)';
+      ctx.fillStyle = 'rgba(' + lCol.r + ',' + lCol.g + ',' + lCol.b + ',0.95)';
       ctx.shadowColor = 'rgb(' + lCol.r + ',' + lCol.g + ',' + lCol.b + ')';
-      ctx.shadowBlur = (isWilderness ? 2 : 5) + bass * 6;
+      ctx.shadowBlur = (isWilderness ? 2 : 6) + bass * 8;
 
       // 5-Point Maple Leaf Geometry
       ctx.beginPath();
@@ -1228,7 +1352,7 @@
 
       if (showSecondary) {
         ctx.strokeStyle = '#FFFFFF';
-        ctx.lineWidth = 0.8;
+        ctx.lineWidth = 1.0;
         ctx.beginPath();
         ctx.moveTo(0, -lSize * 0.8);
         ctx.lineTo(0, lSize * 0.8);
@@ -1241,64 +1365,74 @@
 
   // 7. VOLCANIC CALDERA & MAGMA FISSURES
   function renderVolcanicCalderaEngine(ctx, time, getColor, density, scale, showSecondary, bass, mid, isKick, isHighEnergy, isWilderness) {
+    var glowBoost = ((window.ledGlowBoost !== undefined ? Number(window.ledGlowBoost) : 125) / 100.0);
     var mFire = getColor(0.05);
     var mOrange = getColor(0.40);
     var mRed = getColor(0.85);
 
-    // Glowing Magma Fissure Lines along Bottom Crust
-    var fissures = Math.floor((isHighEnergy ? 6 : 4) * density) + 1;
+    // Glowing Magma Fissure Rivers Spanning Spacebar and Middle Rows
+    var fissures = Math.floor((isHighEnergy ? 7 : 5) * density) + 1;
     ctx.save();
-    ctx.lineWidth = (2.4 + bass * 3.5 + (isKick ? 3.0 : 0)) * scale;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.shadowColor = 'rgb(' + mFire.r + ',' + mFire.g + ',' + mFire.b + ')';
-    ctx.shadowBlur = (isWilderness ? 4 : 8) + bass * 12 + (isKick ? 15 : 0);
+    ctx.shadowBlur = (isWilderness ? 4 : 10) + bass * 14 + (isKick ? 18 : 0);
 
     for (var f = 0; f < fissures; f++) {
-      var startY = height * 0.65 + (f / fissures) * (height * 0.3);
-      ctx.strokeStyle = 'rgba(' + mFire.r + ',' + mFire.g + ',' + mFire.b + ',0.92)';
+      var startY = height * (0.45 + (f / fissures) * 0.48);
+      var fWidth = (3.0 + bass * 4.0 + (isKick ? 3.5 : 0)) * scale * glowBoost;
+      ctx.lineWidth = fWidth;
+      ctx.strokeStyle = 'rgba(' + mFire.r + ',' + mFire.g + ',' + mFire.b + ',0.95)';
       ctx.beginPath();
       ctx.moveTo(0, startY);
 
-      var steps = 8;
+      var steps = 10;
       for (var s = 1; s <= steps; s++) {
         var sx = (s / steps) * width;
-        var sy = startY + Math.sin(time * 1.5 + f + s) * (8 * scale) + (s % 2 === 0 ? 6 : -6);
+        var sy = startY + Math.sin(time * 1.5 + f + s) * (10 * scale) + (s % 2 === 0 ? 7 : -7);
         ctx.lineTo(sx, sy);
       }
       ctx.stroke();
 
+      // White-Hot Molten Fissure Core
       if (showSecondary) {
-        ctx.strokeStyle = 'rgba(255, 250, 180, 0.75)';
-        ctx.lineWidth = Math.max(0.6, 1.2 * scale);
+        ctx.strokeStyle = 'rgba(255, 252, 200, 0.90)';
+        ctx.lineWidth = Math.max(1.0, fWidth * 0.4);
         ctx.stroke();
       }
     }
 
     // Rising Fiery Volcanic Cinders & Smoke Embers
-    var numCinders = Math.floor((isHighEnergy ? 35 : 25) * density);
+    var numCinders = Math.floor((isHighEnergy ? 40 : 28) * density);
     for (var c = 0; c < numCinders; c++) {
       var cin = cinders[c % MAX_CINDERS];
       cin.y += cin.vy * frameDt * 60.0;
-      cin.x += cin.vx * frameDt * 60.0 + Math.sin(time * 2.0 + c) * (0.4 + mid * 0.4);
+      cin.x += cin.vx * frameDt * 60.0 + Math.sin(time * 2.0 + c) * (0.5 + mid * 0.45);
       if (cin.y < 0) { cin.y = height + 5; cin.x = Math.random() * width; }
 
       var cCol = (c % 2 === 0) ? mFire : mOrange;
-      var cAlpha = Math.min(1.0, 0.45 + bass * 0.4 + mid * 0.25 + (isKick ? 0.3 : 0));
+      var cAlpha = Math.min(1.0, (0.50 + bass * 0.40 + mid * 0.25 + (isKick ? 0.35 : 0)) * glowBoost);
+      var cRad = (cin.r + bass * 2.0 + mid * 1.0) * scale * glowBoost;
+
       ctx.fillStyle = 'rgba(' + cCol.r + ',' + cCol.g + ',' + cCol.b + ',' + cAlpha.toFixed(3) + ')';
       ctx.beginPath();
-      ctx.arc(cin.x, cin.y, (cin.r + bass * 1.8 + mid * 0.8) * scale, 0, Math.PI * 2);
+      ctx.arc(cin.x, cin.y, cRad * 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(cin.x, cin.y, Math.max(0.6, cRad * 0.5), 0, Math.PI * 2);
       ctx.fill();
     }
 
     // Magma Eruption Shockwave on Kick
     if (isKick || bass > 0.45) {
-      var erR = ((time * 40) % 120 + bass * 25) * scale;
-      var erAlpha = Math.max(0, 1.0 - erR / (120 * scale));
-      ctx.strokeStyle = 'rgba(' + mRed.r + ',' + mRed.g + ',' + mRed.b + ',' + (erAlpha * 0.8).toFixed(3) + ')';
-      ctx.lineWidth = 3.2 * scale;
+      var erR = ((time * 40) % (width * 0.55) + bass * 30) * scale;
+      var erAlpha = Math.max(0, 1.0 - erR / (width * 0.55));
+      ctx.strokeStyle = 'rgba(' + mRed.r + ',' + mRed.g + ',' + mRed.b + ',' + (erAlpha * 0.85 * glowBoost).toFixed(3) + ')';
+      ctx.lineWidth = 3.5 * scale;
       ctx.beginPath();
-      ctx.arc(width * 0.5, height * 0.7, erR, 0, Math.PI * 2);
+      ctx.arc(width * 0.5, height * 0.65, erR, 0, Math.PI * 2);
       ctx.stroke();
     }
     ctx.restore();
@@ -1306,106 +1440,125 @@
 
   // 8. TROPICAL MONSOON & WATER RIPPLES
   function renderTropicalMonsoonEngine(ctx, time, getColor, density, scale, showSecondary, bass, mid, isKick, isHighEnergy, isWilderness) {
+    var glowBoost = ((window.ledGlowBoost !== undefined ? Number(window.ledGlowBoost) : 125) / 100.0);
     var mCyan = getColor(0.05);
     var mBlue = getColor(0.40);
     var mWhite = getColor(0.85);
 
-    // Heavy Falling Raindrop Streaks
-    var rainCount = Math.floor((isHighEnergy ? 45 : 30) * density);
+    // Heavy Slashing Raindrop Streaks Across Full Canvas
+    var rainCount = Math.floor((isHighEnergy ? 50 : 35) * density);
     ctx.save();
-    ctx.strokeStyle = 'rgba(' + mCyan.r + ',' + mCyan.g + ',' + mCyan.b + ',0.65)';
+    ctx.strokeStyle = 'rgba(' + mCyan.r + ',' + mCyan.g + ',' + mCyan.b + ',0.75)';
     ctx.shadowColor = 'rgb(' + mCyan.r + ',' + mCyan.g + ',' + mCyan.b + ')';
-    ctx.shadowBlur = (isWilderness ? 2 : 5) + bass * 4;
-    ctx.lineWidth = (1.2 + bass * 1.0) * scale;
+    ctx.shadowBlur = (isWilderness ? 2 : 6) + bass * 6;
+    ctx.lineWidth = (1.6 + bass * 1.2) * scale * glowBoost;
 
-    var rLen = (14 + mid * 10 + (isKick ? 8 : 0)) * scale;
+    var rLen = (18 + mid * 12 + (isKick ? 12 : 0)) * scale;
     for (var r = 0; r < rainCount; r++) {
-      var rx = (r * 19.3 + time * 65) % width;
-      var ry = (r * 29.7 + time * 240) % height;
+      var rx = (r * 19.3 + time * 75) % width;
+      var ry = (r * 29.7 + time * 280) % height;
       ctx.beginPath();
       ctx.moveTo(rx, ry);
-      ctx.lineTo(rx - 3, ry + rLen);
+      ctx.lineTo(rx - 4, ry + rLen);
       ctx.stroke();
     }
 
-    // Concentric Lake Water Ripples on Bottom Surface
-    var numRipples = Math.floor((isHighEnergy ? 5 : 4) * density);
-    var waterY = height * 0.65;
-    for (var w = 0; w < numRipples; w++) {
-      var wx = (w / numRipples) * width + width * 0.12;
-      var wRad = ((time * 25 + w * 20) % 65 + bass * 15) * scale;
-      var wAlpha = Math.max(0, (1.0 - wRad / (65 * scale)) * (0.65 + bass * 0.35));
+    // Multi-Tier Concentric Lake Water Ripples (Blanketing Upper, Middle, and Spacebar Tiers)
+    var numTiers = isHighEnergy ? 6 : 4;
+    for (var w = 0; w < numTiers; w++) {
+      var wx = (w / numTiers) * width + width * 0.12;
+      var wy = height * (0.28 + (w % 3) * 0.28);
+      var wRad = ((time * 28 + w * 22) % 75 + bass * 20) * scale * glowBoost;
+      var wAlpha = Math.max(0, (1.0 - wRad / (75 * scale * glowBoost)) * (0.75 + bass * 0.35));
 
       ctx.strokeStyle = 'rgba(' + mWhite.r + ',' + mWhite.g + ',' + mWhite.b + ',' + wAlpha.toFixed(3) + ')';
-      ctx.lineWidth = 1.4 * scale;
+      ctx.lineWidth = 1.8 * scale;
       ctx.beginPath();
-      ctx.ellipse(wx, waterY + (w % 2 === 0 ? 15 : -10), wRad, wRad * 0.35, 0, 0, Math.PI * 2);
+      ctx.ellipse(wx, wy, wRad, wRad * 0.35, 0, 0, Math.PI * 2);
       ctx.stroke();
 
       if (showSecondary) {
-        var splashR = (3 + mid * 3) * scale;
-        ctx.fillStyle = 'rgba(' + mWhite.r + ',' + mWhite.g + ',' + mWhite.b + ',0.75)';
+        var splashR = (4 + mid * 4) * scale;
+        ctx.fillStyle = 'rgba(' + mWhite.r + ',' + mWhite.g + ',' + mWhite.b + ',0.85)';
         ctx.beginPath();
-        ctx.arc(wx + Math.sin(time * 5.0 + w) * 8, waterY + (w % 2 === 0 ? 15 : -10) - 3, Math.max(1, splashR * 0.5), 0, Math.PI * 2);
+        ctx.arc(wx + Math.sin(time * 5.0 + w) * 10, wy - 3, Math.max(1, splashR * 0.6), 0, Math.PI * 2);
         ctx.fill();
       }
     }
 
+    // Ambient Lightning Illumination on Kick
     if (isKick) {
-      ctx.fillStyle = 'rgba(' + mWhite.r + ',' + mWhite.g + ',' + mWhite.b + ',0.15)';
-      ctx.fillRect(0, waterY - 5, width, height - waterY + 5);
+      ctx.fillStyle = 'rgba(' + mWhite.r + ',' + mWhite.g + ',' + mWhite.b + ',' + (0.25 * glowBoost).toFixed(2) + ')';
+      ctx.fillRect(0, 0, width, height);
     }
     ctx.restore();
   }
 
   // 9. CELESTIAL DESERT DUNES
   function renderCelestialDesertEngine(ctx, time, getColor, density, scale, showSecondary, bass, mid, isKick, isHighEnergy, isWilderness) {
+    var glowBoost = ((window.ledGlowBoost !== undefined ? Number(window.ledGlowBoost) : 125) / 100.0);
     var dGold = getColor(0.05);
     var dSand = getColor(0.40);
     var dViolet = getColor(0.85);
 
-    // Clear Galactic Starfield Sky
+    // Radiant Cosmic Starfield
     if (showSecondary && window.starFieldOn !== false && window.starFieldOn !== 0 && window.starFieldOn !== '0') {
       var numStars = Math.min(MAX_STARS, Math.floor(MAX_STARS * density));
       for (var s = 0; s < numStars; s++) {
         var star = stars[s % MAX_STARS];
-        var sAlpha = (0.3 + 0.7 * Math.sin(time * star.twinkle + star.phase)) * (isWilderness ? 0.6 : 1.0);
+        var sAlpha = (0.35 + 0.65 * Math.sin(time * star.twinkle + star.phase)) * (isWilderness ? 0.6 : 1.0);
+        var sRad = (star.r + (isKick ? 1.2 : 0)) * scale * glowBoost;
+
         ctx.fillStyle = 'rgba(' + dViolet.r + ',' + dViolet.g + ',' + dViolet.b + ',' + sAlpha.toFixed(2) + ')';
         ctx.beginPath();
-        ctx.arc(star.x, star.y * 0.7, star.r * scale, 0, Math.PI * 2);
+        ctx.arc(star.x, star.y * 0.75, sRad * 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(star.x, star.y * 0.75, Math.max(0.7, sRad * 0.5), 0, Math.PI * 2);
         ctx.fill();
       }
     }
 
-    // Sweeping Curved Desert Sand Dunes
-    var dunes = isHighEnergy ? 4 : 3;
+    // Sweeping Multi-Tier Desert Sand Dunes Across Keyboard
+    var dunes = isHighEnergy ? 5 : 4;
     ctx.save();
     for (var d = 0; d < dunes; d++) {
-      var dY = height * 0.50 + d * 22 * scale;
+      var dY = height * (0.35 + d * 0.15 * scale);
       var dCol = (d === 0) ? dViolet : (d === 1 ? dSand : dGold);
-      ctx.fillStyle = 'rgba(' + dCol.r + ',' + dCol.g + ',' + dCol.b + ',0.9)';
+      ctx.fillStyle = 'rgba(' + dCol.r + ',' + dCol.g + ',' + dCol.b + ',0.92)';
       ctx.shadowColor = 'rgb(' + dCol.r + ',' + dCol.g + ',' + dCol.b + ')';
-      ctx.shadowBlur = (isWilderness ? 2 : 5) + bass * 6;
+      ctx.shadowBlur = (isWilderness ? 2 : 6) + bass * 8;
 
       ctx.beginPath();
       ctx.moveTo(0, dY);
-      ctx.quadraticCurveTo(width * 0.35, dY - (25 + bass * 15 + mid * 10) * scale, width * 0.7, dY + 10 * scale);
-      ctx.quadraticCurveTo(width * 0.85, dY + 20 * scale, width, dY);
+      ctx.quadraticCurveTo(width * 0.35, dY - (28 + bass * 16 + mid * 12) * scale, width * 0.7, dY + 12 * scale);
+      ctx.quadraticCurveTo(width * 0.85, dY + 22 * scale, width, dY);
       ctx.lineTo(width, height);
       ctx.lineTo(0, height);
       ctx.closePath();
       ctx.fill();
+
+      // Glowing Golden Crest Rim Line
+      ctx.strokeStyle = 'rgba(255, 240, 180, ' + (0.55 + bass * 0.35).toFixed(2) + ')';
+      ctx.lineWidth = 1.4 * scale;
+      ctx.beginPath();
+      ctx.moveTo(0, dY);
+      ctx.quadraticCurveTo(width * 0.35, dY - (28 + bass * 16 + mid * 12) * scale, width * 0.7, dY + 12 * scale);
+      ctx.quadraticCurveTo(width * 0.85, dY + 22 * scale, width, dY);
+      ctx.stroke();
     }
 
-    // Periodic Shooting Star Streak
-    var shootCycle = (time * 0.4) % 4.0;
-    if (shootCycle < 0.6 || isKick) {
-      var shootX = (shootCycle / 0.6) * width;
-      var shootY = (shootCycle / 0.6) * (height * 0.45);
+    // Shooting Star Streaks Across Top Rows
+    var shootCycle = (time * 0.45) % 4.0;
+    if (shootCycle < 0.65 || isKick) {
+      var shootX = (shootCycle / 0.65) * width;
+      var shootY = (shootCycle / 0.65) * (height * 0.48);
       ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = (1.6 + mid * 0.8) * scale;
+      ctx.lineWidth = (2.2 + mid * 1.0) * scale * glowBoost;
       ctx.beginPath();
-      ctx.moveTo(shootX - 25 * scale, shootY - 15 * scale);
+      ctx.moveTo(shootX - 30 * scale, shootY - 18 * scale);
       ctx.lineTo(shootX, shootY);
       ctx.stroke();
     }
@@ -1414,60 +1567,77 @@
 
   // 10. MYSTIC FUNGI & SPORE CLOUD
   function renderMysticFungiEngine(ctx, time, getColor, density, scale, showSecondary, bass, mid, isKick, isHighEnergy, isWilderness) {
+    var glowBoost = ((window.ledGlowBoost !== undefined ? Number(window.ledGlowBoost) : 125) / 100.0);
     var fMagenta = getColor(0.05);
     var fCyan = getColor(0.40);
     var fViolet = getColor(0.85);
 
-    // Glowing Forest Floor Mushroom Caps
-    var numMushrooms = Math.floor((isHighEnergy ? 6 : 4) * density) + 1;
-    var floorY = height * 0.78;
-
+    // Glowing Forest Floor Mycelium Roots (Bottom Spacebar Rows)
+    var floorY = height * 0.75;
     ctx.save();
+    var mGrad = ctx.createLinearGradient(0, floorY, 0, height);
+    mGrad.addColorStop(0, 'rgba(' + fViolet.r + ',' + fViolet.g + ',' + fViolet.b + ',0)');
+    mGrad.addColorStop(0.5, 'rgba(' + fMagenta.r + ',' + fMagenta.g + ',' + fMagenta.b + ',0.45)');
+    mGrad.addColorStop(1, 'rgba(' + fCyan.r + ',' + fCyan.g + ',' + fCyan.b + ',0.65)');
+    ctx.fillStyle = mGrad;
+    ctx.fillRect(0, floorY, width, height - floorY);
+
+    // Diverse Glowing Mushroom Clusters Spanning Middle and Bottom Keys
+    var numMushrooms = Math.floor((isHighEnergy ? 7 : 5) * density) + 1;
     for (var m = 0; m < numMushrooms; m++) {
       var mx = (m / numMushrooms) * width + width * 0.08;
-      var mR = (16 + (m % 3) * 6 + bass * 14 + (isKick ? 10 : 0)) * scale;
+      var mR = (18 + (m % 3) * 7 + bass * 16 + (isKick ? 12 : 0)) * scale * glowBoost;
       var mCol = (m % 2 === 0) ? fMagenta : fCyan;
+      var mY = floorY - (m % 2 === 0 ? 0 : 15 * scale);
 
-      // Stem
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
-      ctx.fillRect(mx - 2.5 * scale, floorY - mR, 5 * scale, mR);
+      // Mushroom Stem
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.fillRect(mx - 3 * scale, mY - mR, 6 * scale, mR);
 
-      // Glowing Dome Cap
-      var capGrad = ctx.createRadialGradient(mx, floorY - mR, 0, mx, floorY - mR, Math.max(1, mR));
+      // Glowing Dome Cap with Radial Gradient
+      var capGrad = ctx.createRadialGradient(mx, mY - mR, 0, mx, mY - mR, Math.max(1, mR));
       capGrad.addColorStop(0, '#FFFFFF');
       capGrad.addColorStop(0.5, 'rgb(' + mCol.r + ',' + mCol.g + ',' + mCol.b + ')');
       capGrad.addColorStop(1, 'rgba(' + fViolet.r + ',' + fViolet.g + ',' + fViolet.b + ',0)');
 
       ctx.fillStyle = capGrad;
       ctx.shadowColor = 'rgb(' + mCol.r + ',' + mCol.g + ',' + mCol.b + ')';
-      ctx.shadowBlur = (isWilderness ? 4 : 8) + bass * 10;
+      ctx.shadowBlur = (isWilderness ? 4 : 10) + bass * 12;
       ctx.beginPath();
-      ctx.arc(mx, floorY - mR, Math.max(2, mR), Math.PI, 0, false);
+      ctx.arc(mx, mY - mR, Math.max(2, mR), Math.PI, 0, false);
       ctx.fill();
 
+      // Bioluminescent Cap Spots & Gills
       if (showSecondary) {
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.fillStyle = '#FFFFFF';
         ctx.beginPath();
-        ctx.arc(mx - mR * 0.35, floorY - mR * 1.15, 1.8 * scale, 0, Math.PI * 2);
-        ctx.arc(mx + mR * 0.35, floorY - mR * 1.15, 1.8 * scale, 0, Math.PI * 2);
-        ctx.arc(mx, floorY - mR * 1.4, 2.0 * scale, 0, Math.PI * 2);
+        ctx.arc(mx - mR * 0.35, mY - mR * 1.15, 2.2 * scale, 0, Math.PI * 2);
+        ctx.arc(mx + mR * 0.35, mY - mR * 1.15, 2.2 * scale, 0, Math.PI * 2);
+        ctx.arc(mx, mY - mR * 1.4, 2.5 * scale, 0, Math.PI * 2);
         ctx.fill();
       }
     }
 
-    // Swirling Rising Bioluminescent Spore Clouds
-    var numSpores = Math.floor((isHighEnergy ? 40 : 28) * density);
+    // Swirling Rising Bioluminescent Spore Clouds Across All Keys
+    var numSpores = Math.floor((isHighEnergy ? 45 : 32) * density);
     for (var s = 0; s < numSpores; s++) {
       var sp = spores[s % MAX_SPORES];
       sp.y += sp.vy * frameDt * 60.0;
-      sp.x += sp.vx * frameDt * 60.0 + Math.sin(time * 1.8 + s) * (0.5 + mid * 0.4);
-      if (sp.y < 0) { sp.y = floorY; sp.x = Math.random() * width; }
+      sp.x += sp.vx * frameDt * 60.0 + Math.sin(time * 1.8 + s) * (0.6 + mid * 0.5);
+      if (sp.y < 0) { sp.y = height + 5; sp.x = Math.random() * width; }
 
       var sCol = (s % 2 === 0) ? fCyan : fMagenta;
-      var sAlpha = Math.min(0.9, sp.alpha * (0.6 + bass * 0.4 + mid * 0.25));
+      var sAlpha = Math.min(0.95, (sp.alpha * (0.65 + bass * 0.4 + mid * 0.25)) * glowBoost);
+      var sRad = (sp.r + bass * 1.8) * scale * glowBoost;
+
       ctx.fillStyle = 'rgba(' + sCol.r + ',' + sCol.g + ',' + sCol.b + ',' + sAlpha.toFixed(3) + ')';
       ctx.beginPath();
-      ctx.arc(sp.x, sp.y, (sp.r + bass * 1.5) * scale, 0, Math.PI * 2);
+      ctx.arc(sp.x, sp.y, sRad * 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, Math.max(0.6, sRad * 0.5), 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
@@ -1475,116 +1645,136 @@
 
   // 11. CRYSTAL GEODE CAVERN
   function renderCrystalGeodeEngine(ctx, time, getColor, density, scale, showSecondary, bass, mid, isKick, isHighEnergy, isWilderness) {
+    var glowBoost = ((window.ledGlowBoost !== undefined ? Number(window.ledGlowBoost) : 125) / 100.0);
     var cAmethyst = getColor(0.05);
     var cEmerald = getColor(0.40);
     var cWhite = getColor(0.85);
 
-    var numCrystals = Math.floor((isHighEnergy ? 10 : 8) * density) + 2;
+    var numCrystals = Math.floor((isHighEnergy ? 12 : 9) * density) + 2;
     var cx = width * 0.5;
     var cy = height * 0.5;
 
     ctx.save();
     ctx.shadowColor = 'rgb(' + cEmerald.r + ',' + cEmerald.g + ',' + cEmerald.b + ')';
-    ctx.shadowBlur = (isWilderness ? 3 : 7) + bass * 8;
+    ctx.shadowBlur = (isWilderness ? 3 : 8) + bass * 10;
 
     for (var c = 0; c < numCrystals; c++) {
       var ang = (c / numCrystals) * Math.PI * 2 + time * 0.15;
-      var cLen = (35 + (c % 3) * 12 + bass * 25 + mid * 12 + (isKick ? 15 : 0)) * scale;
+      var cLen = (40 + (c % 3) * 14 + bass * 28 + mid * 14 + (isKick ? 18 : 0)) * scale * glowBoost;
       var cCol = (c % 2 === 0) ? cAmethyst : cEmerald;
 
-      var x1 = cx + Math.cos(ang) * (height * 0.45);
-      var y1 = cy + Math.sin(ang) * (height * 0.45);
+      var x1 = cx + Math.cos(ang) * (height * 0.48);
+      var y1 = cy + Math.sin(ang) * (height * 0.48);
       var tipX = x1 - Math.cos(ang) * cLen;
       var tipY = y1 - Math.sin(ang) * cLen;
 
       // Hexagonal Crystal Facet Point
-      ctx.fillStyle = 'rgba(' + cCol.r + ',' + cCol.g + ',' + cCol.b + ',0.85)';
+      ctx.fillStyle = 'rgba(' + cCol.r + ',' + cCol.g + ',' + cCol.b + ',0.90)';
       ctx.beginPath();
-      ctx.moveTo(x1 - Math.sin(ang) * 6 * scale, y1 + Math.cos(ang) * 6 * scale);
+      ctx.moveTo(x1 - Math.sin(ang) * 8 * scale, y1 + Math.cos(ang) * 8 * scale);
       ctx.lineTo(tipX, tipY);
-      ctx.lineTo(x1 + Math.sin(ang) * 6 * scale, y1 - Math.cos(ang) * 6 * scale);
+      ctx.lineTo(x1 + Math.sin(ang) * 8 * scale, y1 - Math.cos(ang) * 8 * scale);
       ctx.closePath();
       ctx.fill();
 
-      // Specular Light Refraction Glint
+      // Specular Light Refraction Glint Flaring White-Hot
       if (showSecondary) {
-        var glint = Math.sin(time * 3.0 + c) * 0.5 + 0.5 + mid * 0.25;
-        ctx.fillStyle = 'rgba(255, 255, 255, ' + Math.min(1.0, glint * 0.8).toFixed(2) + ')';
+        var glint = Math.sin(time * 3.0 + c) * 0.5 + 0.5 + mid * 0.30;
+        ctx.fillStyle = 'rgba(255, 255, 255, ' + Math.min(1.0, glint * 0.95 * glowBoost).toFixed(2) + ')';
         ctx.beginPath();
-        ctx.arc(tipX, tipY, (2.0 + bass * 2.0) * scale, 0, Math.PI * 2);
+        ctx.arc(tipX, tipY, (2.5 + bass * 2.5) * scale * glowBoost, 0, Math.PI * 2);
         ctx.fill();
       }
+    }
+
+    // Prismatic Geode Shockwave on Kick
+    if (isKick) {
+      ctx.strokeStyle = 'rgba(' + cWhite.r + ',' + cWhite.g + ',' + cWhite.b + ',' + (0.8 * glowBoost).toFixed(2) + ')';
+      ctx.lineWidth = 3.0 * scale;
+      ctx.beginPath();
+      ctx.arc(cx, cy, (35 + bass * 45) * scale, 0, Math.PI * 2);
+      ctx.stroke();
     }
     ctx.restore();
   }
 
   // 12. ZEN KOI POND & WATER LILIES
   function renderZenKoiPondEngine(ctx, time, getColor, density, scale, showSecondary, bass, mid, isKick, isHighEnergy, isWilderness) {
+    var glowBoost = ((window.ledGlowBoost !== undefined ? Number(window.ledGlowBoost) : 125) / 100.0);
     var kOrange = getColor(0.05);
     var kWhite = getColor(0.40);
     var kGreen = getColor(0.85);
 
-    // Floating Circular Water Lily Pads
-    var numLilies = Math.floor((isHighEnergy ? 5 : 4) * density);
+    // Floating Circular Water Lily Pads Across Keys
+    var numLilies = Math.floor((isHighEnergy ? 6 : 5) * density);
     ctx.save();
     for (var l = 0; l < numLilies; l++) {
-      var lx = (l / numLilies) * width + width * 0.12;
-      var ly = (l % 2 === 0) ? height * 0.35 : height * 0.70;
-      var lR = (18 + l * 4 + mid * 8) * scale;
+      var lx = (l / numLilies) * width + width * 0.10;
+      var ly = (l % 2 === 0) ? height * 0.30 : height * 0.68;
+      var lR = (22 + l * 4 + mid * 10) * scale * glowBoost;
 
-      ctx.fillStyle = 'rgba(' + kGreen.r + ',' + kGreen.g + ',' + kGreen.b + ',0.82)';
+      ctx.fillStyle = 'rgba(' + kGreen.r + ',' + kGreen.g + ',' + kGreen.b + ',0.88)';
       ctx.shadowColor = 'rgb(' + kGreen.r + ',' + kGreen.g + ',' + kGreen.b + ')';
-      ctx.shadowBlur = (isWilderness ? 2 : 4) + bass * 4;
+      ctx.shadowBlur = (isWilderness ? 2 : 5) + bass * 6;
 
-      // Lily Pad with Triangular Cutout Slice
+      // Lily Pad with Slice Cutout
       ctx.beginPath();
       ctx.arc(lx, ly, Math.max(2, lR), 0.25, Math.PI * 2 - 0.25);
       ctx.lineTo(lx, ly);
       ctx.closePath();
       ctx.fill();
+
+      // Glowing Lotus Flower Bloom in Center
+      if (showSecondary) {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(lx, ly, (3.0 + mid * 2.0) * scale, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
     // Swimming Koi Fish with Sinusoidal Spine Dynamics
-    var numKoi = Math.floor((isHighEnergy ? 3 : 2) * density) + 1;
+    var numKoi = Math.floor((isHighEnergy ? 4 : 3) * density) + 1;
     for (var k = 0; k < numKoi; k++) {
-      var kTime = time * (0.8 + k * 0.2) + k * 3.0;
-      var kx = width * 0.5 + Math.sin(kTime) * (width * 0.35);
-      var ky = height * 0.5 + Math.cos(kTime * 1.4) * (height * 0.25);
+      var kTime = time * (0.8 + k * 0.2) + k * 2.5;
+      var kx = width * 0.5 + Math.sin(kTime) * (width * 0.38);
+      var ky = height * 0.5 + Math.cos(kTime * 1.4) * (height * 0.28);
       var kAngle = Math.atan2(Math.cos(kTime * 1.4) * -1.4, Math.cos(kTime));
 
       ctx.save();
       ctx.translate(kx, ky);
       ctx.rotate(kAngle);
 
-      var kLen = (24 + bass * 12 + (isKick ? 10 : 0)) * scale;
+      var kLen = (28 + bass * 14 + (isKick ? 12 : 0)) * scale * glowBoost;
       var kCol = (k % 2 === 0) ? kOrange : kWhite;
 
       // Koi Fish Body
-      ctx.fillStyle = 'rgba(' + kCol.r + ',' + kCol.g + ',' + kCol.b + ',0.95)';
+      ctx.fillStyle = 'rgba(' + kCol.r + ',' + kCol.g + ',' + kCol.b + ',0.96)';
       ctx.shadowColor = 'rgb(' + kCol.r + ',' + kCol.g + ',' + kCol.b + ')';
-      ctx.shadowBlur = (isWilderness ? 3 : 6) + bass * 8;
+      ctx.shadowBlur = (isWilderness ? 3 : 8) + bass * 10;
 
       ctx.beginPath();
-      ctx.ellipse(0, 0, kLen * 0.6, kLen * 0.22, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, kLen * 0.6, kLen * 0.24, 0, 0, Math.PI * 2);
       ctx.fill();
 
       // Flexible Waving Caudal Tail Fin
-      var tailWiggle = Math.sin(time * 5.0 + k) * 0.4;
+      var tailWiggle = Math.sin(time * 5.0 + k) * 0.45;
       ctx.beginPath();
       ctx.moveTo(-kLen * 0.5, 0);
-      ctx.lineTo(-kLen * 0.9, -kLen * 0.25 + tailWiggle * 8);
-      ctx.lineTo(-kLen * 0.9, kLen * 0.25 + tailWiggle * 8);
+      ctx.lineTo(-kLen * 0.95, -kLen * 0.28 + tailWiggle * 10);
+      ctx.lineTo(-kLen * 0.95, kLen * 0.28 + tailWiggle * 10);
       ctx.closePath();
       ctx.fill();
 
+      // Pectoral Fins
       if (showSecondary) {
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
-        ctx.lineWidth = 1.0 * scale;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.lineWidth = 1.2 * scale;
         ctx.beginPath();
         ctx.moveTo(kLen * 0.1, -kLen * 0.2);
-        ctx.lineTo(kLen * 0.3, -kLen * 0.5);
+        ctx.lineTo(kLen * 0.32, -kLen * 0.55);
         ctx.moveTo(kLen * 0.1, kLen * 0.2);
-        ctx.lineTo(kLen * 0.3, kLen * 0.5);
+        ctx.lineTo(kLen * 0.32, kLen * 0.55);
         ctx.stroke();
       }
 
