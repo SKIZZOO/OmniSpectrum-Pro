@@ -12,3 +12,8 @@ package-lock.json
 log_out.txt
 log_err.txt
 *.tmp
+
+# Local pre-install backups can contain user-customized effects.
+artifacts/deployment-backup-*/
+artifacts/retired-public/
+artifacts/retired-packages/

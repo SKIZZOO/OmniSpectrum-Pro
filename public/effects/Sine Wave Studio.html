@@ -1,0 +1,510 @@
+<head>
+  <title>Sine Wave Studio</title>
+  <meta description="Master studio edition of the iconic Sine Wave effect with smooth fading ribbon trails, rainbow gradient sweeps, keyboard tap ripples, and LED matrix pixelation." />
+  <meta publisher="Sine Wave Studio" />
+
+  <meta property="backgroundColor" label="Background Color" type="color" min="0" max="360" default="#000000" tooltip="Canvas background color (Pure black gives 100% OLED contrast on keyboard LEDs)" />
+  <meta property="waveColor" label="Wave Color" type="color" min="0" max="360" default="#EF0000" tooltip="Primary sine wave ribbon color" />
+  <meta property="masterBrightness" label="Master Brightness" type="number" min="20" max="100" default="85" tooltip="Overall LED brightness level (dim this if colors look too bright or washed out on your keyboard)" />
+  <meta property="colorSaturation" label="Color Saturation" type="number" min="50" max="150" default="120" tooltip="Enhances color purity and richness so the wave looks deep, punchy, and vibrant rather than pale or milky" />
+  <meta property="rainbow" label="Rainbow" type="boolean" default="0" tooltip="Enables dynamic flowing spectrum rainbow colors across the wave" />
+  <meta property="rainbowGranularity" label="Rainbow Granularity" type="number" min="1" max="50" default="50" tooltip="Rainbow smoothness and color transition steps (Rainbow must be enabled)" />
+
+  <meta property="waveThickness" label="Wave Thickness" type="number" min="1" max="60" default="28" tooltip="Width and thickness of the sinusoidal ribbon" />
+  <meta property="fadeRate" label="Fade Rate" type="number" min="1" max="10" default="6" tooltip="Governs trailing echo duration (1 = longest dreamy trails, 10 = crisp instant erase)" />
+  <meta property="amplitude" label="Amplitude" type="number" min="1" max="100" default="55" tooltip="Vertical height of wave peaks and troughs" />
+  <meta property="frequency" label="Frequency" type="number" min="1" max="100" default="45" tooltip="Wavelength frequency across the screen" />
+  <meta property="speed" label="Animation Speed" type="number" min="1" max="150" default="35" tooltip="Controls the horizontal wave flow and overall animation speed" />
+  <meta property="reverse" label="Reverse Direction" type="boolean" default="0" tooltip="Reverses wave travel from right-to-left to left-to-right" />
+
+  <meta property="colorCycleSpeedBackground" label="Color Cycle Speed - Background" type="number" min="0" max="100" default="0" tooltip="Color cycling velocity for background (0 to disable)" />
+  <meta property="colorCycleSpeedWave" label="Color Cycle Speed - Wave" type="number" min="0" max="100" default="0" tooltip="Color cycling velocity for wave (0 to disable)" />
+
+  <meta property="tapEnable" label="Interactive Keyboard Tap Ripples" type="boolean" default="1" tooltip="Generates expanding water ripples under your fingertips when typing on the keyboard" />
+  <meta property="tapStyle" label="Keyboard Tap Style" type="combobox" values="Water Ripple,Spider Web Blast,Bio-Electric Sparks,Concussive Shockwave,Laser Crossbeams" default="Water Ripple" tooltip="Visual effect style generated under your fingertips" />
+  <meta property="tapColor" label="Tap Ripple Color" type="color" min="0" max="360" default="#FFFFFF" tooltip="Color of keypress ripple waves" />
+  <meta property="tapSpeed" label="Tap Ripple Expansion Speed" type="number" min="10" max="100" default="50" tooltip="Velocity at which ripples expand outward across the keyboard" />
+  <meta property="tapDuration" label="Tap Ripple Lifespan" type="number" min="10" max="100" default="50" tooltip="How long tap ripples linger before fading completely" />
+
+  <meta property="audioReact" label="Audio Reactivity" type="boolean" default="1" tooltip="Wave amplitude, thickness, and ripples dance dynamically to music" />
+  <meta property="audioSens" label="Sound Sensitivity" type="number" min="5" max="100" default="50" tooltip="How strongly the wave reacts to music" />
+  <meta property="volumeBoost" label="Audio Volume Boost" type="number" min="1" max="25" default="6" tooltip="Amplifies low volume or quiet audio sources" />
+  <meta property="bassRipple" label="Bass Beat Water Ripples" type="boolean" default="1" tooltip="Bass drops trigger expanding water ripples on the wave" />
+
+  <meta property="glowBloom" label="Neon Glow Bloom" type="boolean" default="1" tooltip="Renders a soft glowing atmospheric aura around active visuals" />
+  <meta property="glowRadius" label="Glow Radius" type="number" min="2" max="25" default="5" tooltip="Spread radius of the neon glow bloom" />
+  <meta property="scanlines" label="Retro CRT Scanline Effect" type="boolean" default="0" tooltip="Applies authentic 80s arcade CRT monitor horizontal scanlines" />
+  <meta property="pixelRes" label="Pixel Resolution / LED Matrix" type="number" min="5" max="100" default="100" tooltip="Blends averaged 22 by 6 keyboard cells with smooth rendering. 10 is full matrix and 100 is smooth." />
+
+  <meta property="screenZoom" label="Screen Zoom Scale" type="number" min="25" max="300" default="100" tooltip="Zoom in or zoom out of the canvas (25% = wide field, 100% = normal, 300% = ultra close-up)" />
+  <meta property="screenPosX" label="Screen Shift Horizontal X" type="number" min="-150" max="150" default="0" tooltip="Pan entire visual left (negative) or right (positive)" />
+  <meta property="screenPosY" label="Screen Shift Vertical Y" type="number" min="-100" max="100" default="0" tooltip="Pan entire visual up (negative) or down (positive)" />
+  <meta property="screenStretchX" label="Screen Stretch Width X" type="number" min="25" max="250" default="100" tooltip="Stretch or compress visualizer width horizontally" />
+  <meta property="screenStretchY" label="Screen Stretch Height Y" type="number" min="25" max="250" default="100" tooltip="Stretch or compress visualizer height vertically" />
+  <meta property="screenRotation" label="Screen Tilt Rotation" type="number" min="-180" max="180" default="0" tooltip="Rotates entire visualizer (-180 to +180 degrees)" />
+  <meta property="screenMirrorH" label="Screen Horizontal Flip" type="boolean" default="0" tooltip="Flips the visualizer horizontally" />
+  <meta property="screenMirrorV" label="Screen Vertical Flip" type="boolean" default="0" tooltip="Flips the visualizer vertically" />
+</head>
+
+<body style="margin: 0; padding: 0; background: #000; overflow: hidden">
+  <canvas id="canvas" width="320" height="200"></canvas>
+</body>
+
+<script>
+  function boundedNumber(value, fallback, min, max) {
+    var number = value === undefined ? fallback : Number(value);
+    return Number.isFinite(number) ? Math.max(min, Math.min(max, number)) : fallback;
+  }
+  console.clear();
+
+  var canvas = document.getElementById('canvas');
+  var ctx = canvas ? canvas.getContext('2d') : null;
+  var canvasWidth = 320;
+  var canvasHeight = 200;
+
+  var pixelCanvas = document.createElement('canvas');
+  var pixelCtx = pixelCanvas.getContext('2d');
+
+  var FADE_VALUES = [0.025, 0.033, 0.05, 0.075, 0.1, 0.16, 0.25, 0.38, 0.55, 1.0];
+  var MAX_HUE = 360;
+  var MAX_FREQUENCY = 100;
+  var MAX_RAINBOW_GRANULARITY = 50;
+
+  var verticalShift = canvasHeight / 2;
+  var phaseShift = 0;
+  var backgroundColorCycleHue = 0;
+  var waveColorCycleHue = 0;
+
+  var isReady = false;
+  var lastTick = Date.now();
+  var bassSmoothed = 0;
+  var midSmoothed = 0;
+  var lastBassKick = 0;
+
+  // Cached Hex Parser
+  var _hexCache = {};
+  function hexToHSL(hexColor) {
+    if (!hexColor || typeof hexColor !== 'string' || hexColor.charCodeAt(0) !== 35) {
+      return { h: 0, s: 100, l: 50 };
+    }
+    var cached = _hexCache[hexColor];
+    if (cached) return cached;
+
+    var rPrime = parseInt(hexColor.substring(1, 3), 16) / 255;
+    var gPrime = parseInt(hexColor.substring(3, 5), 16) / 255;
+    var bPrime = parseInt(hexColor.substring(5, 7), 16) / 255;
+    var Cmax = Math.max(rPrime, gPrime, bPrime);
+    var Cmin = Math.min(rPrime, gPrime, bPrime);
+    var delta = Cmax - Cmin;
+
+    var h = 0, s = 0, l = (Cmax + Cmin) / 2;
+    if (delta !== 0) {
+      s = delta / (1 - Math.abs(2 * l - 1));
+      switch (Cmax) {
+        case rPrime: h = ((gPrime - bPrime) / delta) % 6; break;
+        case gPrime: h = ((bPrime - rPrime) / delta) + 2; break;
+        case bPrime: h = ((rPrime - gPrime) / delta) + 4; break;
+      }
+    }
+    h *= 60;
+    if (h < 0) h += 360;
+    s *= 100;
+    l *= 100;
+
+    cached = { h: h, s: s, l: l };
+    _hexCache[hexColor] = cached;
+    return cached;
+  }
+
+  // Pre-allocated Interactive Keyboard Tap Ripples Pool
+  var MAX_RIPPLES = 16;
+  var tapRipples = [];
+  for (var r = 0; r < MAX_RIPPLES; r++) {
+    tapRipples.push({
+      active: false,
+      x: 160,
+      y: 100,
+      radius: 0,
+      alpha: 1.0,
+      age: 0,
+      maxAge: 40
+    });
+  }
+
+  window.onCanvasTapped = function (x, y) {
+    if (window.tapEnable === false || window.tapEnable === 0) return;
+    spawnRipple(x, y);
+  };
+
+  window.addEventListener("keydown", function (e) {
+    var kx = 40 + Math.random() * (canvasWidth - 80);
+    var ky = 60 + Math.random() * (canvasHeight - 100);
+    spawnRipple(kx, ky);
+  });
+
+  window.addEventListener("pointerdown", function (e) {
+    if (!canvas) return;
+    var rect = canvas.getBoundingClientRect();
+    var x = ((e.clientX - rect.left) / rect.width) * canvasWidth;
+    var y = ((e.clientY - rect.top) / rect.height) * canvasHeight;
+    spawnRipple(x, y);
+  });
+
+  function spawnRipple(x, y) {
+    if (window.tapEnable === false || window.tapEnable === 0 || window.tapEnable === "0") return;
+    var slot = null;
+    for (var i = 0; i < MAX_RIPPLES; i++) {
+      if (!tapRipples[i].active) {
+        slot = tapRipples[i];
+        break;
+      }
+    }
+    if (!slot) slot = tapRipples[0];
+
+    var spd = (window.tapSpeed !== undefined ? Number(window.tapSpeed) : 50) / 16.0;
+    var dur = Math.max(15, Math.round((window.tapDuration !== undefined ? Number(window.tapDuration) : 50) * 0.9));
+
+    slot.active = true;
+    slot.x = x;
+    slot.y = y;
+    slot.radius = 2;
+    slot.speed = spd;
+    slot.alpha = 1.0;
+    slot.age = 0;
+    slot.maxAge = dur;
+    slot.style = window.tapStyle || 'Water Ripple';
+  }
+
+  function update() {
+    window.masterBrightness = boundedNumber(window.masterBrightness, 85, 20, 100);
+    window.colorSaturation = boundedNumber(window.colorSaturation, 120, 50, 150);
+    window.rainbowGranularity = boundedNumber(window.rainbowGranularity, 50, 1, 50);
+    window.waveThickness = boundedNumber(window.waveThickness, 28, 1, 60);
+    window.fadeRate = boundedNumber(window.fadeRate, 6, 1, 10);
+    window.amplitude = boundedNumber(window.amplitude, 55, 1, 100);
+    window.frequency = boundedNumber(window.frequency, 45, 1, 100);
+    window.speed = boundedNumber(window.speed, 35, 1, 150);
+    window.colorCycleSpeedBackground = boundedNumber(window.colorCycleSpeedBackground, 0, 0, 100);
+    window.colorCycleSpeedWave = boundedNumber(window.colorCycleSpeedWave, 0, 0, 100);
+    window.tapSpeed = boundedNumber(window.tapSpeed, 50, 10, 100);
+    window.tapDuration = boundedNumber(window.tapDuration, 50, 10, 100);
+    window.audioSens = boundedNumber(window.audioSens, 50, 5, 100);
+    window.volumeBoost = boundedNumber(window.volumeBoost, 6, 1, 25);
+    window.glowRadius = boundedNumber(window.glowRadius, 5, 2, 25);
+    window.pixelRes = boundedNumber(window.pixelRes, 100, 5, 100);
+    window.screenZoom = boundedNumber(window.screenZoom, 100, 25, 300);
+    window.screenPosX = boundedNumber(window.screenPosX, 0, -150, 150);
+    window.screenPosY = boundedNumber(window.screenPosY, 0, -100, 100);
+    window.screenStretchX = boundedNumber(window.screenStretchX, 100, 25, 250);
+    window.screenStretchY = boundedNumber(window.screenStretchY, 100, 25, 250);
+    window.screenRotation = boundedNumber(window.screenRotation, 0, -180, 180);
+    window.rainbow = window.rainbow === undefined ? 0 : Number(window.rainbow) ? 1 : 0;
+    window.reverse = window.reverse === undefined ? 0 : Number(window.reverse) ? 1 : 0;
+    window.tapEnable = window.tapEnable === undefined ? 1 : Number(window.tapEnable) ? 1 : 0;
+    window.audioReact = window.audioReact === undefined ? 1 : Number(window.audioReact) ? 1 : 0;
+    window.bassRipple = window.bassRipple === undefined ? 1 : Number(window.bassRipple) ? 1 : 0;
+    window.glowBloom = window.glowBloom === undefined ? 1 : Number(window.glowBloom) ? 1 : 0;
+    window.scanlines = window.scanlines === undefined ? 0 : Number(window.scanlines) ? 1 : 0;
+    window.screenMirrorH = window.screenMirrorH === undefined ? 0 : Number(window.screenMirrorH) ? 1 : 0;
+    window.screenMirrorV = window.screenMirrorV === undefined ? 0 : Number(window.screenMirrorV) ? 1 : 0;
+    window.requestAnimationFrame(update);
+    if (!ctx) {
+      canvas = document.getElementById('canvas');
+      if (canvas) ctx = canvas.getContext('2d');
+      if (!ctx) return;
+    }
+
+    var now = Date.now();
+    var dt = (now - lastTick) * 0.001;
+    lastTick = now;
+    if (dt > 0.1) dt = 0.1;
+
+    // Live Audio Ingestion (SignalRGB engine.audio + fallback)
+    var isAudio = (window.audioReact !== undefined) ? Boolean(Number(window.audioReact)) : true;
+    var rawFreqs = null;
+    var engineLevel = 0;
+
+    if (isAudio) {
+      if (typeof engine !== 'undefined' && engine.audio) {
+        if (engine.audio.freq) {
+          try {
+            rawFreqs = new Uint8Array(engine.audio.freq);
+          } catch (e) {
+            rawFreqs = engine.audio.freq;
+          }
+        }
+        if (typeof engine.audio.level === 'number') {
+          engineLevel = engine.audio.level;
+        }
+      } else if (typeof window.audioData !== 'undefined' && window.audioData.length) {
+        rawFreqs = window.audioData;
+      }
+    }
+
+    var boost = (window.volumeBoost !== undefined ? Number(window.volumeBoost) : 6) / 5.0;
+    var sensMul = ((window.audioSens !== undefined ? Number(window.audioSens) : 50) / 45.0) * boost;
+
+    var curBass = 0, curMid = 0;
+    var hasSignal = false;
+
+    if (rawFreqs && rawFreqs.length > 0) {
+      var len = rawFreqs.length;
+      var bCount = Math.min(10, len);
+      var bSum = 0;
+      for (var b = 0; b < bCount; b++) bSum += rawFreqs[b];
+      curBass = (bSum / bCount / 255.0) * sensMul;
+
+      var mStart = Math.min(10, len);
+      var mEnd = Math.min(45, len);
+      var mCount = Math.max(1, mEnd - mStart);
+      var mSum = 0;
+      for (var m = mStart; m < mEnd; m++) mSum += rawFreqs[m];
+      curMid = (mSum / mCount / 255.0) * sensMul;
+
+      if ((bSum + mSum) > 4 || engineLevel > 1) {
+        hasSignal = true;
+      }
+    }
+
+    if (engineLevel > 0) {
+      var normLvl = (engineLevel / 100.0) * sensMul;
+      if (normLvl > curBass * 0.4) {
+        curBass = Math.max(curBass, normLvl * 1.2);
+        curMid = Math.max(curMid, normLvl * 0.9);
+        hasSignal = true;
+      }
+    }
+
+    if (hasSignal) {
+      bassSmoothed += (curBass - bassSmoothed) * 0.38;
+      midSmoothed += (curMid - midSmoothed) * 0.30;
+    } else {
+      bassSmoothed += (0 - bassSmoothed) * 0.15;
+      midSmoothed += (0 - midSmoothed) * 0.15;
+    }
+
+    // Trigger ripple on bass kick
+    if (hasSignal && (window.bassRipple !== false && window.bassRipple !== 0)) {
+      if ((curBass > 0.42 || (curBass - bassSmoothed) > 0.14) && (now - lastBassKick > 220)) {
+        lastBassKick = now;
+        onCanvasTapped(canvasWidth * 0.5 + (Math.random() - 0.5) * 80, verticalShift + (Math.random() - 0.5) * 40);
+      }
+    }
+
+    var audioAmpBoost = bassSmoothed * 40 + midSmoothed * 25;
+    var audioThickBoost = bassSmoothed * 14;
+
+    // Parameters
+    var _bgHex = window.backgroundColor || '#000000';
+    var _wHex = window.waveColor || '#EF0000';
+    var masterB = (window.masterBrightness !== undefined ? Number(window.masterBrightness) : 85) / 100.0;
+    var masterS = (window.colorSaturation !== undefined ? Number(window.colorSaturation) : 120) / 100.0;
+    var _fadeIdx = Math.max(0, Math.min(9, (window.fadeRate !== undefined ? window.fadeRate : 6) - 1));
+    var _thick = (window.waveThickness !== undefined ? window.waveThickness : 28) + audioThickBoost;
+    var _amp = (window.amplitude !== undefined ? window.amplitude : 55) + audioAmpBoost;
+    var _freq = window.frequency !== undefined ? window.frequency : 45;
+    var _spd = (window.speed !== undefined ? window.speed : 35) * (1 + Math.min(1, bassSmoothed) * 0.18);
+    var _rev = window.reverse ? -1 : 1;
+    var _isRainbow = window.rainbow !== undefined ? Boolean(Number(window.rainbow)) : false;
+    var _rGran = window.rainbowGranularity !== undefined ? window.rainbowGranularity : 50;
+
+    // 1. Draw translucent fading background (creates the iconic silky trail echoes)
+    var hslBg = hexToHSL(_bgHex);
+    var bgHue = (hslBg.h + backgroundColorCycleHue) % MAX_HUE;
+    ctx.fillStyle = 'hsl(' + bgHue + ', ' + hslBg.s + '%, ' + hslBg.l + '%)';
+    ctx.globalAlpha = FADE_VALUES[_fadeIdx];
+    ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+    ctx.globalAlpha = 1.0;
+
+    // Screen Geometry Transforms
+    var zoom = (window.screenZoom !== undefined ? Number(window.screenZoom) : 100) / 100.0;
+    var posX = window.screenPosX !== undefined ? Number(window.screenPosX) : 0;
+    var posY = window.screenPosY !== undefined ? Number(window.screenPosY) : 0;
+    var stretchX = (window.screenStretchX !== undefined ? Number(window.screenStretchX) : 100) / 100.0;
+    var stretchY = (window.screenStretchY !== undefined ? Number(window.screenStretchY) : 100) / 100.0;
+    var rotation = ((window.screenRotation !== undefined ? Number(window.screenRotation) : 0) * Math.PI) / 180.0;
+    var flipH = window.screenMirrorH ? -1 : 1;
+    var flipV = window.screenMirrorV ? -1 : 1;
+
+    var cx = canvasWidth * 0.5;
+    var cy = canvasHeight * 0.5;
+
+    ctx.save();
+    ctx.translate(cx + posX, cy + posY);
+    if (rotation !== 0) ctx.rotate(rotation);
+    ctx.scale(zoom * stretchX * flipH, zoom * stretchY * flipV);
+    ctx.translate(-cx, -cy);
+
+    // 2. Draw thick sinusoidal wave ribbon
+    var hslWave = hexToHSL(_wHex);
+    var wHue = (hslWave.h + waveColorCycleHue) % MAX_HUE;
+    var wSat = Math.max(0, Math.min(100, hslWave.s * masterS));
+    var wLight = Math.max(0, Math.min(100, hslWave.l));
+
+    if (window.glowBloom) {
+      ctx.shadowBlur = (window.glowRadius !== undefined ? Number(window.glowRadius) : 5) + bassSmoothed * 4;
+      ctx.shadowColor = 'hsl(' + wHue + ', ' + wSat + '%, ' + wLight + '%)';
+    } else {
+      ctx.shadowBlur = 0;
+    }
+
+    var rainbowSegmentWidth = MAX_RAINBOW_GRANULARITY - _rGran + 1;
+    ctx.lineWidth = Math.max(2.5, _thick);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    ctx.beginPath();
+    var freqFactor = (MAX_FREQUENCY - _freq + 1);
+
+    for (var x = 0; x <= canvasWidth; x += 2) {
+      var y = _amp * Math.sin((x + phaseShift) / freqFactor) + verticalShift;
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+
+      if (_isRainbow && (x % rainbowSegmentWidth === 0)) {
+        var hueX = (((x - rainbowSegmentWidth) / canvasWidth) * MAX_HUE + waveColorCycleHue) % MAX_HUE;
+        ctx.strokeStyle = 'hsl(' + hueX + ', 100%, 50%)';
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+      }
+    }
+
+    if (_isRainbow) {
+      var lastHue = (((canvasWidth - (canvasWidth % rainbowSegmentWidth)) / canvasWidth) * MAX_HUE + waveColorCycleHue) % MAX_HUE;
+      ctx.strokeStyle = 'hsl(' + lastHue + ', 100%, 50%)';
+    } else {
+      ctx.strokeStyle = 'hsl(' + wHue + ', ' + wSat + '%, ' + wLight + '%)';
+    }
+    ctx.stroke();
+
+    // 3. Draw Keyboard Tap Ripples on Wave
+    if (window.tapEnable !== false && window.tapEnable !== 0) {
+      var tHex = window.tapColor || '#FFFFFF';
+      for (var rp = 0; rp < MAX_RIPPLES; rp++) {
+        var rip = tapRipples[rp];
+        if (!rip.active) continue;
+
+        rip.age += dt * 60;
+        rip.radius += (rip.speed || 3.0) * dt * 60;
+        rip.alpha = Math.max(0, 1.0 - rip.age / rip.maxAge);
+
+        if (rip.age >= rip.maxAge || rip.alpha <= 0.01) {
+          rip.active = false;
+          continue;
+        }
+
+        ctx.save();
+        ctx.strokeStyle = tHex;
+        ctx.fillStyle = tHex;
+        ctx.globalAlpha = rip.alpha * 0.85;
+        ctx.lineWidth = 2.5;
+
+        var st = rip.style || 'Water Ripple';
+        if (st === 'Concussive Shockwave') {
+          ctx.beginPath();
+          ctx.arc(rip.x, rip.y, rip.radius, 0, Math.PI * 2);
+          ctx.lineWidth = Math.max(2.5, 3.5 * rip.alpha);
+          ctx.stroke();
+        } else if (st === 'Laser Crossbeams') {
+          ctx.beginPath();
+          ctx.moveTo(rip.x - rip.radius * 2, rip.y);
+          ctx.lineTo(rip.x + rip.radius * 2, rip.y);
+          ctx.moveTo(rip.x, rip.y - rip.radius * 2);
+          ctx.lineTo(rip.x, rip.y + rip.radius * 2);
+          ctx.stroke();
+        } else if (st === 'Bio-Electric Sparks') {
+          for (var sp = 0; sp < 6; sp++) {
+            var ang = (sp / 6) * Math.PI * 2;
+            var sx = rip.x + Math.cos(ang) * rip.radius;
+            var sy = rip.y + Math.sin(ang) * rip.radius;
+            ctx.beginPath();
+            ctx.arc(sx, sy, 2.5 * rip.alpha, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (st === 'Spider Web Blast') {
+          for (var wb = 0; wb < 8; wb++) {
+            var wAng = (wb / 8) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.moveTo(rip.x, rip.y);
+            ctx.lineTo(rip.x + Math.cos(wAng) * rip.radius, rip.y + Math.sin(wAng) * rip.radius);
+            ctx.stroke();
+          }
+        } else {
+          // Water Ripple (expanding droplet rings)
+          for (var ring = 0; ring < 2; ring++) {
+            var curR = rip.radius - ring * 10;
+            if (curR > 0) {
+              ctx.beginPath();
+              ctx.arc(rip.x, rip.y, curR, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+          }
+        }
+        ctx.restore();
+      }
+    }
+
+    ctx.restore();
+
+    // RETRO CRT SCANLINES
+    if (window.scanlines) {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+      for (var sc = 0; sc < canvasHeight; sc += 3) {
+        ctx.fillRect(0, sc, canvasWidth, 1.2);
+      }
+    }
+
+    // Motion & color shifts (Smooth delta-time calibrated pacing)
+    phaseShift += (_rev * (_spd * 0.75) * dt) % canvasWidth;
+    if (window.colorCycleSpeedBackground) {
+      backgroundColorCycleHue = (backgroundColorCycleHue + (window.colorCycleSpeedBackground / 20) * dt * 60) % MAX_HUE;
+    }
+    if (window.colorCycleSpeedWave) {
+      waveColorCycleHue = (waveColorCycleHue + (window.colorCycleSpeedWave / 20) * dt * 60) % MAX_HUE;
+    }
+
+    // 4. Pixel Resolution / LED Matrix Filter
+    var pRes = (window.pixelRes !== undefined) ? Math.max(5, Math.min(100, Number(window.pixelRes))) : 100;
+    if (pRes < 100) {
+      var lowW = 22;
+      var lowH = 6;
+      if (pixelCanvas.width !== lowW || pixelCanvas.height !== lowH) {
+        pixelCanvas.width = lowW;
+        pixelCanvas.height = lowH;
+      }
+      pixelCtx.imageSmoothingEnabled = true;
+      pixelCtx.imageSmoothingQuality = 'high';
+      pixelCtx.webkitImageSmoothingEnabled = true;
+      pixelCtx.drawImage(canvas, 0, 0, lowW, lowH);
+
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.imageSmoothingEnabled = false;
+      ctx.webkitImageSmoothingEnabled = false;
+      ctx.globalAlpha = Math.min(1, (100 - pRes) / 90);
+      ctx.drawImage(pixelCanvas, 0, 0, lowW, lowH, 0, 0, canvasWidth, canvasHeight);
+      ctx.restore();
+    }
+
+    // Master Brightness Dimmer (prevents keyboard LED washout and glare)
+    if (masterB < 0.98) {
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillStyle = 'rgba(0, 0, 0, ' + (1.0 - masterB).toFixed(3) + ')';
+      ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+      ctx.restore();
+    }
+  }
+
+  window.onload = function () {
+    canvas = document.getElementById('canvas');
+    if (canvas) {
+      ctx = canvas.getContext('2d');
+      var hslBg = hexToHSL(window.backgroundColor || '#000000');
+      ctx.fillStyle = 'hsl(' + hslBg.h + ', ' + hslBg.s + '%, ' + hslBg.l + '%)';
+      ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+      window.requestAnimationFrame(update);
+    }
+  };
+</script>

@@ -1,63 +1,32 @@
-$ErrorActionPreference = "Stop"
-
-$packsDir = "g:\AntiGraivty\Playground\Shareable_Packs"
-if (-not (Test-Path $packsDir)) {
-    New-Item -ItemType Directory -Path $packsDir -Force | Out-Null
+$ErrorActionPreference = 'Stop'
+$packsDir = Join-Path $PSScriptRoot 'Shareable_Packs'
+New-Item -ItemType Directory -Path $packsDir -Force | Out-Null
+$effects = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'effects.json') -Raw | ConvertFrom-Json
+$retired = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'retired-effects.json') -Raw | ConvertFrom-Json
+& node (Join-Path $PSScriptRoot 'validate_meta.js')
+if ($LASTEXITCODE -ne 0) { throw 'Effect validation failed; packages were not built.' }
+$instructions = Join-Path $packsDir 'Instructiuni Instalare.txt'
+$allFiles = @($instructions)
+foreach ($effect in $effects) {
+    $files = @((Join-Path $PSScriptRoot "$effect.html"), (Join-Path $PSScriptRoot "$effect.png"), $instructions)
+    foreach ($file in $files) {
+        if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "Missing package input: $file" }
+    }
+    $allFiles += $files[0..1]
 }
-
-function Build-ZipPackage {
-    param(
-        [string]$ZipName,
-        [string[]]$FilesToInclude
-    )
-    $tempDir = Join-Path $env:TEMP ("pack_" + [System.IO.Path]::GetFileNameWithoutExtension($ZipName))
-    if (Test-Path $tempDir) {
-        Remove-Item $tempDir -Recurse -Force
+foreach ($effect in $retired) {
+    $obsolete = Join-Path $packsDir "$effect.zip"
+    if (Test-Path -LiteralPath $obsolete -PathType Leaf) {
+        $archive = Join-Path $PSScriptRoot 'artifacts\retired-packages'
+        New-Item -ItemType Directory -Path $archive -Force | Out-Null
+        Move-Item -LiteralPath $obsolete -Destination (Join-Path $archive "$effect.zip") -Force
     }
-    New-Item -ItemType Directory -Path $tempDir -Force | Out-Null
-
-    foreach ($file in $FilesToInclude) {
-        Copy-Item $file -Destination $tempDir -Force
-    }
-
-    $zipPath = Join-Path $packsDir $ZipName
-    if (Test-Path $zipPath) {
-        Remove-Item $zipPath -Force
-    }
-
-    Compress-Archive -Path (Join-Path $tempDir "*") -DestinationPath $zipPath -CompressionLevel Optimal
-    Remove-Item $tempDir -Recurse -Force
-    Write-Host "Created $ZipName"
 }
-
-Build-ZipPackage -ZipName "SynthWave Studio.zip" -FilesToInclude @(
-    "g:\AntiGraivty\Playground\SynthWave Studio.html",
-    "g:\AntiGraivty\Playground\SynthWave Studio.png",
-    "g:\AntiGraivty\Playground\Shareable_Packs\Instructiuni Instalare.txt"
-)
-
-Build-ZipPackage -ZipName "Sine Wave Studio.zip" -FilesToInclude @(
-    "g:\AntiGraivty\Playground\Sine Wave Studio.html",
-    "g:\AntiGraivty\Playground\Sine Wave Studio.png",
-    "g:\AntiGraivty\Playground\Shareable_Packs\Instructiuni Instalare.txt"
-)
-
-Build-ZipPackage -ZipName "Nature Studio.zip" -FilesToInclude @(
-    "g:\AntiGraivty\Playground\Nature Studio.html",
-    "g:\AntiGraivty\Playground\Nature Studio.png",
-    "g:\AntiGraivty\Playground\Shareable_Packs\Instructiuni Instalare.txt"
-)
-
-Build-ZipPackage -ZipName "SignalRGB_Studio_Effects_Pack.zip" -FilesToInclude @(
-    "g:\AntiGraivty\Playground\SynthWave Studio.html",
-    "g:\AntiGraivty\Playground\SynthWave Studio.png",
-    "g:\AntiGraivty\Playground\Sine Wave Studio.html",
-    "g:\AntiGraivty\Playground\Sine Wave Studio.png",
-    "g:\AntiGraivty\Playground\Nature Studio.html",
-    "g:\AntiGraivty\Playground\Nature Studio.png",
-    "g:\AntiGraivty\Playground\Aetheria Ambient Studio.html",
-    "g:\AntiGraivty\Playground\Aetheria Ambient Studio.png",
-    "g:\AntiGraivty\Playground\Shareable_Packs\Instructiuni Instalare.txt"
-)
-
-Write-Host "All packages built successfully!"
+# Compress explicit input files without staging directories or recursive deletion.
+foreach ($effect in $effects) {
+    $files = @((Join-Path $PSScriptRoot "$effect.html"), (Join-Path $PSScriptRoot "$effect.png"), $instructions)
+    Compress-Archive -LiteralPath $files -DestinationPath (Join-Path $packsDir "$effect.zip") -CompressionLevel Optimal -Force
+    Write-Host "Created $effect.zip"
+}
+Compress-Archive -LiteralPath $allFiles -DestinationPath (Join-Path $packsDir 'SignalRGB_Studio_Effects_Pack.zip') -CompressionLevel Optimal -Force
+Write-Host 'All packages built successfully.'

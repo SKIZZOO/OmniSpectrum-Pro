@@ -1,74 +1,43 @@
-const fs = require('fs');
-const targetPath = process.argv[2] || 'g:/AntiGraivty/Playground/SpectraPulse Studio.html';
-const html = fs.readFileSync(targetPath, 'utf8');
-const head = html.substring(0, html.indexOf('</head>'));
-
-const lines = head.split('\n');
-let errCount = 0;
-lines.forEach((l, idx) => {
-  const lineNum = idx + 1;
-  const line = l.trim();
-  if (!line.startsWith('<meta')) return;
-  if (!line.endsWith('/>')) {
-    console.log('Line ' + lineNum + ' does not end with />: ' + line);
-    errCount++;
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+function validate(file) {
+  const html = fs.readFileSync(file, 'utf8'), errors = [];
+  const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i);
+  if (!head) return ['Missing head'];
+  const properties = new Set();
+  const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]);
+  if (!scripts.length) errors.push('Missing inline script');
+  for (const code of scripts) {
+    try { new vm.Script(code, { filename: file }); } catch (e) { errors.push(e.message); }
   }
-  if (line.includes('&')) {
-    console.log('Line ' + lineNum + ' contains &: ' + line);
-    errCount++;
+  for (const match of head[1].matchAll(/<meta\b[\s\S]*?>/gi)) {
+    const tag = match[0];
+    if (/[\r\n]/.test(tag) || !tag.endsWith(' />')) errors.push('Meta must be one line ending in space />');
+    if (tag.includes('&')) errors.push('Ampersand in meta');
+    const attrs = Object.fromEntries([...tag.matchAll(/([\w-]+)="([^"]*)"/g)].map(m => [m[1], m[2]]));
+    if (!attrs.property) continue;
+    const { property, type, default: value } = attrs;
+    if (properties.has(property)) errors.push('Duplicate property ' + property);
+    properties.add(property);
+    if (!attrs.label || value === undefined) errors.push(property + ': missing label or default');
+    if (!['number', 'color', 'boolean', 'combobox'].includes(type)) errors.push(property + ': invalid type');
+    if (type === 'color' && (attrs.min !== '0' || attrs.max !== '360' || !/^#[\da-f]{6}$/i.test(value))) errors.push(property + ': invalid color bounds/default');
+    if (type === 'boolean' && !['0', '1'].includes(value)) errors.push(property + ': invalid boolean');
+    if (type === 'combobox' && !(attrs.values || '').split(',').includes(value)) errors.push(property + ': default absent from values');
+    if (type === 'number' && (attrs.min === undefined || attrs.max === undefined || ![value, attrs.min, attrs.max].every(x => x !== '' && Number.isFinite(Number(x))) || Number(attrs.min) > Number(value) || Number(value) > Number(attrs.max))) errors.push(property + ': invalid numeric bounds/default');
+    if (!new RegExp('\\b' + property + '\\b').test(scripts.join('\n'))) errors.push(property + ': control has no script reference');
   }
-  const propMatch = line.match(/property="([^"]+)"/);
-  if (!propMatch) return; // description or publisher
-  const prop = propMatch[1];
-  const typeMatch = line.match(/type="([^"]+)"/);
-  if (!typeMatch) {
-    console.log('Line ' + lineNum + ' missing type: ' + line);
-    errCount++;
-    return;
+  return errors;
+}
+if (require.main === module) {
+  const files = process.argv.slice(2);
+  if (!files.length) files.push(...require('./effects.json').map(n => path.join(__dirname, n + '.html')));
+  let count = 0;
+  for (const file of files) {
+    const errors = validate(file); count += errors.length;
+    console.log(path.basename(file) + ': ' + (errors.length ? errors.join('; ') : 'PASS'));
   }
-  const type = typeMatch[1];
-  const defMatch = line.match(/default="([^"]+)"/);
-  if (!defMatch) {
-    console.log('Line ' + lineNum + ' missing default: ' + line);
-    errCount++;
-    return;
-  }
-  const defVal = defMatch[1];
-  
-  if (type === 'color') {
-    if (!line.includes('min="0" max="360"')) {
-      console.log('Line ' + lineNum + ' color missing min/max: ' + line);
-      errCount++;
-    }
-    if (!/^#[0-9A-Fa-f]{6}$/.test(defVal)) {
-      console.log('Line ' + lineNum + ' invalid color default: ' + defVal);
-      errCount++;
-    }
-  } else if (type === 'combobox') {
-    const valMatch = line.match(/values="([^"]+)"/);
-    if (!valMatch) {
-      console.log('Line ' + lineNum + ' combobox missing values: ' + line);
-      errCount++;
-    } else {
-      const vals = valMatch[1].split(',');
-      if (!vals.includes(defVal)) {
-        console.log('Line ' + lineNum + ' default ' + defVal + ' not in values: ' + vals);
-        errCount++;
-      }
-    }
-  } else if (type === 'number') {
-    const minMatch = line.match(/min="([^"]+)"/);
-    const maxMatch = line.match(/max="([^"]+)"/);
-    if (!minMatch || !maxMatch) {
-      console.log('Line ' + lineNum + ' number missing min/max: ' + line);
-      errCount++;
-    }
-  } else if (type === 'boolean') {
-    if (defVal !== '0' && defVal !== '1') {
-      console.log('Line ' + lineNum + ' boolean invalid default: ' + defVal);
-      errCount++;
-    }
-  }
-});
-
-console.log('Total validation errors found:', errCount);
+  process.exitCode = count ? 1 : 0;
+}
+module.exports = { validate };

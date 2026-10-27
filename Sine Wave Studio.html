@@ -34,7 +34,7 @@
   <meta property="glowBloom" label="Neon Glow Bloom" type="boolean" default="1" tooltip="Renders a soft glowing atmospheric aura around active visuals" />
   <meta property="glowRadius" label="Glow Radius" type="number" min="2" max="25" default="5" tooltip="Spread radius of the neon glow bloom" />
   <meta property="scanlines" label="Retro CRT Scanline Effect" type="boolean" default="0" tooltip="Applies authentic 80s arcade CRT monitor horizontal scanlines" />
-  <meta property="pixelRes" label="Pixel Resolution / LED Matrix" type="number" min="5" max="100" default="100" tooltip="Downsamples canvas into crisp pixel blocks for keyboards, RAM sticks, and low-LED devices (100% = Smooth Full Res, 10% = Keyboard Matrix, 5% = Chunky Blocks)" />
+  <meta property="pixelRes" label="Pixel Resolution / LED Matrix" type="number" min="5" max="100" default="100" tooltip="Blends averaged 22 by 6 keyboard cells with smooth rendering. 10 is full matrix and 100 is smooth." />
 
   <meta property="screenZoom" label="Screen Zoom Scale" type="number" min="25" max="300" default="100" tooltip="Zoom in or zoom out of the canvas (25% = wide field, 100% = normal, 300% = ultra close-up)" />
   <meta property="screenPosX" label="Screen Shift Horizontal X" type="number" min="-150" max="150" default="0" tooltip="Pan entire visual left (negative) or right (positive)" />
@@ -51,6 +51,10 @@
 </body>
 
 <script>
+  function boundedNumber(value, fallback, min, max) {
+    var number = value === undefined ? fallback : Number(value);
+    return Number.isFinite(number) ? Math.max(min, Math.min(max, number)) : fallback;
+  }
   console.clear();
 
   var canvas = document.getElementById('canvas');
@@ -172,6 +176,37 @@
   }
 
   function update() {
+    window.masterBrightness = boundedNumber(window.masterBrightness, 85, 20, 100);
+    window.colorSaturation = boundedNumber(window.colorSaturation, 120, 50, 150);
+    window.rainbowGranularity = boundedNumber(window.rainbowGranularity, 50, 1, 50);
+    window.waveThickness = boundedNumber(window.waveThickness, 28, 1, 60);
+    window.fadeRate = boundedNumber(window.fadeRate, 6, 1, 10);
+    window.amplitude = boundedNumber(window.amplitude, 55, 1, 100);
+    window.frequency = boundedNumber(window.frequency, 45, 1, 100);
+    window.speed = boundedNumber(window.speed, 35, 1, 150);
+    window.colorCycleSpeedBackground = boundedNumber(window.colorCycleSpeedBackground, 0, 0, 100);
+    window.colorCycleSpeedWave = boundedNumber(window.colorCycleSpeedWave, 0, 0, 100);
+    window.tapSpeed = boundedNumber(window.tapSpeed, 50, 10, 100);
+    window.tapDuration = boundedNumber(window.tapDuration, 50, 10, 100);
+    window.audioSens = boundedNumber(window.audioSens, 50, 5, 100);
+    window.volumeBoost = boundedNumber(window.volumeBoost, 6, 1, 25);
+    window.glowRadius = boundedNumber(window.glowRadius, 5, 2, 25);
+    window.pixelRes = boundedNumber(window.pixelRes, 100, 5, 100);
+    window.screenZoom = boundedNumber(window.screenZoom, 100, 25, 300);
+    window.screenPosX = boundedNumber(window.screenPosX, 0, -150, 150);
+    window.screenPosY = boundedNumber(window.screenPosY, 0, -100, 100);
+    window.screenStretchX = boundedNumber(window.screenStretchX, 100, 25, 250);
+    window.screenStretchY = boundedNumber(window.screenStretchY, 100, 25, 250);
+    window.screenRotation = boundedNumber(window.screenRotation, 0, -180, 180);
+    window.rainbow = window.rainbow === undefined ? 0 : Number(window.rainbow) ? 1 : 0;
+    window.reverse = window.reverse === undefined ? 0 : Number(window.reverse) ? 1 : 0;
+    window.tapEnable = window.tapEnable === undefined ? 1 : Number(window.tapEnable) ? 1 : 0;
+    window.audioReact = window.audioReact === undefined ? 1 : Number(window.audioReact) ? 1 : 0;
+    window.bassRipple = window.bassRipple === undefined ? 1 : Number(window.bassRipple) ? 1 : 0;
+    window.glowBloom = window.glowBloom === undefined ? 1 : Number(window.glowBloom) ? 1 : 0;
+    window.scanlines = window.scanlines === undefined ? 0 : Number(window.scanlines) ? 1 : 0;
+    window.screenMirrorH = window.screenMirrorH === undefined ? 0 : Number(window.screenMirrorH) ? 1 : 0;
+    window.screenMirrorV = window.screenMirrorV === undefined ? 0 : Number(window.screenMirrorV) ? 1 : 0;
     window.requestAnimationFrame(update);
     if (!ctx) {
       canvas = document.getElementById('canvas');
@@ -268,7 +303,7 @@
     var _thick = (window.waveThickness !== undefined ? window.waveThickness : 28) + audioThickBoost;
     var _amp = (window.amplitude !== undefined ? window.amplitude : 55) + audioAmpBoost;
     var _freq = window.frequency !== undefined ? window.frequency : 45;
-    var _spd = (window.speed !== undefined ? window.speed : 50) + bassSmoothed * 20;
+    var _spd = (window.speed !== undefined ? window.speed : 35) * (1 + Math.min(1, bassSmoothed) * 0.18);
     var _rev = window.reverse ? -1 : 1;
     var _isRainbow = window.rainbow !== undefined ? Boolean(Number(window.rainbow)) : false;
     var _rGran = window.rainbowGranularity !== undefined ? window.rainbowGranularity : 50;
@@ -314,7 +349,7 @@
     }
 
     var rainbowSegmentWidth = MAX_RAINBOW_GRANULARITY - _rGran + 1;
-    ctx.lineWidth = _thick;
+    ctx.lineWidth = Math.max(2.5, _thick);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
@@ -350,8 +385,8 @@
         var rip = tapRipples[rp];
         if (!rip.active) continue;
 
-        rip.age++;
-        rip.radius += (rip.speed || 3.0);
+        rip.age += dt * 60;
+        rip.radius += (rip.speed || 3.0) * dt * 60;
         rip.alpha = Math.max(0, 1.0 - rip.age / rip.maxAge);
 
         if (rip.age >= rip.maxAge || rip.alpha <= 0.01) {
@@ -363,13 +398,13 @@
         ctx.strokeStyle = tHex;
         ctx.fillStyle = tHex;
         ctx.globalAlpha = rip.alpha * 0.85;
-        ctx.lineWidth = 2.0;
+        ctx.lineWidth = 2.5;
 
         var st = rip.style || 'Water Ripple';
         if (st === 'Concussive Shockwave') {
           ctx.beginPath();
           ctx.arc(rip.x, rip.y, rip.radius, 0, Math.PI * 2);
-          ctx.lineWidth = 3.5 * rip.alpha;
+          ctx.lineWidth = Math.max(2.5, 3.5 * rip.alpha);
           ctx.stroke();
         } else if (st === 'Laser Crossbeams') {
           ctx.beginPath();
@@ -432,20 +467,22 @@
     // 4. Pixel Resolution / LED Matrix Filter
     var pRes = (window.pixelRes !== undefined) ? Math.max(5, Math.min(100, Number(window.pixelRes))) : 100;
     if (pRes < 100) {
-      var lowW = Math.max(6, Math.round(canvasWidth * (pRes / 100)));
-      var lowH = Math.max(4, Math.round(canvasHeight * (pRes / 100)));
+      var lowW = 22;
+      var lowH = 6;
       if (pixelCanvas.width !== lowW || pixelCanvas.height !== lowH) {
         pixelCanvas.width = lowW;
         pixelCanvas.height = lowH;
       }
-      pixelCtx.imageSmoothingEnabled = false;
-      pixelCtx.webkitImageSmoothingEnabled = false;
+      pixelCtx.imageSmoothingEnabled = true;
+      pixelCtx.imageSmoothingQuality = 'high';
+      pixelCtx.webkitImageSmoothingEnabled = true;
       pixelCtx.drawImage(canvas, 0, 0, lowW, lowH);
 
       ctx.save();
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.imageSmoothingEnabled = false;
       ctx.webkitImageSmoothingEnabled = false;
+      ctx.globalAlpha = Math.min(1, (100 - pRes) / 90);
       ctx.drawImage(pixelCanvas, 0, 0, lowW, lowH, 0, 0, canvasWidth, canvasHeight);
       ctx.restore();
     }

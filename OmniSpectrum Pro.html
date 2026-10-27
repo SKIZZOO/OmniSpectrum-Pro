@@ -23,8 +23,6 @@
   <meta property="bassFlashStyle" label="Bass Flash Effect Style" type="combobox" values="Vignette Edge Pulse,Ambient Screen Fill,Radial Wave Blast,Center Strobe Flare,Dual Horizon Burst" default="Vignette Edge Pulse" tooltip="Visual effect style for sub-bass beat flashes" />
   <meta property="bassFlashIntensity" label="Bass Flash Intensity" type="number" min="10" max="100" default="60" tooltip="Brightness and opacity multiplier for bass beat flash" />
 
-  <meta property="bassShake" label="Bass Screen Shake" type="boolean" default="0" tooltip="Screen vibration and impact shake on heavy bass drops" />
-  <meta property="shakeIntensity" label="Screen Shake Intensity" type="number" min="10" max="100" default="50" tooltip="Vibration magnitude on sub-bass impact drops" />
   <meta property="strobeMode" label="Drop Strobe Flash" type="boolean" default="0" tooltip="High-energy concert rave strobe flashes when audio peaks drop" />
   <meta property="strobeColor" label="Strobe Flash Color" type="color" min="0" max="360" default="#FFFFFF" tooltip="Custom flash color for the high-energy drop strobe" />
   <meta property="strobeColorSource" label="Strobe Color Mode" type="combobox" values="Custom Color,Primary Color,Secondary Color,White Hot,Rainbow Strobe" default="White Hot" tooltip="Color selection engine for concert rave strobe flashes" />
@@ -40,7 +38,7 @@
   <meta property="screenRotation" label="Screen Tilt Rotation" type="number" min="-180" max="180" default="0" tooltip="Rotate or tilt the entire visual (-180 to +180 degrees)" />
   <meta property="screenMirrorH" label="Screen Horizontal Flip" type="boolean" default="0" tooltip="Flips the entire visualizer horizontally" />
   <meta property="screenMirrorV" label="Screen Vertical Flip" type="boolean" default="0" tooltip="Flips the entire visualizer vertically" />
-  <meta property="pixelRes" label="Pixel Resolution / LED Matrix" type="number" min="5" max="100" default="100" tooltip="Downsamples canvas into crisp pixel blocks for keyboards, RAM sticks, and low-LED devices (100% = Smooth Full Res, 10% = Keyboard Matrix, 5% = Chunky Blocks)" />
+  <meta property="pixelRes" label="Pixel Resolution / LED Matrix" type="number" min="5" max="100" default="100" tooltip="Blends averaged 22 by 6 keyboard cells with smooth rendering. 10 is full matrix and 100 is smooth." />
 
   <meta property="modeDensity" label="Mode Density and Scale" type="number" min="10" max="100" default="50" tooltip="Controls density, bar/star count, ring amount, or particle density for whichever mode is selected" />
   <meta property="modeSpeed" label="Mode Motion Speed" type="number" min="10" max="100" default="50" tooltip="Controls motion velocity, laser sweep, twist speed, or fall speed for whichever mode is selected" />
@@ -54,6 +52,10 @@
 </body>
 
 <script>
+  function boundedNumber(value, fallback, min, max) {
+    var number = value === undefined ? fallback : Number(value);
+    return Number.isFinite(number) ? Math.max(min, Math.min(max, number)) : fallback;
+  }
   console.clear();
 
   var canvas, ctx;
@@ -158,6 +160,7 @@
   }
 
   function onEngineReady() {
+    if (isReady) return;
     canvas = document.getElementById("exCanvas");
     if (canvas) {
       ctx = canvas.getContext("2d");
@@ -342,6 +345,32 @@
   }
 
   function update() {
+    window.barSens = boundedNumber(window.barSens, 45, 5, 100);
+    window.volumeBoost = boundedNumber(window.volumeBoost, 6, 1, 25);
+    window.decay = boundedNumber(window.decay, 4, 1, 10);
+    window.colorTint = boundedNumber(window.colorTint, 45, 0, 100);
+    window.colorCycleSpeed = boundedNumber(window.colorCycleSpeed, 35, 5, 100);
+    window.bassFlashIntensity = boundedNumber(window.bassFlashIntensity, 60, 10, 100);
+    window.strobeIntensity = boundedNumber(window.strobeIntensity, 70, 10, 100);
+    window.glowRadius = boundedNumber(window.glowRadius, 8, 2, 20);
+    window.screenZoom = boundedNumber(window.screenZoom, 100, 25, 300);
+    window.screenPosX = boundedNumber(window.screenPosX, 0, -150, 150);
+    window.screenPosY = boundedNumber(window.screenPosY, 0, -100, 100);
+    window.screenStretchX = boundedNumber(window.screenStretchX, 100, 25, 250);
+    window.screenStretchY = boundedNumber(window.screenStretchY, 100, 25, 250);
+    window.screenRotation = boundedNumber(window.screenRotation, 0, -180, 180);
+    window.pixelRes = boundedNumber(window.pixelRes, 100, 5, 100);
+    window.modeDensity = boundedNumber(window.modeDensity, 50, 10, 100);
+    window.modeSpeed = boundedNumber(window.modeSpeed, 50, 10, 100);
+    window.modeThickness = boundedNumber(window.modeThickness, 50, 10, 100);
+    window.audioOn = window.audioOn === undefined ? 1 : Number(window.audioOn) ? 1 : 0;
+    window.colorCycle = window.colorCycle === undefined ? 0 : Number(window.colorCycle) ? 1 : 0;
+    window.bassPulse = window.bassPulse === undefined ? 1 : Number(window.bassPulse) ? 1 : 0;
+    window.strobeMode = window.strobeMode === undefined ? 0 : Number(window.strobeMode) ? 1 : 0;
+    window.glowBloom = window.glowBloom === undefined ? 1 : Number(window.glowBloom) ? 1 : 0;
+    window.screenMirrorH = window.screenMirrorH === undefined ? 0 : Number(window.screenMirrorH) ? 1 : 0;
+    window.screenMirrorV = window.screenMirrorV === undefined ? 0 : Number(window.screenMirrorV) ? 1 : 0;
+    window.modeSecondary = window.modeSecondary === undefined ? 1 : Number(window.modeSecondary) ? 1 : 0;
     var now = Date.now();
     var dt = Math.min(0.1, (now - lastTick) / 1000);
     lastTick = now;
@@ -378,9 +407,7 @@
     var _bfStyle = (typeof bassFlashStyle !== 'undefined') ? bassFlashStyle : 'Vignette Edge Pulse';
     var _bfInt = (typeof bassFlashIntensity !== 'undefined') ? Number(bassFlashIntensity) : 60;
 
-    // Bass Shake, Strobe, and Bloom options
-    var _shake = (typeof bassShake !== 'undefined') ? Boolean(Number(bassShake)) : false;
-    var _shakeInt = (typeof shakeIntensity !== 'undefined') ? Number(shakeIntensity) : 50;
+    // Strobe and Bloom options
     var _strobe = (typeof strobeMode !== 'undefined') ? Boolean(Number(strobeMode)) : false;
     var _strobeHex = (typeof strobeColor !== 'undefined') ? strobeColor : '#FFFFFF';
     var _strobeSource = (typeof strobeColorSource !== 'undefined') ? strobeColorSource : 'White Hot';
@@ -610,12 +637,9 @@
       }
     }
 
-    // Canvas save & screen shake
+    // Canvas state
     ctx.save();
-    if (_shake && bassHit > 0.22) {
-      var shakeMag = bassHit * 4.5 * (_shakeInt / 50);
-      ctx.translate((Math.random() - 0.5) * shakeMag, (Math.random() - 0.5) * shakeMag);
-    }
+
 
     // Clear canvas
     ctx.fillStyle = "rgb(" + bg.r + "," + bg.g + "," + bg.b + ")";
@@ -852,7 +876,7 @@
 
       if (_wBeam) {
         ctx.strokeStyle = "#FFFFFF";
-        ctx.lineWidth = 1.5;
+        ctx.lineWidth = 2.5;
         ctx.beginPath();
         ctx.moveTo(0, centerY);
         ctx.lineTo(width, centerY);
@@ -890,7 +914,7 @@
 
         var color = getPaletteColor(s / _radSpokes, barsData[srcIdx], _thm, c1, c2, rainbowPhase, _cTint);
         ctx.strokeStyle = color;
-        ctx.lineWidth = _radWidth;
+        ctx.lineWidth = Math.max(2.5, _radWidth);
         ctx.beginPath();
         ctx.moveTo(x1, y1);
         ctx.lineTo(x2, y2);
@@ -928,7 +952,7 @@
 
         var col = getPaletteColor(p.x / width, energy, _thm, c1, c2, rainbowPhase, _cTint);
         ctx.strokeStyle = col;
-        ctx.lineWidth = 1.6 + energy * 2.0;
+        ctx.lineWidth = Math.max(2.5, 1.6 + energy * 2.0);
         ctx.beginPath();
         ctx.moveTo(p.x, p.y);
         ctx.lineTo(p.x + slant * _rLen, p.y + _rLen * (1 + energy * 1.4));
@@ -1005,7 +1029,7 @@
         ctx.fill();
 
         ctx.strokeStyle = "rgba(" + c1.r + "," + c1.g + "," + c1.b + ",0.25)";
-        ctx.lineWidth = 1;
+        ctx.lineWidth = 2.5;
         ctx.beginPath();
         ctx.moveTo(x, height);
         ctx.lineTo(x, y);
@@ -1038,7 +1062,7 @@
         var colRatio = (sw.r / sw.maxR);
         var color = getPaletteColor(colRatio, 0.8, _thm, c1, c2, rainbowPhase, _cTint);
         ctx.strokeStyle = color;
-        ctx.lineWidth = Math.max(1, _swWidth * sw.alpha);
+        ctx.lineWidth = Math.max(2.5, Math.max(1, _swWidth * sw.alpha));
         ctx.beginPath();
         ctx.arc(cx, cy, sw.r, 0, Math.PI * 2);
         ctx.stroke();
@@ -1104,7 +1128,7 @@
           var col = getPaletteColor(normDist, energy, _thm, c1, c2, rainbowPhase, _cTint);
 
           ctx.strokeStyle = col;
-          ctx.lineWidth = 1 + (1 - st.z / 300) * (2 + energy * 3);
+          ctx.lineWidth = Math.max(2.5, 1 + (1 - st.z / 300) * (2 + energy * 3));
           ctx.beginPath();
           ctx.moveTo(prevX, prevY);
           ctx.lineTo(px, py);
@@ -1174,7 +1198,7 @@
 
         var color = getPaletteColor(r / _vRings, energy, _thm, c1, c2, rainbowPhase, _cTint);
         ctx.strokeStyle = color;
-        ctx.lineWidth = Math.max(1, 3.2 - (z / _vRings) * 2.0 + energy * 2.2);
+        ctx.lineWidth = Math.max(2.5, Math.max(1, 3.2 - (z / _vRings) * 2.0 + energy * 2.2));
 
         ctx.beginPath();
         for (var s = 0; s <= sides; s++) {
@@ -1188,7 +1212,7 @@
 
         if (_vRails && (r % 2 === 0)) {
           ctx.strokeStyle = "rgba(" + c1.r + "," + c1.g + "," + c1.b + ",0.2)";
-          ctx.lineWidth = 1;
+          ctx.lineWidth = 2.5;
           for (var s = 0; s < sides; s += 2) {
             var ang = rot + (s * Math.PI * 2) / sides;
             ctx.beginPath();
@@ -1238,11 +1262,11 @@
           }
 
           ctx.strokeStyle = col;
-          ctx.lineWidth = 2.5 + energy * 3.0;
+          ctx.lineWidth = Math.max(2.5, 2.5 + energy * 3.0);
           ctx.stroke();
 
           ctx.strokeStyle = "#FFFFFF";
-          ctx.lineWidth = 1.0;
+          ctx.lineWidth = 2.5;
           ctx.stroke();
 
           if (_lSparks) {
@@ -1256,7 +1280,7 @@
 
       if (_lFloor) {
         ctx.strokeStyle = "rgba(" + c1.r + "," + c1.g + "," + c1.b + ",0.5)";
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 2.5;
         ctx.beginPath();
         ctx.moveTo(0, height - 6);
         ctx.lineTo(width, height - 6);
@@ -1344,7 +1368,7 @@
         var col = getPaletteColor(l / _lasers, energy, _thm, c1, c2, rainbowPhase, _cTint);
 
         ctx.strokeStyle = col;
-        ctx.lineWidth = _lWidth + energy * 5.0 + bassSmoothed * 4.0;
+        ctx.lineWidth = Math.max(2.5, _lWidth + energy * 5.0 + bassSmoothed * 4.0);
         ctx.globalAlpha = 0.5 + energy * 0.5;
         ctx.beginPath();
         ctx.moveTo(emitX, emitY);
@@ -1352,7 +1376,7 @@
         ctx.stroke();
 
         ctx.strokeStyle = "#FFFFFF";
-        ctx.lineWidth = 1.2;
+        ctx.lineWidth = 2.5;
         ctx.globalAlpha = 1.0;
         ctx.beginPath();
         ctx.moveTo(emitX, emitY);
@@ -1442,7 +1466,7 @@
           ctx.closePath();
 
           ctx.strokeStyle = col;
-          ctx.lineWidth = _hEdge + energy * 2.0;
+          ctx.lineWidth = Math.max(2.5, _hEdge + energy * 2.0);
           ctx.stroke();
 
           if (_hFill && energy > 0.22) {
@@ -1458,26 +1482,28 @@
     // Restore Screen Transform
     ctx.restore();
 
-    // Restore Screen Shake
+    // Restore canvas state
     ctx.restore();
 
     // Pixel Resolution Downsampling (Optimized for Keyboards and Low-LED devices)
     var pRes = (typeof pixelRes !== 'undefined') ? Math.max(5, Math.min(100, Number(pixelRes))) : 100;
     if (pRes < 100) {
-      var lowW = Math.max(6, Math.round(width * (pRes / 100)));
-      var lowH = Math.max(4, Math.round(height * (pRes / 100)));
+      var lowW = 22;
+      var lowH = 6;
       if (pixelCanvas.width !== lowW || pixelCanvas.height !== lowH) {
         pixelCanvas.width = lowW;
         pixelCanvas.height = lowH;
       }
-      pixelCtx.imageSmoothingEnabled = false;
-      pixelCtx.webkitImageSmoothingEnabled = false;
+      pixelCtx.imageSmoothingEnabled = true;
+      pixelCtx.imageSmoothingQuality = 'high';
+      pixelCtx.webkitImageSmoothingEnabled = true;
       pixelCtx.drawImage(canvas, 0, 0, lowW, lowH);
 
       ctx.save();
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.imageSmoothingEnabled = false;
       ctx.webkitImageSmoothingEnabled = false;
+      ctx.globalAlpha = Math.min(1, (100 - pRes) / 90);
       ctx.drawImage(pixelCanvas, 0, 0, lowW, lowH, 0, 0, width, height);
       ctx.restore();
     }

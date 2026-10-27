@@ -4,12 +4,12 @@
   <meta publisher="Aetheria" />
 
   <meta property="visMode" label="Atmospheric Engine" type="combobox" values="Celestial Aurora,Hyper Nebula,Event Horizon,Quantum Circuit,Cyber Grid Horizon,Reactor Core,Neon Rain on Glass,Bioluminescent Abyss,Zen Water Garden,Liquid Mercury,Prism Caustics,Glacial Frost" default="Celestial Aurora" tooltip="Select from 12 distinct ambient procedural lighting engines" />
-  
+
   <meta property="colorMode" label="Color Atmosphere" type="combobox" values="Cosmic Twilight,Emerald Aurora,Cyberpunk Neon,Glacial Deep,Solar Gold,Obsidian Chrome,Bioluminescent Lagoon,Ethereal Lavender,Sunset Vaporwave,Matrix Phosphor,Custom Dual Gradient,Solid Color" default="Cosmic Twilight" tooltip="Aesthetic color palette for the atmospheric simulation" />
   <meta property="color1" label="Primary Color" type="color" min="0" max="360" default="#00F0FF" tooltip="Primary ambient tone for custom dual gradient and theme blending" />
   <meta property="color2" label="Secondary Color" type="color" min="0" max="360" default="#8A2BE2" tooltip="Secondary ambient tone for custom dual gradient and theme blending" />
   <meta property="colorTint" label="Custom Color Influence" type="number" min="0" max="100" default="40" tooltip="Blends Color 1 and Color 2 into any active preset theme (0% = pure theme, 100% = full custom colors)" />
-  <meta property="bgColor" label="Base Void Color" type="color" min="0" max="360" default="#04060A" tooltip="Background void canvas color" />
+  <meta property="bgColor" label="Base Void Color" type="color" min="0" max="360" default="#000000" tooltip="Background void canvas color" />
   <meta property="colorCycle" label="Dynamic Color Cycle" type="boolean" default="0" tooltip="Gently shifts all active colors across the spectrum over time" />
   <meta property="colorCycleSpeed" label="Color Cycle Speed" type="number" min="5" max="100" default="25" tooltip="Velocity of dynamic ambient color cycling" />
 
@@ -32,7 +32,7 @@
   <meta property="screenRotation" label="Screen Tilt Rotation" type="number" min="-180" max="180" default="0" tooltip="Rotates entire visualizer (-180 to +180 degrees)" />
   <meta property="screenMirrorH" label="Screen Horizontal Flip" type="boolean" default="0" tooltip="Flips the visualizer horizontally" />
   <meta property="screenMirrorV" label="Screen Vertical Flip" type="boolean" default="0" tooltip="Flips the visualizer vertically" />
-  <meta property="pixelRes" label="Pixel Resolution / LED Matrix" type="number" min="5" max="100" default="100" tooltip="Downsamples canvas into crisp pixel blocks for keyboards, RAM sticks, and low-LED devices (100% = Smooth Full Res, 10% = Keyboard Matrix, 5% = Chunky Blocks)" />
+  <meta property="pixelRes" label="Pixel Resolution / LED Matrix" type="number" min="5" max="100" default="100" tooltip="Blends averaged 22 by 6 keyboard cells with smooth rendering. 10 is full matrix and 100 is smooth." />
 </head>
 
 <body style="margin: 0; padding: 0; background: #000; overflow: hidden">
@@ -40,6 +40,10 @@
 </body>
 
 <script>
+  function boundedNumber(value, fallback, min, max) {
+    var number = value === undefined ? fallback : Number(value);
+    return Number.isFinite(number) ? Math.max(min, Math.min(max, number)) : fallback;
+  }
   console.clear();
 
   var canvas, ctx;
@@ -52,6 +56,7 @@
   var animTime = 0;
   var lastTick = Date.now();
   var isReady = false;
+  var particleStep = 1;
 
   // Cached Hex Parser
   var _hexCache = {};
@@ -221,6 +226,26 @@
   };
 
   function renderLoop() {
+    window.colorTint = boundedNumber(window.colorTint, 40, 0, 100);
+    window.colorCycleSpeed = boundedNumber(window.colorCycleSpeed, 25, 5, 100);
+    window.ambientSpeed = boundedNumber(window.ambientSpeed, 45, 5, 100);
+    window.modeDensity = boundedNumber(window.modeDensity, 50, 10, 100);
+    window.modeDetail = boundedNumber(window.modeDetail, 50, 10, 100);
+    window.glowRadius = boundedNumber(window.glowRadius, 10, 2, 25);
+    window.vignetteStrength = boundedNumber(window.vignetteStrength, 50, 10, 100);
+    window.screenZoom = boundedNumber(window.screenZoom, 100, 25, 300);
+    window.screenPosX = boundedNumber(window.screenPosX, 0, -150, 150);
+    window.screenPosY = boundedNumber(window.screenPosY, 0, -100, 100);
+    window.screenStretchX = boundedNumber(window.screenStretchX, 100, 25, 250);
+    window.screenStretchY = boundedNumber(window.screenStretchY, 100, 25, 250);
+    window.screenRotation = boundedNumber(window.screenRotation, 0, -180, 180);
+    window.pixelRes = boundedNumber(window.pixelRes, 100, 5, 100);
+    window.colorCycle = window.colorCycle === undefined ? 0 : Number(window.colorCycle) ? 1 : 0;
+    window.modeSecondary = window.modeSecondary === undefined ? 1 : Number(window.modeSecondary) ? 1 : 0;
+    window.glowBloom = window.glowBloom === undefined ? 1 : Number(window.glowBloom) ? 1 : 0;
+    window.softVignette = window.softVignette === undefined ? 1 : Number(window.softVignette) ? 1 : 0;
+    window.screenMirrorH = window.screenMirrorH === undefined ? 0 : Number(window.screenMirrorH) ? 1 : 0;
+    window.screenMirrorV = window.screenMirrorV === undefined ? 0 : Number(window.screenMirrorV) ? 1 : 0;
     requestAnimationFrame(renderLoop);
     if (!isReady || !ctx) return;
 
@@ -230,10 +255,11 @@
     if (dt > 0.1) dt = 0.1;
 
     var flowSpeed = (window.ambientSpeed !== undefined ? window.ambientSpeed : 45) / 50.0;
-    animTime += dt * flowSpeed;
+    animTime += dt * flowSpeed * 0.18;
+    particleStep = dt * 60 * flowSpeed * 0.18;
 
     // Canvas Background Reset
-    var bg = hexToRgb(window.bgColor || '#04060A');
+    var bg = hexToRgb(window.bgColor || '#000000');
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = 'rgb(' + bg.r + ',' + bg.g + ',' + bg.b + ')';
@@ -347,20 +373,22 @@
     // Pixel Resolution Downsampling (Optimized for Keyboards and Low-LED devices)
     var pRes = (window.pixelRes !== undefined) ? Math.max(5, Math.min(100, Number(window.pixelRes))) : 100;
     if (pRes < 100) {
-      var lowW = Math.max(6, Math.round(width * (pRes / 100)));
-      var lowH = Math.max(4, Math.round(height * (pRes / 100)));
+      var lowW = 22;
+      var lowH = 6;
       if (pixelCanvas.width !== lowW || pixelCanvas.height !== lowH) {
         pixelCanvas.width = lowW;
         pixelCanvas.height = lowH;
       }
-      pixelCtx.imageSmoothingEnabled = false;
-      pixelCtx.webkitImageSmoothingEnabled = false;
+      pixelCtx.imageSmoothingEnabled = true;
+      pixelCtx.imageSmoothingQuality = 'high';
+      pixelCtx.webkitImageSmoothingEnabled = true;
       pixelCtx.drawImage(canvas, 0, 0, lowW, lowH);
 
       ctx.save();
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.imageSmoothingEnabled = false;
       ctx.webkitImageSmoothingEnabled = false;
+      ctx.globalAlpha = Math.min(1, (100 - pRes) / 90);
       ctx.drawImage(pixelCanvas, 0, 0, lowW, lowH, 0, 0, width, height);
       ctx.restore();
     }
@@ -409,7 +437,7 @@
       ctx.fill();
 
       // Top glowing ribbon line
-      ctx.lineWidth = 1.8 * detail;
+      ctx.lineWidth = Math.max(2.5, 1.8 * detail);
       ctx.strokeStyle = 'rgba(' + Math.min(255, col.r + 50) + ',' + Math.min(255, col.g + 50) + ',' + Math.min(255, col.b + 50) + ',0.8)';
       ctx.beginPath();
       for (var x2 = 0; x2 <= width; x2 += 10) {
@@ -496,7 +524,7 @@
 
       ctx.beginPath();
       ctx.arc(0, 0, curRadius, 0, Math.PI * 2);
-      ctx.lineWidth = (2.2 + Math.sin(rFrac * Math.PI) * 2.0) * detail;
+      ctx.lineWidth = Math.max(2.5, (2.2 + Math.sin(rFrac * Math.PI) * 2.0) * detail);
       ctx.strokeStyle = 'rgba(' + colA.r + ',' + colA.g + ',' + colA.b + ',' + (0.75 - rFrac * 0.5) + ')';
       ctx.shadowColor = 'rgb(' + colB.r + ',' + colB.g + ',' + colB.b + ')';
       ctx.shadowBlur = 8;
@@ -507,7 +535,7 @@
 
     // Gravitational Photon Lensing Ring
     var lenseCol = getColor(0.2);
-    ctx.lineWidth = 3.0 * detail;
+    ctx.lineWidth = Math.max(2.5, 3.0 * detail);
     ctx.strokeStyle = 'rgba(' + lenseCol.r + ',' + lenseCol.g + ',' + lenseCol.b + ',0.9)';
     ctx.shadowColor = '#FFFFFF';
     ctx.shadowBlur = 14;
@@ -530,7 +558,7 @@
     var dx = width / cols;
     var dy = height / rows;
 
-    ctx.lineWidth = 1.5 * detail;
+    ctx.lineWidth = Math.max(2.5, 1.5 * detail);
     var gridCol = getColor(0.1);
     ctx.strokeStyle = 'rgba(' + gridCol.r + ',' + gridCol.g + ',' + gridCol.b + ',0.25)';
 
@@ -597,7 +625,7 @@
     ctx.fill();
 
     // Venetian blind segment slices on sun
-    ctx.fillStyle = '#04060A';
+    ctx.fillStyle = '#000000';
     for (var s = 0; s < 6; s++) {
       var sy = sunY - sunRadius * 0.2 + s * 8;
       var sh = 1.2 + s * 0.7;
@@ -610,7 +638,7 @@
     ctx.strokeStyle = 'rgba(' + gridCol.r + ',' + gridCol.g + ',' + gridCol.b + ',0.75)';
     ctx.shadowColor = 'rgb(' + gridCol.r + ',' + gridCol.g + ',' + gridCol.b + ')';
     ctx.shadowBlur = 8;
-    ctx.lineWidth = 1.2 * detail;
+    ctx.lineWidth = Math.max(2.5, 1.2 * detail);
 
     // Perspective lines radiating to vanishing point
     var numVp = Math.floor(14 * density) + 6;
@@ -653,7 +681,7 @@
       ctx.strokeStyle = 'rgba(' + rCol.r + ',' + rCol.g + ',' + rCol.b + ',0.8)';
       ctx.shadowColor = 'rgb(' + rCol.r + ',' + rCol.g + ',' + rCol.b + ')';
       ctx.shadowBlur = 8;
-      ctx.lineWidth = (1.5 + (r % 2) * 1.0) * detail;
+      ctx.lineWidth = Math.max(2.5, (1.5 + (r % 2) * 1.0) * detail);
 
       // Segmented arc notches
       var segments = 4 + r * 2;
@@ -719,21 +747,21 @@
     }
 
     // Rain Streaks
-    var rainCount = Math.floor(MAX_RAIN * density);
+    var rainCount = Math.min(MAX_RAIN, Math.floor(MAX_RAIN * density));
     var rainCol = getColor(0.7);
     ctx.shadowColor = 'rgb(' + rainCol.r + ',' + rainCol.g + ',' + rainCol.b + ')';
     ctx.shadowBlur = 6;
 
     for (var r = 0; r < rainCount; r++) {
       var drop = rain[r];
-      drop.y += drop.speed;
+      drop.y += drop.speed * particleStep;
       if (drop.y > height + drop.len) {
         drop.y = -drop.len;
         drop.x = Math.random() * width;
       }
 
       ctx.strokeStyle = 'rgba(' + rainCol.r + ',' + rainCol.g + ',' + rainCol.b + ',' + drop.alpha + ')';
-      ctx.lineWidth = drop.thickness * detail;
+      ctx.lineWidth = Math.max(2.5, drop.thickness * detail);
       ctx.beginPath();
       ctx.moveTo(drop.x, drop.y);
       ctx.lineTo(drop.x - 1.5, drop.y + drop.len);
@@ -747,8 +775,8 @@
     var sporeCol = getColor(0.3);
     for (var s = 0; s < spores.length; s++) {
       var sp = spores[s];
-      sp.x += sp.vx;
-      sp.y += sp.vy;
+      sp.x += sp.vx * particleStep;
+      sp.y += sp.vy * particleStep;
       if (sp.y < 0) {
         sp.y = height;
         sp.x = Math.random() * width;
@@ -784,7 +812,7 @@
 
       // Undulating tentacles
       ctx.strokeStyle = 'rgba(' + jCol.r + ',' + jCol.g + ',' + jCol.b + ',0.65)';
-      ctx.lineWidth = 1.2 * detail;
+      ctx.lineWidth = Math.max(2.5, 1.2 * detail);
       for (var t = -3; t <= 3; t++) {
         ctx.beginPath();
         var tx = t * 4.5 * detail;
@@ -801,7 +829,7 @@
 
   // 9. ZEN WATER GARDEN
   function renderZenWaterGarden(ctx, time, getColor, density, detail, showSecondary, variation) {
-    var rippleCount = Math.floor(MAX_RIPPLES * density);
+    var rippleCount = Math.min(MAX_RIPPLES, Math.floor(MAX_RIPPLES * density));
     for (var r = 0; r < rippleCount; r++) {
       var rip = ripples[r];
       rip.radius += rip.speed;
@@ -816,7 +844,7 @@
 
       var col = getColor(r / rippleCount);
       ctx.strokeStyle = 'rgba(' + col.r + ',' + col.g + ',' + col.b + ',' + (rip.alpha * 0.7) + ')';
-      ctx.lineWidth = 1.8 * detail;
+      ctx.lineWidth = Math.max(2.5, 1.8 * detail);
       ctx.shadowColor = 'rgb(' + col.r + ',' + col.g + ',' + col.b + ')';
       ctx.shadowBlur = 8;
 
@@ -828,7 +856,7 @@
     // Caustic Light Waves on Surface
     if (showSecondary) {
       var cCol = getColor(0.85);
-      ctx.lineWidth = 1.0 * detail;
+      ctx.lineWidth = Math.max(2.5, 1.0 * detail);
       ctx.strokeStyle = 'rgba(' + cCol.r + ',' + cCol.g + ',' + cCol.b + ',0.25)';
       for (var w = 0; w < 4; w++) {
         ctx.beginPath();
@@ -868,7 +896,7 @@
       ctx.fill();
 
       // Metallic Specular Glint Highlight
-      ctx.lineWidth = 2.0 * detail;
+      ctx.lineWidth = Math.max(2.5, 2.0 * detail);
       ctx.strokeStyle = 'rgba(255,255,255,0.7)';
       ctx.beginPath();
       for (var x2 = 0; x2 <= width; x2 += 10) {
@@ -895,7 +923,7 @@
     ctx.translate(cx, cy);
     ctx.rotate(pRot);
 
-    ctx.lineWidth = 2.5 * detail;
+    ctx.lineWidth = Math.max(2.5, 2.5 * detail);
     ctx.strokeStyle = '#FFFFFF';
     ctx.shadowColor = '#00F0FF';
     ctx.shadowBlur = 12;
@@ -948,7 +976,7 @@
     ctx.strokeStyle = 'rgba(' + Math.min(255, frostCol.r + 70) + ',' + Math.min(255, frostCol.g + 70) + ',' + Math.min(255, frostCol.b + 70) + ',0.85)';
     ctx.shadowColor = '#00F0FF';
     ctx.shadowBlur = 10;
-    ctx.lineWidth = 1.6 * detail;
+    ctx.lineWidth = Math.max(2.5, 1.6 * detail);
 
     // Hexagonal crystal dendrites
     var arms = 6;

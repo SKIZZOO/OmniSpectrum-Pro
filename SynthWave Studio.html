@@ -1,17 +1,18 @@
 <head>
   <title>SynthWave Studio</title>
-  <meta description="Next-generation retro-futuristic and superhero universe engine with dedicated character visual engines: Spider-Man Web Slinger, Miles Morales Venom Glitch, Symbiote Tendril Surge, Iron Man Arc Reactor HUD, Thor Thunderstorm, Captain America Shield Ricochet, Doctor Strange Mystic Mandala, Black Panther Wakanda Kinetic, Matrix Digital Rain, Tron Cyber Arena, Star-Lord Cosmic Nebula, Sine Wave Ribbon, and Outrun 3D Cyber Grid." />
+  <meta description="Retro highway pursuit, arcade portals, layered neon skylines, Outrun grids, and dedicated character engines with independent palette selection." />
   <meta publisher="SynthWave" />
 
   <!-- ================================================================= -->
   <!-- 1. UNIVERSE PRESETS & AESTHETIC STYLES                            -->
   <!-- ================================================================= -->
-  <meta property="themePreset" label="Hero Universe and Character Engine" type="combobox" values="Outrun Synthwave,Sine Wave Ribbon,Spider-Man Classic,Miles Morales (Spider-Verse),Venom Symbiote,Iron Man (Mark 85),Captain America,Thor (Asgardian),Doctor Strange (Mystic Mandala),Black Panther (Wakanda Kinetic),Matrix Digital Rain,Tron Cyber Arena,Star-Lord Cosmic Nebula,Cyberpunk 2077,Miami Hotline,Sunset Vaporwave,Custom Dual Gradient,Solid Color" default="Outrun Synthwave" tooltip="Select from iconic Synthwave, Spider-Man, Marvel superhero, and Sci-Fi visual engines" />
+  <meta property="themePreset" label="Scene and Character Engine" type="combobox" values="Outrun Synthwave,Neon Highway Pursuit,Retro Arcade Portal,Night City Skyline,Spider-Man Classic,Miles Morales (Spider-Verse),Venom Symbiote,Iron Man (Mark 85),Captain America,Thor (Asgardian),Doctor Strange (Mystic Mandala),Black Panther (Wakanda Kinetic),Matrix Digital Rain,Tron Cyber Arena,Star-Lord Cosmic Nebula" default="Outrun Synthwave" tooltip="Distinct scenes. Color variations are selected separately below." />
   <meta property="modeStyle" label="Aesthetic Style Variation" type="combobox" values="Style A - Harmonic Flow,Style B - High Energy Combat,Style C - Deep Obsidian Ambient" default="Style A - Harmonic Flow" tooltip="Selects visual style curve: smooth harmonic flow, intense high energy combat, or deep obsidian ambient" />
 
   <!-- ================================================================= -->
   <!-- 2. COLOR PALETTE, LED CONTRAST & BRIGHTNESS                       -->
   <!-- ================================================================= -->
+  <meta property="retroPalette" label="Color Palette Override" type="combobox" values="Preset Native,Miami Hotline,Sunset Vaporwave,Cyberpunk 2077,Custom Dual Gradient,Solid Color" default="Preset Native" tooltip="Recolors the scene without duplicating it in the engine picker." />
   <meta property="color1" label="Primary Accent Color" type="color" min="0" max="360" default="#FF007F" tooltip="Primary tone for custom gradient and theme blending" />
   <meta property="color2" label="Secondary Accent Color" type="color" min="0" max="360" default="#00F0FF" tooltip="Secondary tone for custom gradient and theme blending" />
   <meta property="colorTint" label="Custom Color Influence" type="number" min="0" max="100" default="0" tooltip="Blends your custom Color 1 and Color 2 into any active theme (0% = pure theme, 100% = full custom colors)" />
@@ -39,8 +40,6 @@
   <meta property="bassFlashMode" label="Bass Flash Color Engine" type="combobox" values="Primary Color,Secondary Color,Custom Color,White Hot,Rainbow Flow" default="Primary Color" tooltip="Color source engine for the bass beat flash" />
   <meta property="bassFlashColor" label="Bass Flash Custom Color" type="color" min="0" max="360" default="#FF007F" tooltip="Custom color for the bass beat flash" />
   <meta property="bassFlashIntensity" label="Bass Flash Intensity" type="number" min="10" max="100" default="50" tooltip="Brightness and opacity multiplier for bass beat flash" />
-  <meta property="bassShake" label="Bass Screen Shake Toggle" type="boolean" default="0" tooltip="Screen vibration and impact shake on heavy bass drops" />
-  <meta property="shakeIntensity" label="Screen Shake Intensity" type="number" min="10" max="100" default="40" tooltip="Vibration magnitude on sub-bass impact drops" />
   <meta property="strobeMode" label="Drop Strobe Flash Toggle" type="boolean" default="0" tooltip="High-energy concert rave strobe flashes when audio peaks drop" />
   <meta property="strobeColorSource" label="Strobe Color Mode" type="combobox" values="White Hot,Primary Color,Secondary Color,Custom Color,Rainbow Strobe" default="White Hot" tooltip="Color selection engine for concert rave strobe flashes" />
   <meta property="strobeColor" label="Strobe Flash Color" type="color" min="0" max="360" default="#FFFFFF" tooltip="Custom flash color for the high-energy drop strobe" />
@@ -80,7 +79,7 @@
   <meta property="softVignette" label="Cinematic Edge Vignette Toggle" type="boolean" default="1" tooltip="Darkens outer borders so center hero power pops with high contrast and zero light bleed on keyboards" />
   <meta property="vignetteStrength" label="Vignette Shading Depth" type="number" min="10" max="100" default="50" tooltip="Intensity of edge darkening" />
   <meta property="scanlines" label="Retro CRT Scanline Effect Toggle" type="boolean" default="0" tooltip="Applies authentic 80s arcade CRT monitor horizontal scanlines" />
-  <meta property="pixelRes" label="Pixel Resolution / LED Matrix Downsampler" type="number" min="5" max="100" default="100" tooltip="Downsamples canvas into crisp pixel blocks for keyboards, RAM sticks, and low-LED devices (100% = Smooth Full Res, 10% = Keyboard Matrix, 5% = Chunky Blocks)" />
+  <meta property="pixelRes" label="Pixel Resolution / LED Matrix Downsampler" type="number" min="5" max="100" default="100" tooltip="Blends averaged 22 by 6 keyboard cells with smooth rendering. 10 is full matrix and 100 is smooth." />
 
   <!-- ================================================================= -->
   <!-- 9. SCREEN GEOMETRY TRANSFORMS                                     -->
@@ -100,6 +99,10 @@
 </body>
 
 <script>
+  function boundedNumber(value, fallback, min, max) {
+    var number = value === undefined ? fallback : Number(value);
+    return Number.isFinite(number) ? Math.max(min, Math.min(max, number)) : fallback;
+  }
   console.clear();
 
   var canvas, ctx;
@@ -112,6 +115,8 @@
   var animTime = 0;
   var lastTick = Date.now();
   var isReady = false;
+  var particleStep = 1;
+  var dtForTaps = 1;
 
   var bassSmoothed = 0;
   var midSmoothed = 0;
@@ -144,7 +149,7 @@
     stars.push({
       x: Math.random() * width,
       y: Math.random() * height,
-      r: 0.5 + Math.random() * 1.4,
+      r: 2.5 + Math.random() * 1.5,
       twinkle: 0.8 + Math.random() * 2.5,
       phase: Math.random() * Math.PI * 2
     });
@@ -158,7 +163,7 @@
       y: Math.random() * height,
       speedY: -0.3 - Math.random() * 0.7,
       speedX: (Math.random() - 0.5) * 0.3,
-      r: 0.8 + Math.random() * 1.5
+      r: 2.5 + Math.random() * 1.5
     });
   }
 
@@ -442,6 +447,46 @@
 
   var frameDt = 0.016;
   function renderLoop() {
+    window.colorTint = boundedNumber(window.colorTint, 0, 0, 100);
+    window.masterBrightness = boundedNumber(window.masterBrightness, 100, 10, 100);
+    window.colorSaturation = boundedNumber(window.colorSaturation, 100, 50, 150);
+    window.colorCycleSpeed = boundedNumber(window.colorCycleSpeed, 25, 5, 100);
+    window.audioSens = boundedNumber(window.audioSens, 50, 5, 100);
+    window.volumeBoost = boundedNumber(window.volumeBoost, 6, 1, 25);
+    window.audioDecay = boundedNumber(window.audioDecay, 4, 1, 10);
+    window.bassFlashIntensity = boundedNumber(window.bassFlashIntensity, 50, 10, 100);
+    window.strobeIntensity = boundedNumber(window.strobeIntensity, 65, 10, 100);
+    window.engineSpeed = boundedNumber(window.engineSpeed, 30, 5, 150);
+    window.engineDensity = boundedNumber(window.engineDensity, 50, 10, 100);
+    window.engineScale = boundedNumber(window.engineScale, 50, 20, 100);
+    window.gridHeight = boundedNumber(window.gridHeight, 50, 20, 80);
+    window.tapSpeed = boundedNumber(window.tapSpeed, 50, 10, 100);
+    window.tapDuration = boundedNumber(window.tapDuration, 50, 10, 100);
+    window.glowRadius = boundedNumber(window.glowRadius, 5, 2, 25);
+    window.vignetteStrength = boundedNumber(window.vignetteStrength, 50, 10, 100);
+    window.pixelRes = boundedNumber(window.pixelRes, 100, 5, 100);
+    window.screenZoom = boundedNumber(window.screenZoom, 100, 25, 300);
+    window.screenPosX = boundedNumber(window.screenPosX, 0, -150, 150);
+    window.screenPosY = boundedNumber(window.screenPosY, 0, -100, 100);
+    window.screenStretchX = boundedNumber(window.screenStretchX, 100, 25, 250);
+    window.screenStretchY = boundedNumber(window.screenStretchY, 100, 25, 250);
+    window.screenRotation = boundedNumber(window.screenRotation, 0, -180, 180);
+    window.colorCycle = window.colorCycle === undefined ? 0 : Number(window.colorCycle) ? 1 : 0;
+    window.audioOn = window.audioOn === undefined ? 0 : Number(window.audioOn) ? 1 : 0;
+    window.bassTrigger = window.bassTrigger === undefined ? 1 : Number(window.bassTrigger) ? 1 : 0;
+    window.bassRipple = window.bassRipple === undefined ? 0 : Number(window.bassRipple) ? 1 : 0;
+    window.bassPulse = window.bassPulse === undefined ? 1 : Number(window.bassPulse) ? 1 : 0;
+    window.strobeMode = window.strobeMode === undefined ? 0 : Number(window.strobeMode) ? 1 : 0;
+    window.secondaryFX = window.secondaryFX === undefined ? 1 : Number(window.secondaryFX) ? 1 : 0;
+    window.mountainsOn = window.mountainsOn === undefined ? 1 : Number(window.mountainsOn) ? 1 : 0;
+    window.starsOn = window.starsOn === undefined ? 1 : Number(window.starsOn) ? 1 : 0;
+    window.bassSunPulse = window.bassSunPulse === undefined ? 1 : Number(window.bassSunPulse) ? 1 : 0;
+    window.tapEnable = window.tapEnable === undefined ? 0 : Number(window.tapEnable) ? 1 : 0;
+    window.glowBloom = window.glowBloom === undefined ? 1 : Number(window.glowBloom) ? 1 : 0;
+    window.softVignette = window.softVignette === undefined ? 1 : Number(window.softVignette) ? 1 : 0;
+    window.scanlines = window.scanlines === undefined ? 0 : Number(window.scanlines) ? 1 : 0;
+    window.screenMirrorH = window.screenMirrorH === undefined ? 0 : Number(window.screenMirrorH) ? 1 : 0;
+    window.screenMirrorV = window.screenMirrorV === undefined ? 0 : Number(window.screenMirrorV) ? 1 : 0;
     requestAnimationFrame(renderLoop);
     if (!isReady || !ctx) return;
 
@@ -458,6 +503,8 @@
     var audioTempo = (isAudio && liveAudioActive) ? (1.0 + Math.min(1.0, bassSmoothed) * 0.18) : 1.0;
     var velocity = (rawSpeed / 50.0) * 0.18 * audioTempo;
     animTime += dt * velocity;
+    particleStep = dt * 60 * velocity;
+    dtForTaps = dt * 60;
 
     var sens = (window.audioSens !== undefined ? Number(window.audioSens) : 50) / 45.0;
     var boost = (window.volumeBoost !== undefined ? Number(window.volumeBoost) : 6) / 5.0;
@@ -565,14 +612,6 @@
 
     var bassHit = Math.max(0, curBass - 0.30) * 1.8;
 
-    // Screen Impact Shake on sub-bass drops
-    var shakeX = 0, shakeY = 0;
-    if (window.bassShake && (bassHit > 0.18 || isBassKick)) {
-      var sMag = (bassHit * 3.5 + (isBassKick ? 2.5 : 0)) * ((window.shakeIntensity !== undefined ? Number(window.shakeIntensity) : 40) / 40.0);
-      shakeX = (Math.random() - 0.5) * sMag;
-      shakeY = (Math.random() - 0.5) * sMag;
-    }
-
     // Reset Canvas
     var bg = hexToRgb(window.bgColor || '#000000');
 
@@ -583,7 +622,7 @@
     ctx.fillStyle = 'rgb(' + bg.r + ',' + bg.g + ',' + bg.b + ')';
     ctx.fillRect(0, 0, width, height);
 
-    // Screen Geometry Transforms (with shake displacement)
+    // Screen Geometry Transforms
     var zoom = (window.screenZoom !== undefined ? window.screenZoom : 100) / 100.0;
     var posX = window.screenPosX !== undefined ? window.screenPosX : 0;
     var posY = window.screenPosY !== undefined ? window.screenPosY : 0;
@@ -596,7 +635,7 @@
     var cx = width * 0.5;
     var cy = height * 0.5;
 
-    ctx.translate(cx + posX + shakeX, cy + posY + shakeY);
+    ctx.translate(cx + posX, cy + posY);
     if (rotation !== 0) ctx.rotate(rotation);
     ctx.scale(zoom * stretchX * flipH, zoom * stretchY * flipV);
     ctx.translate(-cx, -cy);
@@ -614,7 +653,8 @@
     }
 
     function getColor(t) {
-      var c = getThemeColor(t, tTheme, c1, c2, tint);
+      var palette = window.retroPalette || 'Preset Native';
+      var c = getThemeColor(t, palette === 'Preset Native' ? tTheme : palette, c1, c2, tint);
       if (hueShift !== 0) c = applyHueShift(c, hueShift);
       if (masterS !== 1.0) c = adjustColor(c, 1.0, masterS);
       return c;
@@ -640,8 +680,8 @@
     var showSecondary = window.secondaryFX !== undefined ? (window.secondaryFX !== false && window.secondaryFX !== 0 && window.secondaryFX !== '0') : true;
 
     // Dedicated Visual Engine Dispatcher (Vaporwave effects disabled on other themes to eliminate overlap)
-    if (tTheme === 'Sine Wave Ribbon') {
-      renderSineWaveEngine(ctx, animTime, getColor, density, scale, showSecondary, bassSmoothed, midSmoothed, isBassKick, isCombat, isObsidian);
+    if (tTheme === 'Neon Highway Pursuit' || tTheme === 'Retro Arcade Portal' || tTheme === 'Night City Skyline') {
+      renderRetroScene(ctx, animTime, getColor, density, scale, showSecondary, bassSmoothed, midSmoothed, isBassKick, isCombat, isObsidian, tTheme);
     } else if (tTheme === 'Spider-Man Classic') {
       renderSpiderManWebEngine(ctx, animTime, getColor, density, scale, showSecondary, bassSmoothed, midSmoothed, isBassKick, isCombat, isObsidian);
     } else if (tTheme === 'Miles Morales (Spider-Verse)') {
@@ -691,20 +731,22 @@
     // PIXEL RESOLUTION / LED MATRIX FILTER
     var pRes = (window.pixelRes !== undefined) ? Math.max(5, Math.min(100, Number(window.pixelRes))) : 100;
     if (pRes < 100) {
-      var lowW = Math.max(6, Math.round(width * (pRes / 100)));
-      var lowH = Math.max(4, Math.round(height * (pRes / 100)));
+      var lowW = 22;
+      var lowH = 6;
       if (pixelCanvas.width !== lowW || pixelCanvas.height !== lowH) {
         pixelCanvas.width = lowW;
         pixelCanvas.height = lowH;
       }
-      pixelCtx.imageSmoothingEnabled = false;
-      pixelCtx.webkitImageSmoothingEnabled = false;
+      pixelCtx.imageSmoothingEnabled = true;
+      pixelCtx.imageSmoothingQuality = 'high';
+      pixelCtx.webkitImageSmoothingEnabled = true;
       pixelCtx.drawImage(canvas, 0, 0, lowW, lowH);
 
       ctx.save();
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.imageSmoothingEnabled = false;
       ctx.webkitImageSmoothingEnabled = false;
+      ctx.globalAlpha = Math.min(1, (100 - pRes) / 90);
       ctx.drawImage(pixelCanvas, 0, 0, lowW, lowH, 0, 0, width, height);
       ctx.restore();
     }
@@ -817,35 +859,6 @@
   }
 
   // 1. SINE WAVE RIBBON ENGINE
-  function renderSineWaveEngine(ctx, time, getColor, density, scale, showSecondary, bass, mid, isKick, isCombat, isObsidian) {
-    var kickAmp = isKick ? 25 : 0;
-    var combatSpeed = isCombat ? 1.4 : 1.0;
-    var waveThick = (28 + bass * 16 + (isCombat ? 6 : 0)) * scale;
-    var numWaves = showSecondary ? (isCombat ? 5 : 4) : 2;
-    var baseAmp = (50 + bass * 35 + mid * 20 + kickAmp) * scale;
-    var freq = (0.020 + mid * 0.004) * density;
-
-    for (var w = numWaves; w >= 1; w--) {
-      var wAlpha = (w === 1) ? (isObsidian ? 0.85 : 0.95) : (0.18 + (numWaves - w) * 0.12);
-      var col = getColor(0.05 + (w / numWaves) * 0.7);
-      var phase = (time * combatSpeed * 1.1) - w * 0.25;
-
-      ctx.lineWidth = waveThick + (numWaves - w) * 4;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.shadowColor = 'rgb(' + col.r + ',' + col.g + ',' + col.b + ')';
-      ctx.shadowBlur = (w === 1) ? ((isObsidian ? 3 : 6) + bass * 6) : 2;
-
-      ctx.beginPath();
-      for (var x = 0; x <= width; x += 4) {
-        var y = height * 0.5 + Math.sin(x * freq + phase) * baseAmp;
-        if (x === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.strokeStyle = 'rgba(' + col.r + ',' + col.g + ',' + col.b + ',' + wAlpha + ')';
-      ctx.stroke();
-    }
-  }
 
   // 2. SPIDER-MAN CLASSIC WEB-SLINGER ENGINE
   function renderSpiderManWebEngine(ctx, time, getColor, density, scale, showSecondary, bass, mid, isKick, isCombat, isObsidian) {
@@ -866,7 +879,7 @@
         var pR = pFrac * maxRingR;
         var pA = Math.max(0, (1.0 - pFrac) * (0.65 + bass * 0.35 + (isKick ? 0.3 : 0)));
         ctx.strokeStyle = 'rgba(' + spiderRed.r + ',' + spiderRed.g + ',' + spiderRed.b + ',' + pA.toFixed(3) + ')';
-        ctx.lineWidth = (1.6 + bass * 1.8 + (isKick ? 2.0 : 0)) * (isObsidian ? 0.75 : 1.0);
+        ctx.lineWidth = Math.max(2.5, (1.6 + bass * 1.8 + (isKick ? 2.0 : 0)) * (isObsidian ? 0.75 : 1.0));
         ctx.beginPath();
         ctx.arc(cx, cy, pR, 0, Math.PI * 2);
         ctx.stroke();
@@ -882,7 +895,7 @@
 
     var webAlpha = isObsidian ? 0.55 : 0.75;
     ctx.strokeStyle = 'rgba(' + webWhite.r + ',' + webWhite.g + ',' + webWhite.b + ',' + webAlpha + ')';
-    ctx.lineWidth = (1.2 + bass * 1.0 + (isKick ? 1.5 : 0)) * (isCombat ? 1.3 : 1.0);
+    ctx.lineWidth = Math.max(2.5, (1.2 + bass * 1.0 + (isKick ? 1.5 : 0)) * (isCombat ? 1.3 : 1.0));
     ctx.shadowColor = 'rgb(' + spiderBlue.r + ',' + spiderBlue.g + ',' + spiderBlue.b + ')';
     ctx.shadowBlur = (isObsidian ? 2 : 4) + bass * 6 + (isKick ? 6 : 0);
 
@@ -949,7 +962,7 @@
     // Bio-Electric Venom Arcs leaping across the canvas
     var arcs = Math.floor(((isCombat ? 4 : 2) + bass * 3 + (isKick ? 3 : 0)) * density);
     ctx.strokeStyle = 'rgb(' + venomGold.r + ',' + venomGold.g + ',' + venomGold.b + ')';
-    ctx.lineWidth = (2.0 + bass * 2.0 + (isKick ? 2.0 : 0)) * scale;
+    ctx.lineWidth = Math.max(2.5, (2.0 + bass * 2.0 + (isKick ? 2.0 : 0)) * scale);
     ctx.shadowColor = '#FFD700';
     ctx.shadowBlur = (isObsidian ? 4 : 6) + bass * 8 + (isKick ? 10 : 0);
 
@@ -981,7 +994,7 @@
 
     // Crawling Viscous Symbiote Liquid Tentacles
     var numTendrils = Math.floor((isCombat ? 8 : 6) * density) + 2;
-    ctx.lineWidth = (12 + bass * 14 + (isKick ? 8 : 0)) * scale;
+    ctx.lineWidth = Math.max(2.5, (12 + bass * 14 + (isKick ? 8 : 0)) * scale);
     ctx.lineCap = 'round';
     ctx.shadowColor = isObsidian ? '#000000' : ('rgb(' + vPurple.r + ',' + vPurple.g + ',' + vPurple.b + ')');
     ctx.shadowBlur = (isObsidian ? 3 : 6) + bass * 8 + (isKick ? 10 : 0);
@@ -1043,7 +1056,7 @@
       ctx.translate(cx, cy);
       var bracketR = (55 + bass * 25 + mid * 15) * scale;
       ctx.strokeStyle = 'rgba(' + imGold.r + ',' + imGold.g + ',' + imGold.b + ',0.75)';
-      ctx.lineWidth = isObsidian ? 1.0 : 1.5;
+      ctx.lineWidth = Math.max(2.5, isObsidian ? 1.0 : 1.5);
       var numBrackets = isCombat ? 8 : 4;
       var bSpin = time * (isCombat ? 0.6 : 0.25);
       for (var b = 0; b < numBrackets; b++) {
@@ -1067,7 +1080,7 @@
       ctx.rotate(rot);
 
       ctx.strokeStyle = 'rgba(' + arcCyan.r + ',' + arcCyan.g + ',' + arcCyan.b + ',0.85)';
-      ctx.lineWidth = ((r === rings ? 2.5 : 1.2) + bass * 1.5) * (isObsidian ? 0.8 : 1.0);
+      ctx.lineWidth = Math.max(2.5, ((r === rings ? 2.5 : 1.2) + bass * 1.5) * (isObsidian ? 0.8 : 1.0));
       ctx.shadowColor = isObsidian ? '#000000' : ('rgb(' + arcCyan.r + ',' + arcCyan.g + ',' + arcCyan.b + ')');
       ctx.shadowBlur = (isObsidian ? 3 : 5) + bass * 6;
 
@@ -1131,7 +1144,7 @@
         var boltSeed = Math.floor((time * strikeFreq + s * 2.4) / strikeMod) * 37 + s * 19;
         var startX = (width / (strikes + 1)) * (s + 1) + Math.sin(time * 1.5 + s) * 20;
         ctx.strokeStyle = 'rgb(' + tWhite.r + ',' + tWhite.g + ',' + tWhite.b + ')';
-        ctx.lineWidth = (2.4 + bass * 3.5 + (isKick ? 2.5 : 0)) * scale;
+        ctx.lineWidth = Math.max(2.5, (2.4 + bass * 3.5 + (isKick ? 2.5 : 0)) * scale);
 
         ctx.beginPath();
         ctx.moveTo(startX, 0);
@@ -1155,7 +1168,7 @@
 
         if (showSecondary) {
           ctx.strokeStyle = 'rgba(' + tGold.r + ',' + tGold.g + ',' + tGold.b + ',0.75)';
-          ctx.lineWidth = 1.2;
+          ctx.lineWidth = 2.5;
           ctx.beginPath();
           ctx.arc(lx, height - 8, (26 + bass * 30 + mid * 15) * scale, 0, Math.PI * 2);
           ctx.stroke();
@@ -1292,7 +1305,7 @@
 
       var rCol = (r % 2 === 1) ? mGold : mOrange;
       ctx.strokeStyle = 'rgba(' + rCol.r + ',' + rCol.g + ',' + rCol.b + ',0.85)';
-      ctx.lineWidth = ((r === numRings ? 2.2 : 1.3) + bass * 1.5) * (isObsidian ? 0.8 : 1.0);
+      ctx.lineWidth = Math.max(2.5, ((r === numRings ? 2.2 : 1.3) + bass * 1.5) * (isObsidian ? 0.8 : 1.0));
       ctx.shadowColor = isObsidian ? '#000000' : ('rgb(' + rCol.r + ',' + rCol.g + ',' + rCol.b + ')');
       ctx.shadowBlur = (isObsidian ? 3 : 6) + bass * 8 + (isKick ? 12 : 0);
 
@@ -1326,7 +1339,7 @@
     ctx.rotate(starRot);
     var starR = (28 + bass * 24 + (isKick ? 15 : 0)) * scale;
     ctx.strokeStyle = 'rgba(' + mCrimson.r + ',' + mCrimson.g + ',' + mCrimson.b + ',0.9)';
-    ctx.lineWidth = 1.8 + bass * 1.5;
+    ctx.lineWidth = Math.max(2.5, 1.8 + bass * 1.5);
     ctx.beginPath();
     var points = isCombat ? 8 : 6;
     for (var p = 0; p < points * 2; p++) {
@@ -1385,7 +1398,7 @@
     var cellH = height / rows;
 
     ctx.save();
-    ctx.lineWidth = (1.2 + bass * 1.8 + (isKick ? 2.0 : 0)) * scale;
+    ctx.lineWidth = Math.max(2.5, (1.2 + bass * 1.8 + (isKick ? 2.0 : 0)) * scale);
     ctx.shadowColor = isObsidian ? '#000000' : ('rgb(' + pPurple.r + ',' + pPurple.g + ',' + pPurple.b + ')');
     ctx.shadowBlur = (isObsidian ? 3 : 6) + bass * 8 + (isKick ? 12 : 0);
 
@@ -1429,7 +1442,7 @@
 
       // Sharp tooth chevron downward
       ctx.strokeStyle = 'rgba(' + pPurple.r + ',' + pPurple.g + ',' + pPurple.b + ',0.85)';
-      ctx.lineWidth = 1.6 * scale;
+      ctx.lineWidth = Math.max(2.5, 1.6 * scale);
       ctx.beginPath();
       ctx.moveTo(nx - 4 * scale, ny);
       ctx.lineTo(nx, ny + 12 * scale + bass * 10 * scale);
@@ -1442,7 +1455,7 @@
       var shockR = ((time * 30) % 120 + bass * 25) * scale;
       var sAlpha = Math.max(0, 1.0 - shockR / (120 * scale));
       ctx.strokeStyle = 'rgba(' + pViolet.r + ',' + pViolet.g + ',' + pViolet.b + ',' + sAlpha.toFixed(3) + ')';
-      ctx.lineWidth = 3.5 * scale;
+      ctx.lineWidth = Math.max(2.5, 3.5 * scale);
       ctx.beginPath();
       ctx.arc(cx, cy, shockR, 0, Math.PI * 2);
       ctx.stroke();
@@ -1478,7 +1491,7 @@
 
       var x = c * colW + colW * 0.5;
       ctx.strokeStyle = grad;
-      ctx.lineWidth = (2.2 + bass * 1.5) * scale;
+      ctx.lineWidth = Math.max(2.5, (2.2 + bass * 1.5) * scale);
       ctx.beginPath();
       ctx.moveTo(x, Math.max(0, headY - trailLen));
       ctx.lineTo(x, Math.min(height, headY));
@@ -1529,7 +1542,7 @@
     // Glowing Orthogonal Circuit Traces across floor
     ctx.save();
     var numLines = Math.floor(6 * density) + 3;
-    ctx.lineWidth = (1.2 + bass * 1.2) * (isObsidian ? 0.8 : 1.0);
+    ctx.lineWidth = Math.max(2.5, (1.2 + bass * 1.2) * (isObsidian ? 0.8 : 1.0));
     ctx.strokeStyle = 'rgba(' + tBlue.r + ',' + tBlue.g + ',' + tBlue.b + ',0.55)';
     ctx.shadowColor = isObsidian ? '#000000' : ('rgb(' + tCyan.r + ',' + tCyan.g + ',' + tCyan.b + ')');
     ctx.shadowBlur = (isObsidian ? 3 : 6) + bass * 6;
@@ -1564,7 +1577,7 @@
 
     // Outer Aerodynamic Bladed Ring
     ctx.strokeStyle = 'rgba(' + tCyan.r + ',' + tCyan.g + ',' + tCyan.b + ',0.95)';
-    ctx.lineWidth = (3.5 + bass * 3.0) * scale;
+    ctx.lineWidth = Math.max(2.5, (3.5 + bass * 3.0) * scale);
     ctx.shadowColor = 'rgb(' + tCyan.r + ',' + tCyan.g + ',' + tCyan.b + ')';
     ctx.shadowBlur = (isObsidian ? 4 : 8) + bass * 12 + (isKick ? 15 : 0);
     ctx.beginPath();
@@ -1573,7 +1586,7 @@
 
     // Inner Glowing Core Hub
     ctx.strokeStyle = 'rgba(' + tOrange.r + ',' + tOrange.g + ',' + tOrange.b + ',0.85)';
-    ctx.lineWidth = 1.8 * scale;
+    ctx.lineWidth = Math.max(2.5, 1.8 * scale);
     ctx.beginPath();
     ctx.arc(0, 0, discR * 0.55, 0, Math.PI * 2);
     ctx.stroke();
@@ -1593,7 +1606,7 @@
     if (isKick) {
       var clashR = (discR * 2.2 + bass * 30) * scale;
       ctx.strokeStyle = 'rgba(' + tCyan.r + ',' + tCyan.g + ',' + tCyan.b + ',0.85)';
-      ctx.lineWidth = 2.5 * scale;
+      ctx.lineWidth = Math.max(2.5, 2.5 * scale);
       ctx.beginPath();
       ctx.arc(discX, discY, clashR, 0, Math.PI * 2);
       ctx.stroke();
@@ -1674,7 +1687,7 @@
     var mCol = getColor(0.3);
     ctx.save();
     ctx.strokeStyle = 'rgba(' + mCol.r + ',' + mCol.g + ',' + mCol.b + ',0.9)';
-    ctx.lineWidth = isCombat ? 1.8 : 1.4;
+    ctx.lineWidth = Math.max(2.5, isCombat ? 1.8 : 1.4);
     ctx.shadowColor = isObsidian ? '#000000' : ('rgb(' + mCol.r + ',' + mCol.g + ',' + mCol.b + ')');
     ctx.shadowBlur = (isObsidian ? 3 : 6) + (isKick ? 6 : 0);
 
@@ -1701,7 +1714,7 @@
 
     // Internal Wireframe Mountain Ridge Lines (Secondary details & density controlled)
     if (showSecondary) {
-      ctx.lineWidth = isObsidian ? 0.6 : 0.8;
+      ctx.lineWidth = Math.max(2.5, isObsidian ? 0.6 : 0.8);
       ctx.strokeStyle = 'rgba(' + mCol.r + ',' + mCol.g + ',' + mCol.b + ',0.4)';
       var rRange = Math.max(1, Math.min(3, Math.round(2 * density)));
       for (var p = 1; p < peaks.length - 1; p += 2) {
@@ -1790,7 +1803,7 @@
     var gCol = getColor(0.85);
 
     ctx.save();
-    ctx.lineWidth = (1.2 + bass * 1.2) * (isCombat ? 1.25 : 1.0);
+    ctx.lineWidth = Math.max(2.5, (1.2 + bass * 1.2) * (isCombat ? 1.25 : 1.0));
     ctx.strokeStyle = 'rgba(' + gCol.r + ',' + gCol.g + ',' + gCol.b + ',0.85)';
     ctx.shadowColor = isObsidian ? '#000000' : ('rgb(' + gCol.r + ',' + gCol.g + ',' + gCol.b + ')');
     ctx.shadowBlur = (isObsidian ? 2 : 4) + bass * 4;
@@ -1825,8 +1838,8 @@
       var emberCol = getColor(0.85);
       for (var em = 0; em < MAX_EMBERS; em++) {
         var emb = embers[em];
-        emb.y += emb.speedY * (isCombat ? 1.4 : 1.0);
-        emb.x += emb.speedX;
+        emb.y += emb.speedY * (isCombat ? 1.4 : 1.0) * particleStep;
+        emb.x += emb.speedX * particleStep;
         if (emb.y < horizonY - 30) {
           emb.y = height + 5;
           emb.x = Math.random() * width;
@@ -1845,8 +1858,8 @@
       var rip = tapRipples[i];
       if (!rip.active) continue;
 
-      rip.age++;
-      rip.radius += rip.speed;
+      rip.age += dtForTaps;
+      rip.radius += rip.speed * dtForTaps;
       rip.alpha = Math.max(0, 1.0 - (rip.age / rip.maxAge));
 
       if (rip.age >= rip.maxAge || rip.alpha <= 0.01) {
@@ -1863,7 +1876,7 @@
         var strands = 8;
         var rLen = rip.radius * 0.9;
         ctx.strokeStyle = 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + (rip.alpha * 0.9) + ')';
-        ctx.lineWidth = 1.3;
+        ctx.lineWidth = 2.5;
         for (var s = 0; s < strands; s++) {
           var ang = (s / strands) * Math.PI * 2;
           ctx.beginPath();
@@ -1887,7 +1900,7 @@
 
       } else if (rip.style === 'Bio-Electric Sparks') {
         ctx.strokeStyle = 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + rip.alpha + ')';
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 2.5;
         for (var a = 0; a < 6; a++) {
           var baseAng = (a / 6) * Math.PI * 2 + rip.seed;
           var curX = rip.x, curY = rip.y;
@@ -1911,7 +1924,7 @@
         ctx.stroke();
 
       } else if (rip.style === 'Laser Crossbeams') {
-        ctx.lineWidth = 1.8;
+        ctx.lineWidth = 2.5;
         ctx.strokeStyle = 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + rip.alpha + ')';
         ctx.beginPath();
         ctx.moveTo(0, rip.y);
@@ -1922,7 +1935,7 @@
 
       } else if (rip.style === 'Mystic Tao Mandala') {
         ctx.strokeStyle = 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + rip.alpha + ')';
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 2.5;
         ctx.beginPath();
         ctx.arc(rip.x, rip.y, rip.radius, 0, Math.PI * 2);
         ctx.stroke();
@@ -1939,7 +1952,7 @@
 
       } else if (rip.style === 'Vibranium Pulse') {
         ctx.strokeStyle = 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + rip.alpha + ')';
-        ctx.lineWidth = 2.4;
+        ctx.lineWidth = 2.5;
         ctx.beginPath();
         ctx.arc(rip.x, rip.y, rip.radius, 0, Math.PI * 2);
         ctx.stroke();
@@ -1958,7 +1971,7 @@
           var wR = rip.radius - w * 12;
           if (wR > 0) {
             ctx.strokeStyle = 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + (rip.alpha * (1 - w * 0.28)) + ')';
-            ctx.lineWidth = 1.6;
+            ctx.lineWidth = 2.5;
             ctx.beginPath();
             ctx.arc(rip.x, rip.y, wR, 0, Math.PI * 2);
             ctx.stroke();
@@ -1969,4 +1982,113 @@
       ctx.restore();
     }
   }
+// BEGIN RETRO SCENES
+// Authored extension, embedded by tools/build_synthwave.js.
+function renderRetroScene(ctx, time, getColor, density, scale, secondary, bass, mid, kick, combat, obsidian, scene) {
+  var horizon = height * Number(window.gridHeight) / 100;
+  var amount = Math.max(4, Math.round(12 * density));
+  var pulse = window.bassSunPulse ? bass + (kick ? 0.3 : 0) : 0;
+  var energy = (obsidian ? 0.55 : 0.85) + pulse * 0.12;
+  var pace = combat ? 1.3 : 1;
+  function paint(t, alpha) {
+    var c = getColor(t); return 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + Math.max(0, Math.min(1, alpha)) + ')';
+  }
+  function line(t, alpha, width) {
+    ctx.strokeStyle = paint(t, alpha); ctx.lineWidth = Math.max(2.5, width); ctx.stroke();
+  }
+  ctx.save();
+  if (window.starsOn) {
+    for (var star = 0; star < amount; star++) {
+      var sx = (star * 73.1) % 320, sy = (star * 37.9) % Math.max(1, horizon);
+      ctx.fillStyle = paint(star / amount, 0.25 + 0.2 * Math.sin(time + star));
+      ctx.beginPath(); ctx.arc(sx, sy, 2.5, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  if (scene === 'Neon Highway Pursuit') {
+    if (window.mountainsOn) renderMountains(ctx, horizon, getColor, mid, density, secondary, kick, combat, obsidian);
+    // Perspective road bends continuously; segment depth is integrated from time.
+    var bend = Math.sin(time * 0.5) * 48;
+    for (var lane = -2; lane <= 2; lane++) {
+      ctx.beginPath();
+      for (var s = 0; s <= 30; s++) {
+        var z = s / 30, roadY = horizon + z * z * (height - horizon);
+        var roadX = 160 + bend * (1 - z) * z + lane * z * 80 * scale;
+        if (!s) ctx.moveTo(roadX, roadY); else ctx.lineTo(roadX, roadY);
+      }
+      line(lane % 2 ? 0.25 : 0.8, energy, lane === -2 || lane === 2 ? 4 : 2.5);
+    }
+    for (var marker = 0; marker < amount; marker++) {
+      var depth = ((marker / amount + time * 0.25 * pace) % 1);
+      var markerY = horizon + depth * depth * (height - horizon);
+      for (var side = -1; side <= 1; side += 2) {
+        ctx.beginPath(); ctx.moveTo(160 + bend * (1 - depth) * depth + side * depth * 160 * scale, markerY);
+        ctx.lineTo(160 + bend * (1 - depth) * depth + side * depth * 185 * scale, markerY - 4 - depth * 7);
+        line(side > 0 ? 0.25 : 0.8, depth * energy, 3 + depth * 2);
+      }
+    }
+    if (secondary) {
+      for (var car = 0; car < 3; car++) {
+        var carZ = (0.2 + car * 0.25 + time * 0.045 * pace) % 1;
+        var cy = horizon + carZ * carZ * (height - horizon);
+        var cx = 160 + (car - 1) * carZ * 105 + bend * (1 - carZ) * carZ;
+        var carW = Math.max(6, carZ * 22 * scale);
+        ctx.fillStyle = paint(0.2, energy); ctx.fillRect(cx - carW, cy, carW * 2, 4 + carZ * 5);
+        ctx.fillStyle = paint(0.8, 0.9); ctx.fillRect(cx - carW, cy + 3, 5, 3); ctx.fillRect(cx + carW - 5, cy + 3, 5, 3);
+      }
+    }
+  } else if (scene === 'Retro Arcade Portal') {
+    // Nested octagonal portals, with alternating orientation and chasing corners.
+    var rotation = Math.sin(time * 0.6) * 0.25;
+    for (var portal = amount - 1; portal >= 0; portal--) {
+      var travel = (portal / amount + time * 0.14 * pace) % 1;
+      var reach = (12 + travel * travel * 210) * scale;
+      ctx.beginPath();
+      for (var corner = 0; corner <= 8; corner++) {
+        var angle = corner / 8 * Math.PI * 2 + rotation * (portal % 2 ? -1 : 1);
+        var px = 160 + Math.cos(angle) * reach, py = horizon + Math.sin(angle) * reach * 0.65;
+        if (!corner) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      line(travel, travel * energy, 3 + travel * 3 + mid * 2);
+      if (secondary) {
+        var chase = time * 2 + portal * 0.8;
+        ctx.fillStyle = paint(travel + 0.2, Math.min(1, travel + 0.3));
+        ctx.beginPath(); ctx.arc(160 + Math.cos(chase) * reach, horizon + Math.sin(chase) * reach * 0.65, 3 + travel * 2, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    if (window.mountainsOn) {
+      ctx.beginPath(); ctx.moveTo(0, height); ctx.lineTo(160, horizon); ctx.lineTo(320, height); line(0.6, 0.3, 3);
+    }
+  } else {
+    // Three skyline layers: silhouettes, lit facades, and moving window traffic.
+    for (var layer = 0; layer < 3; layer++) {
+      if (layer === 0 && !window.mountainsOn) continue;
+      var buildings = Math.max(5, Math.round(amount * (0.6 + layer * 0.2)));
+      var spacing = 360 / buildings;
+      for (var building = -1; building < buildings + 1; building++) {
+        var drift = (time * (3 + layer * 4) * pace) % spacing;
+        var bx = building * spacing - drift;
+        var bh = (18 + ((building + buildings) * 37 % 65)) * scale * (0.55 + layer * 0.2);
+        var base = horizon + layer * 28;
+        ctx.fillStyle = '#000000'; ctx.fillRect(bx, base - bh, spacing - 4, bh);
+        ctx.beginPath(); ctx.moveTo(bx, base); ctx.lineTo(bx, base - bh); ctx.lineTo(bx + spacing - 4, base - bh); ctx.lineTo(bx + spacing - 4, base);
+        line(layer / 3 + building * 0.04, energy * (0.3 + layer * 0.2), 2.5);
+        if (secondary) {
+          for (var floor = 0; floor < Math.floor(bh / 11); floor++) {
+            ctx.fillStyle = paint((building + floor) % 4 / 4, 0.3 + 0.4 * (0.5 + 0.5 * Math.sin(time * 2 + building + floor)));
+            ctx.fillRect(bx + 4, base - bh + 5 + floor * 11, Math.max(3, spacing - 12), 3.5);
+          }
+        }
+      }
+    }
+    // Broken neon reflections ripple on the water beneath the city.
+    for (var reflection = 0; reflection < amount; reflection++) {
+      var ry = horizon + 60 + reflection * 4;
+      ctx.beginPath(); ctx.moveTo(15 + Math.sin(time * 2 + reflection) * 15, ry); ctx.lineTo(300 + Math.cos(time + reflection) * 12, ry);
+      line(reflection / amount, 0.12 + mid * 0.12, 3);
+    }
+  }
+  ctx.restore();
+}
+
+// END RETRO SCENES
 </script>

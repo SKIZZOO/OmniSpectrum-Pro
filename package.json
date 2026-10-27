@@ -5,7 +5,12 @@
   "main": "test_spectrapulse.js",
   "scripts": {
     "start": "node src/server.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build:effects": "node tools/build_studios.js && node tools/build_synthwave.js",
+    "build:preview": "node tools/build_preview.js",
+    "validate": "node validate_meta.js",
+    "test": "node tools/test_effects.js",
+    "test:render": "node tools/render_effects.js",
+    "sync:effects": "node tools/sync_effects.js"
   },
   "repository": {
     "type": "git",
@@ -19,6 +24,9 @@
     "url": "https://github.com/SKIZZOO/OmniSpectrum-Pro/issues"
   },
   "homepage": "https://github.com/SKIZZOO/OmniSpectrum-Pro#readme",
+  "devDependencies": {
+    "@napi-rs/canvas": "0.1.100"
+  },
   "dependencies": {
     "node-hid": "^3.4.0",
     "ws": "^8.22.0"

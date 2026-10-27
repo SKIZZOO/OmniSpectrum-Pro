@@ -1,0 +1,22 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const file = path.join(root, 'SynthWave Studio.html');
+let html = fs.readFileSync(file, 'utf8');
+const modes = ['Outrun Synthwave', 'Neon Highway Pursuit', 'Retro Arcade Portal', 'Night City Skyline', 'Spider-Man Classic', 'Miles Morales (Spider-Verse)', 'Venom Symbiote', 'Iron Man (Mark 85)', 'Captain America', 'Thor (Asgardian)', 'Doctor Strange (Mystic Mandala)', 'Black Panther (Wakanda Kinetic)', 'Matrix Digital Rain', 'Tron Cyber Arena', 'Star-Lord Cosmic Nebula'];
+html = html.replace(/<meta property="themePreset"[^>]+>/, `<meta property="themePreset" label="Scene and Character Engine" type="combobox" values="${modes.join(',')}" default="Outrun Synthwave" tooltip="Distinct scenes. Color variations are selected separately below." />`);
+const palette = '  <meta property="retroPalette" label="Color Palette Override" type="combobox" values="Preset Native,Miami Hotline,Sunset Vaporwave,Cyberpunk 2077,Custom Dual Gradient,Solid Color" default="Preset Native" tooltip="Recolors the scene without duplicating it in the engine picker." />';
+if (!html.includes('<meta property="retroPalette"')) html = html.replace('  <meta property="color1"', palette + '\n  <meta property="color1"');
+html = html.replace('var c = getThemeColor(t, tTheme, c1, c2, tint);', "var palette = window.retroPalette || 'Preset Native';\n      var c = getThemeColor(t, palette === 'Preset Native' ? tTheme : palette, c1, c2, tint);");
+// Keep the dedicated Sine Wave Studio as the canonical ribbon effect.
+html = html.replace(/    if \(tTheme === 'Sine Wave Ribbon'\) \{\r?\n[^\n]+\r?\n    } else if/, '    if');
+html = html.replace(/  function renderSineWaveEngine\([\s\S]*?\n  }\r?\n/, '');
+const dispatch = "    if (tTheme === 'Neon Highway Pursuit' || tTheme === 'Retro Arcade Portal' || tTheme === 'Night City Skyline') {\n      renderRetroScene(ctx, animTime, getColor, density, scale, showSecondary, bassSmoothed, midSmoothed, isBassKick, isCombat, isObsidian, tTheme);\n    } else if (tTheme === 'Spider-Man Classic')";
+if (!html.includes('renderRetroScene(ctx, animTime')) html = html.replace("    if (tTheme === 'Spider-Man Classic')", dispatch);
+const source = fs.readFileSync(path.join(root, 'src/synthwave-scenes.js'), 'utf8');
+const extension = '// BEGIN RETRO SCENES\n' + source + '\n// END RETRO SCENES';
+if (html.includes('// BEGIN RETRO SCENES')) html = html.replace(/\/\/ BEGIN RETRO SCENES[\s\S]*?\/\/ END RETRO SCENES/, () => extension);
+else html = html.replace('</script>', extension + '\n</script>');
+html = html.replace(/<meta description="[^"]+"/, '<meta description="Retro highway pursuit, arcade portals, layered neon skylines, Outrun grids, and dedicated character engines with independent palette selection."');
+fs.writeFileSync(file, html);
+console.log('Built SynthWave scenes and independent palette control');

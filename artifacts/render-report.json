@@ -1,0 +1,108 @@
+[
+  {
+    "name": "Nature Studio",
+    "defaultRowEnergy": [
+      42.33,
+      102.28,
+      170.66,
+      125.65,
+      148.16,
+      122.13
+    ]
+  },
+  {
+    "name": "SynthWave Studio",
+    "defaultRowEnergy": [
+      4.47,
+      14.9,
+      83.01,
+      139.46,
+      111.03,
+      53.78
+    ],
+    "distinctModes": 15
+  },
+  {
+    "name": "Sine Wave Studio",
+    "defaultRowEnergy": [
+      101.19,
+      88.87,
+      80.02,
+      81.44,
+      89.66,
+      81.97
+    ]
+  },
+  {
+    "name": "Aetheria Ambient Studio",
+    "defaultRowEnergy": [
+      58.49,
+      171.66,
+      200.75,
+      173.14,
+      123.13,
+      45.95
+    ]
+  },
+  {
+    "name": "SpectraPulse Studio",
+    "defaultRowEnergy": [
+      128.15,
+      206.94,
+      206.3,
+      206.29,
+      206.91,
+      203.15
+    ]
+  },
+  {
+    "name": "Nexus Spectrum",
+    "defaultRowEnergy": [
+      37,
+      215.96,
+      223.7,
+      223.7,
+      223.7,
+      217.19
+    ]
+  },
+  {
+    "name": "Cosmic Studio",
+    "defaultRowEnergy": [
+      40.99,
+      43.5,
+      44.83,
+      42.44,
+      43.6,
+      42.82
+    ],
+    "distinctModes": 6,
+    "frameRateMeanPixelDifference": 0
+  },
+  {
+    "name": "Liquid Studio",
+    "defaultRowEnergy": [
+      24.52,
+      19.72,
+      14.69,
+      15.34,
+      24.06,
+      21.85
+    ],
+    "distinctModes": 6,
+    "frameRateMeanPixelDifference": 0
+  },
+  {
+    "name": "Kinetic Studio",
+    "defaultRowEnergy": [
+      12.38,
+      21.15,
+      15.13,
+      15.36,
+      15.44,
+      4.09
+    ],
+    "distinctModes": 6,
+    "frameRateMeanPixelDifference": 0
+  }
+]
