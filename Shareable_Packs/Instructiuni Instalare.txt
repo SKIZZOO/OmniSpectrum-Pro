@@ -1,9 +1,0 @@
-﻿=== INSTALARE EFECTE SIGNALRGB ===
-
-1. Apasa tasta Windows + R de pe tastatura.
-2. Copiaza si lipeste urmatoarea comanda, apoi apasa Enter:
-   %USERPROFILE%\Documents\WhirlwindFX\Effects
-
-3. Trage fisierele .html si .png din aceasta arhiva direct in folderul Effects deschis.
-4. Deschide aplicatia SignalRGB (sau da un restart la program daca este deja deschis).
-5. Efectul va aparea imediat in lista ta de efecte cu poza si toate setarile!

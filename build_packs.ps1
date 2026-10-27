@@ -5,7 +5,7 @@ $effects = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'effects.json') -Ra
 $retired = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'retired-effects.json') -Raw | ConvertFrom-Json
 & node (Join-Path $PSScriptRoot 'validate_meta.js')
 if ($LASTEXITCODE -ne 0) { throw 'Effect validation failed; packages were not built.' }
-$instructions = Join-Path $packsDir 'Instructiuni Instalare.txt'
+$instructions = Join-Path $packsDir 'INSTALL.txt'
 $allFiles = @($instructions)
 foreach ($effect in $effects) {
     $files = @((Join-Path $PSScriptRoot "$effect.html"), (Join-Path $PSScriptRoot "$effect.png"), $instructions)

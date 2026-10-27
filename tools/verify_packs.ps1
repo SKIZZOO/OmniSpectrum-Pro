@@ -25,7 +25,7 @@ function Test-Package([string]$Name, [string[]]$Expected) {
         Write-Host "Verified $Name"
     } finally { $archive.Dispose() }
 }
-$instructions = Join-Path $root 'Shareable_Packs\Instructiuni Instalare.txt'
+$instructions = Join-Path $root 'Shareable_Packs\INSTALL.txt'
 $allFiles = @($instructions)
 foreach ($effect in $effects) {
     $files = @((Join-Path $root "$effect.html"), (Join-Path $root "$effect.png"), $instructions)

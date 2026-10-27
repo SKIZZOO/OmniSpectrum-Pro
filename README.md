@@ -1,92 +1,120 @@
-# OmniSpectrum Pro — SignalRGB Lighting Suite
+<p align="center">
+  <img src="docs/media/hero.png" alt="OmniSpectrum Pro: nine lighting studios, with real renders of SynthWave, Cosmic, Liquid and Kinetic scenes" width="100%">
+</p>
 
-Nine curated standalone canvas effects for SignalRGB. Cosmic, Liquid and Kinetic contain eighteen procedural scenes; SynthWave includes fifteen distinct scenes and character engines, with palette variations selected separately. Open **Preview.html** directly in a browser to explore settings and an averaged 22×6 keyboard preview. It runs offline and includes optional synthetic test audio.
+<h1 align="center">OmniSpectrum Pro</h1>
 
-## Effects
+<p align="center">
+  <strong>Nine custom lighting studios for SignalRGB.</strong><br>
+  Retro highways, living biomes, cosmic fields, flowing ink, and reactive energy.<br>
+  Standalone effects with adjustable colors, motion, audio response, and keyboard sampling.
+</p>
 
-| Studio | Engines |
+<p align="center">
+  <a href="https://github.com/SKIZZOO/OmniSpectrum-Pro/raw/refs/heads/main/Shareable_Packs/SignalRGB_Studio_Effects_Pack.zip"><strong>Download the complete pack</strong></a>
+  &nbsp; · &nbsp; <a href="#install-in-2-minutes">Install</a>
+  &nbsp; · &nbsp; <a href="#see-it-in-motion">Animated previews</a>
+  &nbsp; · &nbsp; <a href="docs/GALLERY.md">Full gallery</a>
+</p>
+
+## Install in 2 minutes
+
+You need **SignalRGB on Windows**. Installing these effects does **not** require Node.js, a terminal, or the optional hardware bridge.
+
+1. **[Download the complete effects pack](https://github.com/SKIZZOO/OmniSpectrum-Pro/raw/refs/heads/main/Shareable_Packs/SignalRGB_Studio_Effects_Pack.zip)** and extract the ZIP.
+2. Press **Win + R**, paste the path below, and press Enter. Create the folder if it does not exist.
+
+   ```text
+   %USERPROFILE%\Documents\WhirlwindFX\Effects
+   ```
+
+3. **Copy the `.html` and matching `.png` files directly into `Effects`.** Keep each pair's filenames unchanged. Do not leave them inside another ZIP-named subfolder.
+4. **Fully exit and reopen SignalRGB**, select a studio from your Library, and adjust its controls on the Customize page.
+
+![Three-step installation guide and an example of correctly paired HTML and PNG files in the user Effects folder](docs/media/install.png)
+
+**Install in one location only.** Copying the same effects into both the user folder and the application’s `Dynamic` folder can produce duplicate entries. Older OmniSpectrum and v1.0 files are historical references; use the curated ZIP above for the current nine-studio library.
+
+The user folder above is listed in [SignalRGB’s official file-location guide](https://docs.signalrgb.com/guides/installation-setup/file-locations/). For screenshots of the customization controls, see [SignalRGB’s official customization guide](https://docs.signalrgb.com/guides/effects-customization/how-to-customize-effects/).
+
+**Need help?** [Detailed installation, updating, and duplicate cleanup →](docs/INSTALL.md)
+
+## See it in motion
+
+These are **actual Canvas renders of the effects**, including a simulated tap in each clip. They are not keyboard photographs. Audio visualizers elsewhere in the gallery use synthetic input; the four clips below run with audio off and increased motion speed for a compact preview.
+
+| SynthWave · Highway Pursuit | Cosmic · Accretion Lens |
 | --- | --- |
-| Cosmic Studio | Nebula Veils, Orbital Resonance, Solar Prominences, Meteor Tides, Accretion Lens, Pulsar Lighthouse |
-| Liquid Studio | Chromatic Ink, Tidal Silk, Lava Lanterns, Prismatic Caustics, Marbling Vortex, Jellyfish Bloom |
-| Kinetic Studio | Photon Lanes, Resonance Rings, Prism Loom, Magnetic Waves, Circuit Couriers, Chladni Resonator |
-| Nature Studio | Twelve nature biomes with animated scenery and interactive particles |
-| SynthWave Studio | Outrun, Neon Highway Pursuit, Retro Arcade Portal, Night City Skyline and eleven character engines |
-| Sine Wave Studio | Harmonic ribbons, trailing echoes and tap patterns |
-| Aetheria Ambient Studio | Twelve ambient engines |
-| SpectraPulse Studio | Spectrum, wave, rain and energy visualizers |
-| Nexus Spectrum | Four frequency spectrum layouts |
+| <img src="docs/media/synthwave.gif" alt="Animated neon highway with passing road markers, traffic, and a tap ripple" width="400"> | <img src="docs/media/cosmic.gif" alt="Animated accretion disk with a dark core and an interactive gravity well" width="400"> |
+| Curving road, layered mountains, and moving traffic. | Warped disk, orbiting light, and gravity that bends nearby geometry. |
 
-SpectraPulse is the canonical spectrum suite. The identical active OmniSpectrum alias and installed v1.0 entries are retired from the library and packages. Their repository source and frozen `releases/v1.0/` files remain historical references. `retired-effects.json` lists those retired names.
+| Liquid · Jellyfish Bloom | Kinetic · Circuit Couriers |
+| --- | --- |
+| <img src="docs/media/liquid.gif" alt="Animated jellyfish with moving tentacles and a fluid refraction tap effect" width="400"> | <img src="docs/media/kinetic.gif" alt="Animated light packets traveling circuit routes with a branching tap discharge" width="400"> |
+| Breathing bells, trailing tentacles, and fluid ripples. | Traveling packets, orthogonal routes, and branching discharges. |
 
-## Deeper environments and interaction
+For a **live preview with every setting**, download the repository using **Code → Download ZIP**, extract it, and open **`Preview.html` in a browser**. Click the visual to trigger powers, try the 22×6 keyboard view, and enable synthetic test audio. The HTML file shown on GitHub is source; it runs after you download and open it locally.
 
-Cosmic scenes include a warped accretion disk with a dark core and rotating pulsar cones. Liquid uses deforming ink, layered water surfaces, moving caustic cells, swirling marble contours and animated jellyfish tentacles. Kinetic traces a magnetic dipole field, moves couriers along orthogonal circuit routes, and samples Chladni interference at keyboard scale.
+## Choose a studio
 
-Depth controls parallax and layer strength. Turbulence changes the fields and contours. Environmental Details adds drifting stars, bubbles or charged particles. Bass gently modulates pace and energy, mids influence deformation, and treble accents particles and highlights.
+Click a card to see its modes and download its individual pack.
 
-Scene Native key powers automatically choose gravity wells for Cosmic, fluid refraction for Liquid, and branching discharges for Kinetic. Gravity and refraction also deform nearby particles and paths. The Key Power selector can override the automatic choice; all interaction pools are bounded. New ambient motion remains integrated over elapsed time, with a maximum 18 percent bass tempo increase.
+| Retro and nature | Cosmic and fluid | Energy and ambient |
+| --- | --- | --- |
+| <a href="docs/GALLERY.md#synthwave-studio"><img src="docs/media/synthwave.png" alt="SynthWave Studio — Neon Highway Pursuit" width="240"></a> | <a href="docs/GALLERY.md#cosmic-studio"><img src="docs/media/cosmic.png" alt="Cosmic Studio — Accretion Lens" width="240"></a> | <a href="docs/GALLERY.md#kinetic-studio"><img src="docs/media/kinetic.png" alt="Kinetic Studio — Circuit Couriers" width="240"></a> |
+| <a href="docs/GALLERY.md#nature-studio"><img src="docs/media/nature.png" alt="Nature Studio — Zen Koi Pond and Water Lilies" width="240"></a> | <a href="docs/GALLERY.md#liquid-studio"><img src="docs/media/liquid.png" alt="Liquid Studio — Jellyfish Bloom" width="240"></a> | <a href="docs/GALLERY.md#aetheria-ambient-studio"><img src="docs/media/aetheria.png" alt="Aetheria Ambient Studio — Celestial Aurora" width="240"></a> |
+| <a href="docs/GALLERY.md#sine-wave-studio"><img src="docs/media/sine-wave.png" alt="Sine Wave Studio — Harmonic Ribbon" width="240"></a> | <a href="docs/GALLERY.md#spectrapulse-studio"><img src="docs/media/spectrapulse.png" alt="SpectraPulse Studio — Spectrum Bars" width="240"></a> | <a href="docs/GALLERY.md#nexus-spectrum"><img src="docs/media/nexus.png" alt="Nexus Spectrum — Center Mirror" width="240"></a> |
 
-SynthWave's palette-only entries have moved to Color Palette Override. Its overlapping sine ribbon is served by the dedicated Sine Wave Studio. New retro scenes add curved perspective roads with cars and passing markers, octagonal arcade tunnels with chasing lights, and layered skylines with window animation and water reflections.
+| Studio | What you get |
+| --- | --- |
+| **SynthWave** | 15 scenes and character engines. Outrun, Highway Pursuit, Arcade Portal, Night City Skyline, and dedicated character visuals. Palettes are selected separately. |
+| **Nature** | 12 biomes, from auroras and fireflies to magma, crystal caverns, and koi ponds. |
+| **Cosmic** | 6 scenes: nebulae, orbits, solar arcs, meteors, an accretion disk, and a pulsar. |
+| **Liquid** | 6 scenes: ink, tides, lava, caustics, marbling, and jellyfish. |
+| **Kinetic** | 6 scenes: photon lanes, rings, prism weaving, magnetic fields, circuits, and Chladni interference. |
+| **Aetheria** | 12 atmospheric engines with ambient color palettes and layered details. |
+| **Sine Wave** | Harmonic ribbon, fading echoes, color cycling, and tap patterns. |
+| **SpectraPulse** | 15 audio visualizer modes with themes, motion controls, and optional accents. |
+| **Nexus** | Four focused spectrum layouts with peak caps and configurable colors. |
 
-## Install
+[Browse every mode and individual download →](docs/GALLERY.md) · [Open the full rendered scene sheet →](artifacts/studio-contact-sheet.png)
 
-Extract `Shareable_Packs/SignalRGB_Studio_Effects_Pack.zip` into:
+## Make it yours
 
-```text
-%USERPROFILE%\Documents\WhirlwindFX\Effects\
-```
+Controls vary by studio. A useful starting point:
 
-Individual effect ZIPs contain one HTML file, its matching PNG, and installation instructions. Restart SignalRGB to refresh its effect library. New studios default to ambient motion; enable Audio Reactive Dynamics for music response. Start with balanced coverage and Matrix Blend at 10 for a fully sampled keyboard grid, or 100 for smooth rendering.
+| You want… | Try this |
+| --- | --- |
+| Calm ambient light | Choose Cosmic, Liquid, Nature, or Aetheria. Start with audio off and reduce Motion Velocity. |
+| Clearer keyboard patterns | In Cosmic, Liquid, or Kinetic, set **Matrix Blend to 10** for the 22×6 sample grid, or **100** for smooth rendering. Start with balanced coverage. |
+| More depth | In Cosmic, Liquid, or Kinetic, adjust **Depth and Parallax**, **Field Turbulence**, and **Environmental Details**. |
+| Music response | Enable the studio’s audio toggle, then adjust sensitivity. Cosmic, Liquid, and Kinetic respond separately to bass, mids, and treble. |
+| Interactive scene powers | Enable **Interactive Scene Powers** in Cosmic, Liquid, or Kinetic. **Scene Native** chooses gravity, refraction, or circuit discharge; **Key Power** overrides it. |
+| A different retro palette | Use SynthWave’s **Color Palette Override** without changing its scene. |
 
-For a scripted install with backups, run PowerShell from the repository:
+The rectangular keyboard view is an approximation. Real devices have different key spacing, LED placement, and sampling regions. Physical keypress integration also depends on SignalRGB’s reactive-effect support; [its official guide lists Keytap effects as a Pro feature](https://docs.signalrgb.com/guides/effects-customization/how-to-customize-effects/#reactive-keytap-effects). Click powers remain available in the offline browser preview.
 
-```powershell
-.\deploy_effects.ps1 -Destination "$env:USERPROFILE\Documents\WhirlwindFX\Effects"
-```
+## Troubleshooting
 
-The destination must already exist. The script copies the nine active HTML/PNG pairs, verifies their SHA-256 hashes, and saves overwritten and retired files with an original-path manifest under `artifacts/deployment-backup-*/`. These local backups are ignored by Git. Installation does not require the separate hardware bridge server.
+| Problem | First thing to check |
+| --- | --- |
+| Effect is missing | Extract the ZIP, put the HTML directly in the user `Effects` folder, and fully restart SignalRGB. If Documents is redirected, check your actual Documents location. |
+| Duplicate entries | Keep one installed copy. Use **SpectraPulse Studio** as the current spectrum suite; remove installed OmniSpectrum aliases and old v1.0 entries after backing them up. |
+| Missing thumbnail | The PNG must have the same base filename as its HTML partner. |
+| No audio response | Enable the effect’s audio toggle, play audio, and check SignalRGB’s audio configuration. The offline preview has a separate synthetic-audio button. |
+| Controls seem missing | Select the effect and open **Customize → Effect** rather than the layout controls. |
+| Browser HTML does not animate on GitHub | Download the repository and open `Preview.html` locally. GitHub displays the HTML source. |
 
-Use one effects folder to avoid duplicate library entries. To consolidate a previous built-in installation into the primary user folder:
+[Full installation and recovery guide →](docs/INSTALL.md)
 
-```powershell
-.\deploy_effects.ps1 -ConsolidateFrom "$env:LOCALAPPDATA\VortxEngine\app-2.5.74\Signal-x64\Effects\Dynamic"
-```
+## Quality and source
 
-Only filenames listed in the active or retired manifest are removed from a secondary folder, after their backups have been verified. Unrelated effects are preserved. Do not install the same pack into both locations again.
+The current suite passed **3,873 instrumented simulation frames with zero failures**, metadata validation, real Canvas renders of the 18 Cosmic/Liquid/Kinetic scenes and 15 SynthWave scenes, isolated audio-band checks, and archive-content verification. The new default ambient runtimes also matched at equal elapsed time in the 30/120 FPS raster comparison.
 
-## Quality fixes
+These checks cover software behavior, not a measured guarantee for every physical device. [Read the verification scope and practical limits](artifacts/QA.md).
 
-- Removed screen shake from active effects.
-- Fixed Aetheria rain and ripple pool overruns at high density.
-- Fixed Nexus invalid bass values with short audio buffers.
-- Normalized numeric and boolean controls, including string inputs such as `"0"`.
-- Added guards against repeated engine initialization spawning extra loops.
-- Standardized existing matrix filters around an averaged 22×6 source. The slider blends matrix and smooth rendering.
-- Increased thin strokes and small particle cores for physical LED visibility, and made Aetheria's default void pure black.
-- Corrected frame timing for Nature particle motion, SynthWave embers, and tap ring expansion/lifetime in Nature, SynthWave and Sine Wave.
-- Replaced old drive-specific build and validator paths with repository-relative paths.
-- Synced all active effects to the existing bridge's `public/effects/` directory.
+- **[Developer guide](docs/DEVELOPMENT.md)** — build, validate, render, package, and contribute.
+- **[Effect source](effects.json)** — the nine active studios.
+- **[Historical references](releases/v1.0/)** — frozen v1.0 sources; excluded from current packs.
 
-## Development and verification
-
-Use Node.js 20 or newer and PowerShell 7. Install dependencies with `npm install`. Canvas rendering tests use the pinned `@napi-rs/canvas` development dependency; the instrumented simulation and metadata validation have no dependencies.
-
-```powershell
-npm run build:effects
-npm run validate
-npm test
-npm run test:render
-npm run sync:effects
-npm run build:preview
-.\build_packs.ps1
-.\tools\verify_packs.ps1
-.\tools\test_deployment.ps1
-```
-
-`effects.json` is the active release manifest. Edit `src/studio-runtime.js` and `tools/build_studios.js` for Cosmic, Liquid and Kinetic. Edit `src/synthwave-scenes.js` for the retro extension; `tools/build_synthwave.js` embeds it into SynthWave's standalone file. `npm run build:effects` rebuilds both. The embedded runtimes never import files or contact a server. Other studios retain their own standalone source files.
-
-The tests reject identical active scripts and cover every listed combobox option, numeric extremes, boolean strings, short/empty audio buffers, audio removal/reconnection, sustained taps, long frame pauses, finite drawing coordinates and canvas save/restore balance. Actual Canvas raster tests render all nine defaults, all eighteen new-studio scenes and all fifteen SynthWave scenes. They check new controls for visible pixel changes under enabling conditions, isolate the three audio bands, verify black at zero brightness, and compare the new default ambient runtimes at 30 and 120 FPS. Pixel hashes identify exact rendered duplicates; they cannot prove that every scene looks different on every physical layout.
-
-`artifacts/studio-contact-sheet.png` contains real rendered previews. `artifacts/render-report.json` records row brightness and frame-rate comparison results. See `artifacts/QA.md` for the checked scope and limitations. Rebuild render artifacts after visual changes.
-
-The existing optional hardware bridge can still be started with `npm start`. Its USB/HID and OpenRGB behavior is outside the effect-rendering tests.
+<sub>Independent custom effect collection for SignalRGB. Preview media is generated from this repository’s effect code. SignalRGB is a separate product; this project is not an official SignalRGB release.</sub>

@@ -1,0 +1,52 @@
+OMNISPECTRUM PRO - SIGNALRGB EFFECTS
+=================================
+
+INSTALL (ENGLISH)
+
+1. Extract this ZIP first.
+2. Press Win + R, paste the path below, then press Enter:
+
+   %USERPROFILE%\Documents\WhirlwindFX\Effects
+
+   Create the folder if needed. If Windows redirects Documents, use the actual
+   Documents\WhirlwindFX\Effects folder on your system.
+3. Copy the .html and matching .png files directly into Effects. Keep the names
+   unchanged. Do not put another ZIP-named subfolder inside Effects.
+4. Fully close SignalRGB, including its tray instance, then reopen it.
+5. Select a studio from your Library and adjust its Customize controls.
+
+Installing the effects does not require Node.js or a hardware bridge server.
+This INSTALL.txt file does not need to be copied into the Effects folder.
+
+UPDATES AND DUPLICATES
+
+Back up existing files outside the scanned effect folders before replacing them.
+Keep only one installed copy. Do not also install the pack in the application's
+Effects\Dynamic folder. SpectraPulse Studio is the current spectrum suite;
+installed OmniSpectrum aliases and v1.0 entries belong to older versions.
+Restart SignalRGB after updating or removing duplicates.
+
+PREVIEWS AND HELP
+
+Project and full installation guide:
+https://github.com/SKIZZOO/OmniSpectrum-Pro
+
+For interactive previews, download the repository, extract it, and open
+Preview.html in a desktop browser. It does not control hardware. For synthetic
+audio, enable the effect's audio setting and the Test audio button.
+
+Official user folder reference:
+https://docs.signalrgb.com/guides/installation-setup/file-locations/
+
+INSTALARE (ROMANA)
+
+1. Dezarhiveaza ZIP-ul.
+2. Apasa Win + R si deschide:
+   %USERPROFILE%\Documents\WhirlwindFX\Effects
+3. Copiaza fisierele .html si .png direct in Effects, pastrand aceleasi nume.
+   Nu le lasa intr-un subfolder cu numele arhivei.
+4. Inchide complet SignalRGB, inclusiv din zona de notificari, apoi redeschide-l.
+5. Selecteaza efectul din Library si ajusteaza setarile din Customize.
+
+Pastreaza o singura copie instalata. Fa backup in afara folderelor de efecte
+inainte de actualizare. Nu instala acelasi pachet si in Effects\Dynamic.
