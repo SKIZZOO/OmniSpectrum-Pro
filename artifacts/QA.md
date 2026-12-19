@@ -3,7 +3,7 @@
 ## Results
 
 - Metadata and JavaScript syntax: all ten active effects pass.
-- Instrumented simulation: **4,392 frames, zero failures** across all ten effects. This run includes additional modes and powers, and excludes the retired identical OmniSpectrum runtime.
+- Instrumented simulation: **4,623 frames, zero failures** across all ten effects. This run includes additional modes and powers, and excludes the retired identical OmniSpectrum runtime.
 - Real raster rendering: all ten defaults, 24 Music Studio scenes, eighteen Cosmic/Liquid/Kinetic scenes, and fifteen SynthWave scenes render successfully in Skia Canvas through `@napi-rs/canvas`.
 - Each tested studio's scene outputs have distinct hashes. Every exposed control in Cosmic, Liquid and Kinetic changes rendered pixels with its prerequisites enabled; audio release is checked after the signal falls. SynthWave's independent palette control also changes the rendered output.
 - Isolated bass, mid and treble ranges each produce visible changes in the three new studio defaults.
@@ -17,6 +17,8 @@
 ## Music Studio
 
 All 24 scenes were rendered with identical monochrome palettes to check for duplicate geometry. The test checks six keyboard rows, separate low, mid and high inputs, kick accents, idle animation and black output. A headless Chromium smoke test played a generated WAV through the offline preview and switched from House to Ambient during playback.
+
+The keyboard check renders all 24 scenes with a steady synthetic input, verifies the output ceiling and measures RGB values after 22×6 resampling. With default settings the average channel values were 86.7 for PC Original, 30.0 for Keyboard Soft and 14.6 for Keyboard Night. These are digital values, not measured LED brightness. All 18 named presets produced distinct House renders.
 
 ## Exercised cases
 

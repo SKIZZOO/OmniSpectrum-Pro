@@ -21,7 +21,7 @@
 
 [**Download Music Studio**](https://github.com/SKIZZOO/OmniSpectrum-Pro/raw/refs/heads/main/Shareable_Packs/Music%20Studio.zip) · [All 24 scenes](docs/GALLERY.md#music-studio) · [Download the interactive preview](https://github.com/SKIZZOO/OmniSpectrum-Pro/raw/refs/heads/main/Preview.html)
 
-Try the same chorus with four different scenes. House opens an iris on the kick. Phonk pulls light through a bend. Metal traces a fracture across your keys. Jazz lets the notes linger. These clips use a simulated beat.
+Try the same chorus with four different scenes. House opens an iris on the kick. Phonk pulls light through a bend. Metal traces a fracture across your keys. Jazz lets the notes linger. These clips use a simulated beat and the PC Original profile.
 
 | House · Disco Iris | Phonk · Drift Apex |
 | --- | --- |
@@ -30,6 +30,10 @@ Try the same chorus with four different scenes. House opens an iris on the kick.
 | ![Jagged crimson spectrum fracture](docs/media/metal.gif) | ![Gold notes drifting above blue horns](docs/media/jazz.gif) |
 
 **In SignalRGB**, select **Music Studio → Customize → Genre and scene**. Music response starts enabled. Turn **Light during silence** down to zero for a dark keyboard between tracks.
+
+**Too bright on your keyboard?** Music Studio now defaults to **Keyboard Soft**. Try **Keyboard Night** for a dim room or **PC Original** for the previous look. The output profile affects every device using this canvas. Pick one of [18 color presets](docs/GALLERY.md#color-presets) or mix your own.
+
+![Three scenes sampled on a simulated key grid with PC Original, Keyboard Soft and Keyboard Night](docs/media/keyboard.png)
 
 **In a browser**, save [Preview.html](https://github.com/SKIZZOO/OmniSpectrum-Pro/raw/refs/heads/main/Preview.html), open it locally and choose **Open song**. Switch scenes while the song plays. The file stays on your device. **Test audio** supplies a beat without a music file.
 
@@ -126,7 +130,7 @@ The rectangular keyboard view is an approximation. Real devices have different k
 
 ## Quality and source
 
-The current suite passed **4,392 instrumented simulation frames with zero failures**, metadata validation, real Canvas renders of 24 Music scenes, the 18 Cosmic/Liquid/Kinetic scenes and 15 SynthWave scenes, isolated audio-band checks, and archive-content verification. The new default ambient runtimes also matched at equal elapsed time in the 30/120 FPS raster comparison.
+The current suite passed **4,623 instrumented simulation frames with zero failures**, metadata validation, real Canvas renders of 24 Music scenes, the 18 Cosmic/Liquid/Kinetic scenes and 15 SynthWave scenes, isolated audio-band checks, and archive-content verification. The new default ambient runtimes also matched at equal elapsed time in the 30/120 FPS raster comparison.
 
 These checks cover software behavior, not a measured guarantee for every physical device. [Read the verification scope and practical limits](artifacts/QA.md).
 

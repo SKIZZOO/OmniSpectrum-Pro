@@ -32,16 +32,38 @@ const tracks = [
 const choice = (key, label, list) => [key, label, 'combobox', list[0], 'values="' + list.join(',') + '"'];
 const slider = (key, label, value, min = 0) => [key, label, 'number', value, 'min="' + min + '" max="100"'];
 const toggle = (key, label) => [key, label, 'boolean', 1, ''];
+const palettes = {
+  'Midnight Tide': ['#1723ad','#005dbc','#00c5b9'],
+  'Deep Violet': ['#360892','#7412bc','#d43194'],
+  'Ember': ['#840313','#cf2105','#ed730e'],
+  'Cherry Cola': ['#640327','#ad052d','#dc334c'],
+  'Northern Lights': ['#122d98','#008c81','#48d77d'],
+  'Frost': ['#143791','#108ed9','#69cfeb'],
+  'Toxic Lime': ['#064e44','#0a9c31','#9adb05'],
+  'Solar Flare': ['#cc0b38','#f05a10','#efbb13'],
+  'Tokyo Nights': ['#4912bd','#e31282','#03bad6'],
+  'Miami Sunset': ['#7115bd','#e52265','#fd8317'],
+  'Copper Teal': ['#a7360a','#e48629','#069fa4'],
+  'Rose Gold': ['#922451','#cd5460','#eba061'],
+  'Lavender Mist': ['#4c37ab','#9c62d6','#e093d2'],
+  'Ocean Glass': ['#005674','#00a4a8','#58d6aa'],
+  'Sapphire': ['#101f73','#0b41c8','#247dfe'],
+  'Candlelight': ['#692307','#ab520e','#df8c27'],
+  'Moonlight': ['#33394e','#6a7894','#a7b3cd'],
+  'Monochrome': ['#484848','#818181','#c6c6c6']
+};
 const controls = [
   choice('scene', 'Genre and scene', tracks.map(t => t.name)),
+  choice('outputProfile', 'Output profile', ['Keyboard Soft', 'Keyboard Night', 'PC Original']),
+  slider('keyLevel', 'Keyboard profile intensity', 50),
+  choice('palette', 'Color preset', ['Scene colors', ...Object.keys(palettes), 'Reverse', 'Custom']),
+  ...['Bass', 'Melody', 'Detail'].map((name, i) => ['color'+i, 'Custom '+name, 'color', tracks[0].colors[i], 'min="0" max="360"']),
   toggle('audioOn', 'React to music'),
   slider('audioSens', 'Input sensitivity', 50, 5),
   slider('audioDecay', 'Release time', 50, 5),
   slider('beatStrength', 'Kick accents', 70),
   slider('idleLight', 'Light during silence', 35),
   slider('engineSpeed', 'Motion speed', 50, 5),
-  choice('palette', 'Color direction', ['Scene colors', 'Reverse', 'Custom']),
-  ...['Bass', 'Melody', 'Detail'].map((name, i) => ['color'+i, 'Custom '+name, 'color', tracks[0].colors[i], 'min="0" max="360"']),
   slider('glow', 'Bloom', 60),
   slider('masterBrightness', 'Brightness', 90),
   choice('keyboardFit', 'Keyboard coverage', ['Full Matrix Blanket (Balanced)', 'Full Matrix Intense (High Contrast)', 'Center Focused Horizon']),
@@ -64,6 +86,7 @@ ${meta}
 <canvas id="exCanvas" width="320" height="200"></canvas>
 <script>
 var musicTracks = ${JSON.stringify(tracks)};
+var musicPalettes = ${JSON.stringify(palettes)};
 var musicDefaults = ${JSON.stringify(defaults)};
 ${runtime}
 </script>

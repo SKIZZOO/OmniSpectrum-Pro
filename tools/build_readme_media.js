@@ -22,6 +22,7 @@ function simulation(name, overrides = {}) {
     requestAnimationFrame: callback => queue.push(callback), engine: { audio: { freq: new Uint8Array(128).buffer } } };
   sandbox.window = sandbox;
   for (const c of controls) sandbox[c.property] = ['number', 'boolean'].includes(c.type) ? Number(c.default) : c.default;
+  if (name === 'Music Studio') sandbox.outputProfile='PC Original';
   Object.assign(sandbox, overrides);
   vm.createContext(sandbox);
   for (const m of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)) vm.runInContext(m[1], sandbox);

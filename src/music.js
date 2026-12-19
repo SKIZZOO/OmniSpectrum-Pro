@@ -13,7 +13,7 @@
   const unit = x => max(0,min(1,x));
   const taps = [], spectrum = new Float32Array(24);
   let t = 0, last = null, kick = 0, average = 0, lock = 0, phase = 0;
-  let armed = true;
+  let armed = true, blend = 'lighter';
   let low = 0, mid = 0, high = 0, hit = 0, a, b, d;
   function analyse(dt, track) {
     const input = typeof engine !== 'undefined' && engine.audio;
@@ -294,7 +294,7 @@
           }
           c.globalCompositeOperation='source-over';
           oval(x,y,r-3,r-3,0,'#000000',1);
-          c.globalCompositeOperation='lighter';
+          c.globalCompositeOperation=blend;
           const edge=y-r*.8;
           dot(x+r*.6,edge,7+9*high,d);
           rect(0,edge-2,320,4,d,.26+mid*.4);
@@ -317,12 +317,16 @@
     const index=max(0,musicTracks.findIndex(track=>track.name===read('scene')));
     const track=musicTracks[index];
     analyse(dt,track);
-    [a,b,d]=track.colors;
-    if(read('palette')==='Reverse') [a,d]=[d,a];
-    if(read('palette')==='Custom') [a,b,d]=[0,1,2].map(i=>read('color'+i));
+    const palette=read('palette'), profile=read('outputProfile');
+    const keyboard=profile!=='PC Original', night=profile==='Keyboard Night';
+    [a,b,d]=musicPalettes[palette] || track.colors;
+    if(palette==='Reverse') [a,d]=[d,a];
+    if(palette==='Custom') [a,b,d]=[0,1,2].map(i=>read('color'+i));
     c.globalCompositeOperation='source-over';
     rect(0,0,320,200,'#000000',1);
-    c.globalCompositeOperation='lighter';
+    // Keep overlapping strokes from summing to white inside a key's sampling area.
+    blend=keyboard ? 'source-over' : 'lighter';
+    c.globalCompositeOperation=blend;
     c.lineJoin=c.lineCap='round';
     scene(index);
     if (hit>.005 && index!==23) glow(160,100,85+95*hit,a,hit*.42);
@@ -339,7 +343,8 @@
     if(num('glow')) {
       bloom.imageSmoothingQuality='high';
       bloom.drawImage(canvas,0,0,24,15);
-      c.globalAlpha=num('glow')/100;
+      c.globalCompositeOperation='lighter';
+      c.globalAlpha=num('glow')/100*(keyboard ? .22 : 1);
       c.drawImage(bloom.canvas,0,0,320,200);
     }
     c.globalCompositeOperation='source-over';
@@ -351,7 +356,7 @@
     const activity=unit(1.7*max(low,mid,high,hit,taps.length?1-taps[taps.length-1].age:0));
     const idle=num('idleLight')/100;
     const gain=num('masterBrightness')/100*(idle+(1-idle)*activity);
-    rect(0,0,320,200,'#000000',1-gain);
+    if(!keyboard) rect(0,0,320,200,'#000000',1-gain);
     if(fit.includes('Intense')) {
       c.globalCompositeOperation='lighter'; c.globalAlpha=.42;
       c.drawImage(canvas,0,0); c.globalCompositeOperation='source-over';
@@ -360,6 +365,11 @@
       matrix.imageSmoothingQuality='high'; matrix.drawImage(canvas,0,0,22,6);
       c.save(); c.globalAlpha=(100-num('pixelRes'))/90; c.imageSmoothingEnabled=false;
       c.drawImage(matrix.canvas,0,0,320,200); c.restore();
+    }
+    // Apply the keyboard ceiling after all highlights, including Intense and taps.
+    if(keyboard) {
+      const ceiling=unit(num('keyLevel')/100)*(night ? .48 : 1);
+      rect(0,0,320,200,'#000000',1-gain*ceiling);
     }
     window.requestAnimationFrame(frame);
   }

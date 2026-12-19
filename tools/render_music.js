@@ -19,7 +19,7 @@ function render(scene, data, settings={}) {
 const silent = new Int8Array(200);
 function black(s) { return !pixels(s).some((v,i)=>i%4!==3 && v); }
 for(const [i,scene] of scenes.entries()) {
-  const s = render(scene, signal);
+  const s = render(scene, signal,{outputProfile:'PC Original'});
   const x = 10+i%4*332, y = 8+Math.floor(i/4)*240;
   c.drawImage(s.canvas,x,y);
   c.fillStyle='#f0f3ff'; c.font='bold 16px sans-serif'; c.fillText(scene,x+4,y+223);
@@ -27,7 +27,7 @@ for(const [i,scene] of scenes.entries()) {
   const mono = render(scene,signal,{palette:'Custom',color0:'#FFFFFF',color1:'#FFFFFF',color2:'#FFFFFF'});
   assert(!hashes.has(hash(mono)),scene+' duplicate geometry');
   hashes.add(hash(mono));
-  grid.drawImage(s.canvas,0,0,22,6);
+  grid.drawImage(render(scene,signal).canvas,0,0,22,6);
   const pixels22=grid.getImageData(0,0,22,6).data;
   for(let row=0; row<6; row++) {
     const rowValues=pixels22.slice(row*88,(row+1)*88);

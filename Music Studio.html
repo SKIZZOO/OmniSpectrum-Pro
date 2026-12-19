@@ -5,16 +5,18 @@
   <meta description="24 music scenes with kick accents, melodic motion and high frequency details." />
   <meta publisher="OmniSpectrum Pro" />
   <meta property="scene" label="Genre and scene" type="combobox" default="House - Disco Iris" values="House - Disco Iris,Techno - Steel Vault,Trance - Sky Cathedral,Drum and Bass - Split Rail,Dubstep - Jawbreaker,Hardstyle - Impact Zone,Hip Hop - Twin Subs,Trap - Hi Hat Rain,Phonk - Drift Apex,Reggaeton - Dembow Steps,Afrobeats - Sun Weave,Funk - Groove Tiles,Rock - Stage Dive,Metal - Fault Line,Punk - Tape Shred,Pop - Candy Orbit,Disco - Mirror Ball,Latin - Flamenco Fans,Jazz - Blue Note,Soul - Velvet Fold,Lo-Fi - Rainy Window,Classical - String Garden,Ambient - Polar Bloom,Cinematic - Eclipse Rising" />
+  <meta property="outputProfile" label="Output profile" type="combobox" default="Keyboard Soft" values="Keyboard Soft,Keyboard Night,PC Original" />
+  <meta property="keyLevel" label="Keyboard profile intensity" type="number" default="50" min="0" max="100" />
+  <meta property="palette" label="Color preset" type="combobox" default="Scene colors" values="Scene colors,Midnight Tide,Deep Violet,Ember,Cherry Cola,Northern Lights,Frost,Toxic Lime,Solar Flare,Tokyo Nights,Miami Sunset,Copper Teal,Rose Gold,Lavender Mist,Ocean Glass,Sapphire,Candlelight,Moonlight,Monochrome,Reverse,Custom" />
+  <meta property="color0" label="Custom Bass" type="color" default="#ff2669" min="0" max="360" />
+  <meta property="color1" label="Custom Melody" type="color" default="#813aff" min="0" max="360" />
+  <meta property="color2" label="Custom Detail" type="color" default="#28faff" min="0" max="360" />
   <meta property="audioOn" label="React to music" type="boolean" default="1" />
   <meta property="audioSens" label="Input sensitivity" type="number" default="50" min="5" max="100" />
   <meta property="audioDecay" label="Release time" type="number" default="50" min="5" max="100" />
   <meta property="beatStrength" label="Kick accents" type="number" default="70" min="0" max="100" />
   <meta property="idleLight" label="Light during silence" type="number" default="35" min="0" max="100" />
   <meta property="engineSpeed" label="Motion speed" type="number" default="50" min="5" max="100" />
-  <meta property="palette" label="Color direction" type="combobox" default="Scene colors" values="Scene colors,Reverse,Custom" />
-  <meta property="color0" label="Custom Bass" type="color" default="#ff2669" min="0" max="360" />
-  <meta property="color1" label="Custom Melody" type="color" default="#813aff" min="0" max="360" />
-  <meta property="color2" label="Custom Detail" type="color" default="#28faff" min="0" max="360" />
   <meta property="glow" label="Bloom" type="number" default="60" min="0" max="100" />
   <meta property="masterBrightness" label="Brightness" type="number" default="90" min="0" max="100" />
   <meta property="keyboardFit" label="Keyboard coverage" type="combobox" default="Full Matrix Blanket (Balanced)" values="Full Matrix Blanket (Balanced),Full Matrix Intense (High Contrast),Center Focused Horizon" />
@@ -25,7 +27,8 @@
 <canvas id="exCanvas" width="320" height="200"></canvas>
 <script>
 var musicTracks = [{"name":"House - Disco Iris","colors":["#ff2669","#813aff","#28faff"],"rate":1,"release":0.22,"threshold":0.14},{"name":"Techno - Steel Vault","colors":["#ff4108","#ffab20","#afffff"],"rate":1.25,"release":0.16,"threshold":0.12},{"name":"Trance - Sky Cathedral","colors":["#5242ff","#08d9ff","#ff66ee"],"rate":0.8,"release":0.38,"threshold":0.16},{"name":"Drum and Bass - Split Rail","colors":["#b0ff13","#00dda0","#7195ff"],"rate":1.6,"release":0.13,"threshold":0.1},{"name":"Dubstep - Jawbreaker","colors":["#9122ff","#fd1877","#ffe24b"],"rate":0.85,"release":0.17,"threshold":0.18},{"name":"Hardstyle - Impact Zone","colors":["#ff132a","#ff7610","#ffec93"],"rate":1.35,"release":0.14,"threshold":0.1},{"name":"Hip Hop - Twin Subs","colors":["#ff9d16","#fa2445","#ffe298"],"rate":0.65,"release":0.3,"threshold":0.15},{"name":"Trap - Hi Hat Rain","colors":["#3c44ff","#d322ff","#55ffee"],"rate":1,"release":0.15,"threshold":0.12},{"name":"Phonk - Drift Apex","colors":["#ff1840","#ac18ff","#05faff"],"rate":1.15,"release":0.2,"threshold":0.14},{"name":"Reggaeton - Dembow Steps","colors":["#ff3052","#ffa619","#32ffd9"],"rate":0.95,"release":0.19,"threshold":0.12},{"name":"Afrobeats - Sun Weave","colors":["#ff4817","#ffc11c","#10fba0"],"rate":0.9,"release":0.25,"threshold":0.11},{"name":"Funk - Groove Tiles","colors":["#9821ff","#ff3880","#ffdb21"],"rate":1.05,"release":0.18,"threshold":0.1},{"name":"Rock - Stage Dive","colors":["#ec1434","#ff9010","#83dfff"],"rate":1,"release":0.23,"threshold":0.13},{"name":"Metal - Fault Line","colors":["#ff092c","#ab183c","#d1f6ff"],"rate":1.45,"release":0.11,"threshold":0.09},{"name":"Punk - Tape Shred","colors":["#ff1475","#fcff23","#0bfec9"],"rate":1.5,"release":0.15,"threshold":0.1},{"name":"Pop - Candy Orbit","colors":["#ff2790","#8544ff","#36efff"],"rate":0.95,"release":0.26,"threshold":0.12},{"name":"Disco - Mirror Ball","colors":["#724aff","#ff38a0","#ffcc50"],"rate":0.85,"release":0.21,"threshold":0.11},{"name":"Latin - Flamenco Fans","colors":["#ff153c","#ff5714","#ffdb6c"],"rate":1.15,"release":0.19,"threshold":0.1},{"name":"Jazz - Blue Note","colors":["#2944ff","#15ccff","#ffaf36"],"rate":0.56,"release":0.34,"threshold":0.08},{"name":"Soul - Velvet Fold","colors":["#8026ef","#ff206e","#ff984a"],"rate":0.48,"release":0.46,"threshold":0.1},{"name":"Lo-Fi - Rainy Window","colors":["#453ac2","#eb599c","#ffc376"],"rate":0.44,"release":0.48,"threshold":0.09},{"name":"Classical - String Garden","colors":["#2843b7","#ffb84c","#fff0b0"],"rate":0.39,"release":0.55,"threshold":0.07},{"name":"Ambient - Polar Bloom","colors":["#3143ee","#00bcab","#8effe4"],"rate":0.3,"release":0.79,"threshold":0.08},{"name":"Cinematic - Eclipse Rising","colors":["#ff4815","#7143ff","#ffeab0"],"rate":0.42,"release":0.65,"threshold":0.09}];
-var musicDefaults = {"scene":"House - Disco Iris","audioOn":1,"audioSens":50,"audioDecay":50,"beatStrength":70,"idleLight":35,"engineSpeed":50,"palette":"Scene colors","color0":"#ff2669","color1":"#813aff","color2":"#28faff","glow":60,"masterBrightness":90,"keyboardFit":"Full Matrix Blanket (Balanced)","pixelRes":100,"tapEnable":1};
+var musicPalettes = {"Midnight Tide":["#1723ad","#005dbc","#00c5b9"],"Deep Violet":["#360892","#7412bc","#d43194"],"Ember":["#840313","#cf2105","#ed730e"],"Cherry Cola":["#640327","#ad052d","#dc334c"],"Northern Lights":["#122d98","#008c81","#48d77d"],"Frost":["#143791","#108ed9","#69cfeb"],"Toxic Lime":["#064e44","#0a9c31","#9adb05"],"Solar Flare":["#cc0b38","#f05a10","#efbb13"],"Tokyo Nights":["#4912bd","#e31282","#03bad6"],"Miami Sunset":["#7115bd","#e52265","#fd8317"],"Copper Teal":["#a7360a","#e48629","#069fa4"],"Rose Gold":["#922451","#cd5460","#eba061"],"Lavender Mist":["#4c37ab","#9c62d6","#e093d2"],"Ocean Glass":["#005674","#00a4a8","#58d6aa"],"Sapphire":["#101f73","#0b41c8","#247dfe"],"Candlelight":["#692307","#ab520e","#df8c27"],"Moonlight":["#33394e","#6a7894","#a7b3cd"],"Monochrome":["#484848","#818181","#c6c6c6"]};
+var musicDefaults = {"scene":"House - Disco Iris","outputProfile":"Keyboard Soft","keyLevel":50,"palette":"Scene colors","color0":"#ff2669","color1":"#813aff","color2":"#28faff","audioOn":1,"audioSens":50,"audioDecay":50,"beatStrength":70,"idleLight":35,"engineSpeed":50,"glow":60,"masterBrightness":90,"keyboardFit":"Full Matrix Blanket (Balanced)","pixelRes":100,"tapEnable":1};
 (function () {
   'use strict';
   const canvas = document.getElementById('exCanvas'), c = canvas.getContext('2d');
@@ -41,7 +44,7 @@ var musicDefaults = {"scene":"House - Disco Iris","audioOn":1,"audioSens":50,"au
   const unit = x => max(0,min(1,x));
   const taps = [], spectrum = new Float32Array(24);
   let t = 0, last = null, kick = 0, average = 0, lock = 0, phase = 0;
-  let armed = true;
+  let armed = true, blend = 'lighter';
   let low = 0, mid = 0, high = 0, hit = 0, a, b, d;
   function analyse(dt, track) {
     const input = typeof engine !== 'undefined' && engine.audio;
@@ -322,7 +325,7 @@ var musicDefaults = {"scene":"House - Disco Iris","audioOn":1,"audioSens":50,"au
           }
           c.globalCompositeOperation='source-over';
           oval(x,y,r-3,r-3,0,'#000000',1);
-          c.globalCompositeOperation='lighter';
+          c.globalCompositeOperation=blend;
           const edge=y-r*.8;
           dot(x+r*.6,edge,7+9*high,d);
           rect(0,edge-2,320,4,d,.26+mid*.4);
@@ -345,12 +348,16 @@ var musicDefaults = {"scene":"House - Disco Iris","audioOn":1,"audioSens":50,"au
     const index=max(0,musicTracks.findIndex(track=>track.name===read('scene')));
     const track=musicTracks[index];
     analyse(dt,track);
-    [a,b,d]=track.colors;
-    if(read('palette')==='Reverse') [a,d]=[d,a];
-    if(read('palette')==='Custom') [a,b,d]=[0,1,2].map(i=>read('color'+i));
+    const palette=read('palette'), profile=read('outputProfile');
+    const keyboard=profile!=='PC Original', night=profile==='Keyboard Night';
+    [a,b,d]=musicPalettes[palette] || track.colors;
+    if(palette==='Reverse') [a,d]=[d,a];
+    if(palette==='Custom') [a,b,d]=[0,1,2].map(i=>read('color'+i));
     c.globalCompositeOperation='source-over';
     rect(0,0,320,200,'#000000',1);
-    c.globalCompositeOperation='lighter';
+    // Keep overlapping strokes from summing to white inside a key's sampling area.
+    blend=keyboard ? 'source-over' : 'lighter';
+    c.globalCompositeOperation=blend;
     c.lineJoin=c.lineCap='round';
     scene(index);
     if (hit>.005 && index!==23) glow(160,100,85+95*hit,a,hit*.42);
@@ -367,7 +374,8 @@ var musicDefaults = {"scene":"House - Disco Iris","audioOn":1,"audioSens":50,"au
     if(num('glow')) {
       bloom.imageSmoothingQuality='high';
       bloom.drawImage(canvas,0,0,24,15);
-      c.globalAlpha=num('glow')/100;
+      c.globalCompositeOperation='lighter';
+      c.globalAlpha=num('glow')/100*(keyboard ? .22 : 1);
       c.drawImage(bloom.canvas,0,0,320,200);
     }
     c.globalCompositeOperation='source-over';
@@ -379,7 +387,7 @@ var musicDefaults = {"scene":"House - Disco Iris","audioOn":1,"audioSens":50,"au
     const activity=unit(1.7*max(low,mid,high,hit,taps.length?1-taps[taps.length-1].age:0));
     const idle=num('idleLight')/100;
     const gain=num('masterBrightness')/100*(idle+(1-idle)*activity);
-    rect(0,0,320,200,'#000000',1-gain);
+    if(!keyboard) rect(0,0,320,200,'#000000',1-gain);
     if(fit.includes('Intense')) {
       c.globalCompositeOperation='lighter'; c.globalAlpha=.42;
       c.drawImage(canvas,0,0); c.globalCompositeOperation='source-over';
@@ -388,6 +396,11 @@ var musicDefaults = {"scene":"House - Disco Iris","audioOn":1,"audioSens":50,"au
       matrix.imageSmoothingQuality='high'; matrix.drawImage(canvas,0,0,22,6);
       c.save(); c.globalAlpha=(100-num('pixelRes'))/90; c.imageSmoothingEnabled=false;
       c.drawImage(matrix.canvas,0,0,320,200); c.restore();
+    }
+    // Apply the keyboard ceiling after all highlights, including Intense and taps.
+    if(keyboard) {
+      const ceiling=unit(num('keyLevel')/100)*(night ? .48 : 1);
+      rect(0,0,320,200,'#000000',1-gain*ceiling);
     }
     window.requestAnimationFrame(frame);
   }

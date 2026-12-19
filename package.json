@@ -11,7 +11,7 @@
     "docs:check": "node tools/check_docs.js",
     "validate": "node validate_meta.js",
     "test": "node tools/test_effects.js",
-    "test:render": "node tools/render_effects.js && node tools/render_music.js",
+    "test:render": "node tools/render_effects.js && node tools/render_music.js && node tools/check_keyboard.js",
     "sync:effects": "node tools/sync_effects.js"
   },
   "repository": {

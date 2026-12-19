@@ -5,7 +5,8 @@ const root = path.resolve(__dirname, '..');
 const effects = require('../effects.json').map(name => {
   const html = fs.readFileSync(path.join(root, name + '.html'), 'utf8');
   const controls = [...html.matchAll(/<meta property="[^"]+"[^>]*>/g)].map(m => Object.fromEntries([...m[0].matchAll(/(\w+)="([^"]*)"/g)].map(a => [a[1], a[2]])));
-  return { name, html, controls };
+  const palettes = html.match(/var musicPalettes = (.*);/);
+  return { name, html, controls, palettes: palettes && JSON.parse(palettes[1]) };
 });
 const data = JSON.stringify(effects).replace(/</g, '\\u003c');
 const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>OmniSpectrum Review Studio</title>
@@ -25,7 +26,18 @@ frame.srcdoc=effect.html.replace(/<head>/i,'<head>'+injection);panel.replaceChil
 for(const c of effect.controls){const label=document.createElement('label');label.title=c.tooltip||'';const caption=document.createElement('span');caption.textContent=c.label;label.append(caption);let input;
 if(c.type==='combobox'){input=document.createElement('select');for(const value of c.values.split(',')){const o=document.createElement('option');o.textContent=value;input.append(o)}input.value=c.default}
 else{input=document.createElement('input');input.type=c.type==='boolean'?'checkbox':c.type==='number'?'range':'color';input.value=c.default;if(c.type==='boolean')input.checked=c.default==='1';if(c.type==='number'){input.min=c.min;input.max=c.max;caption.textContent=c.label+' · '+c.default}}
-input.addEventListener('input',()=>{const value=c.type==='boolean'?Number(input.checked):c.type==='number'?Number(input.value):input.value;frame.contentWindow[c.property]=value;if(c.type==='number')caption.textContent=c.label+' · '+value});label.append(input);panel.append(label)}}
+input.addEventListener('input',()=>{const value=c.type==='boolean'?Number(input.checked):c.type==='number'?Number(input.value):input.value;frame.contentWindow[c.property]=value;if(c.type==='number')caption.textContent=c.label+' · '+value});label.append(input);
+if(c.property==='palette' && effect.palettes){
+  const swatch=document.createElement('span');
+  swatch.style.cssText='height:14px;border-radius:4px';
+  const refresh=()=>{
+    const colors=effect.palettes[input.value];
+    swatch.hidden=!colors;
+    if(colors)swatch.style.background='linear-gradient(to right,'+colors[0]+' 33%,'+colors[1]+' 33% 66%,'+colors[2]+' 66%)';
+  };
+  input.addEventListener('input',refresh);refresh();label.append(swatch);
+}
+panel.append(label)}}
 selector.addEventListener('change',load);load();
 ${fs.readFileSync(path.join(root,'src/preview-player.js'),'utf8')}
 function draw(t){const win=frame.contentWindow;const source=win.document.querySelector('canvas');if(source){sc.imageSmoothingEnabled=true;sc.imageSmoothingQuality='high';sc.drawImage(source,0,0,22,6);const colors=sc.getImageData(0,0,22,6).data;ctx.fillStyle='#000';ctx.fillRect(0,0,792,216);for(let i=0;i<132;i++){ctx.fillStyle='rgb('+colors[i*4]+','+colors[i*4+1]+','+colors[i*4+2]+')';ctx.fillRect(i%22*36+3,Math.floor(i/22)*36+3,30,30)}}if(win.engine){const freq=frequencyData(t);win.engine.audio.freq=selector.value==='Music Studio'?freq:freq.buffer}requestAnimationFrame(draw)}requestAnimationFrame(draw);

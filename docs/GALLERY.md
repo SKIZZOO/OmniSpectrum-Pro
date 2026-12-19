@@ -8,7 +8,7 @@ Every image here is rendered from the effect code. Audio visualizers use synthet
 
 [Download Music Studio](https://github.com/SKIZZOO/OmniSpectrum-Pro/raw/refs/heads/main/Shareable_Packs/Music%20Studio.zip) · [Open the full-size sheet](media/music.png)
 
-![All 24 music scenes in order from House to Cinematic](media/music.png)
+![All 24 music scenes in PC Original in order from House to Cinematic](media/music.png)
 
 Choose a scene manually. Each one sets its own pacing, bass trigger threshold, release time and three colors. Music Studio tracks 24 frequency ranges and uses bass transients for kick accents. Any genre works with any scene.
 
@@ -25,8 +25,16 @@ Choose a scene manually. Each one sets its own pacing, bass trigger threshold, r
 
 - **Quiet track** — raise Input sensitivity until the lights follow softer notes.
 - **Busy drums** — shorten Release time to separate hits. Lower Kick accents for smoother transitions.
-- **Custom palette** — choose Custom under Color direction to use all three color pickers.
+- **Custom palette** — choose Custom under Color preset to use all three color pickers.
 - **Sparse keyboard** — try Matrix blend at 10 and increase Bloom. Use 100 for smooth strip lighting.
+
+### Color presets
+
+![Music Studio color swatches, grouped by preset](media/presets.png)
+
+In Music Studio choose **Color preset**. The swatches show the three source colors before brightness and audio processing. Try **Midnight Tide** for cool blues, **Ember** for warm reds or **Deep Violet** for a dim violet and pink combination. **Reverse** swaps the first and last scene colors. Choose **Custom** to use the three color pickers.
+
+**Keyboard Soft** reduces glow and prevents overlapping strokes from adding up to white. **Keyboard Night** cuts the Soft intensity by another 52%. Start with **Keyboard profile intensity** at 50. **PC Original** bypasses this slider and uses the original additive glow. The profile applies to the whole canvas.
 
 ## SynthWave Studio
 
