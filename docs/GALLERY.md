@@ -1,8 +1,32 @@
 # The studio gallery
 
-[← Back to the project](../README.md) · [Install guide](INSTALL.md) · [Download all nine studios](https://github.com/SKIZZOO/OmniSpectrum-Pro/raw/refs/heads/main/Shareable_Packs/SignalRGB_Studio_Effects_Pack.zip)
+[← Back to the project](../README.md) · [Install guide](INSTALL.md) · [Download all ten studios](https://github.com/SKIZZOO/OmniSpectrum-Pro/raw/refs/heads/main/Shareable_Packs/SignalRGB_Studio_Effects_Pack.zip)
 
 Every image here is rendered from the effect code. Audio visualizers use synthetic audio for these previews. Hardware colors and coverage depend on your layout, brightness, and LED sampling. Open `Preview.html` locally for live controls and a 22×6 keyboard view.
+
+## Music Studio
+
+[Download Music Studio](https://github.com/SKIZZOO/OmniSpectrum-Pro/raw/refs/heads/main/Shareable_Packs/Music%20Studio.zip) · [Open the full-size sheet](media/music.png)
+
+![All 24 music scenes in order from House to Cinematic](media/music.png)
+
+Choose a scene manually. Each one sets its own pacing, bass trigger threshold, release time and three colors. Music Studio tracks 24 frequency ranges and uses bass transients for kick accents. Any genre works with any scene.
+
+| Start with | Scenes in display order |
+| --- | --- |
+| Club | House - Disco Iris · Techno - Steel Vault · Trance - Sky Cathedral |
+| Fast and heavy | Drum and Bass - Split Rail · Dubstep - Jawbreaker · Hardstyle - Impact Zone |
+| Bass | Hip Hop - Twin Subs · Trap - Hi Hat Rain · Phonk - Drift Apex |
+| Dance | Reggaeton - Dembow Steps · Afrobeats - Sun Weave · Funk - Groove Tiles |
+| Guitar | Rock - Stage Dive · Metal - Fault Line · Punk - Tape Shred |
+| Party | Pop - Candy Orbit · Disco - Mirror Ball · Latin - Flamenco Fans |
+| Late night | Jazz - Blue Note · Soul - Velvet Fold · Lo-Fi - Rainy Window |
+| Slow builds | Classical - String Garden · Ambient - Polar Bloom · Cinematic - Eclipse Rising |
+
+- **Quiet track** — raise Input sensitivity until the lights follow softer notes.
+- **Busy drums** — shorten Release time to separate hits. Lower Kick accents for smoother transitions.
+- **Custom palette** — choose Custom under Color direction to use all three color pickers.
+- **Sparse keyboard** — try Matrix blend at 10 and increase Bloom. Use 100 for smooth strip lighting.
 
 ## SynthWave Studio
 

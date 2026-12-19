@@ -5,13 +5,13 @@
   "main": "test_spectrapulse.js",
   "scripts": {
     "start": "node src/server.js",
-    "build:effects": "node tools/build_studios.js && node tools/build_synthwave.js",
+    "build:effects": "node tools/build_music.js && node tools/build_studios.js && node tools/build_synthwave.js",
     "build:preview": "node tools/build_preview.js",
     "docs:media": "node tools/build_readme_media.js",
     "docs:check": "node tools/check_docs.js",
     "validate": "node validate_meta.js",
     "test": "node tools/test_effects.js",
-    "test:render": "node tools/render_effects.js",
+    "test:render": "node tools/render_effects.js && node tools/render_music.js",
     "sync:effects": "node tools/sync_effects.js"
   },
   "repository": {

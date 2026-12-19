@@ -1,5 +1,16 @@
 [
   {
+    "name": "Music Studio",
+    "defaultRowEnergy": [
+      142.33,
+      119.73,
+      97.82,
+      116.17,
+      132.26,
+      82.1
+    ]
+  },
+  {
     "name": "Nature Studio",
     "defaultRowEnergy": [
       42.33,

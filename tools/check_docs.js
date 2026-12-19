@@ -53,5 +53,5 @@ for (const name of require('../effects.json')) {
       assert.notEqual(hash(first), hash(later), filename + ': animation does not change');
     }
   }
-  console.log(`DOCS PASS: ${files.length} guides, ${links} local/download links and anchors, nine studio mode lists, ${fs.readdirSync(media).length} media assets.`);
+  console.log(`DOCS PASS: ${files.length} guides, ${links} local/download links and anchors, ${require('../effects.json').length} studio mode lists, ${fs.readdirSync(media).length} media assets.`);
 })().catch(error => { console.error(error); process.exitCode = 1; });

@@ -33,6 +33,8 @@ function session(name, overrides = {}) {
 }
 function pixels(s) { return s.canvas.getContext('2d').getImageData(0, 0, 320, 200).data; }
 function hash(s) { return crypto.createHash('sha256').update(pixels(s)).digest('hex'); }
+module.exports = { session, pixels, hash };
+if (require.main !== module) return;
 const report = [];
 const sheets = [];
 for (const name of require('../effects.json')) {

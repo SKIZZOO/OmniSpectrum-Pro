@@ -74,7 +74,7 @@ From the extracted repository:
 .\deploy_effects.ps1
 ```
 
-The primary folder must already exist. The script validates the active effects, backs up existing and retired files, copies nine HTML/PNG pairs, and verifies SHA-256 hashes. Backups and original paths are recorded under `artifacts/deployment-backup-*/manifest.json` in your local checkout.
+The primary folder must already exist. The script validates the active effects, backs up existing and retired files, copies ten HTML/PNG pairs, and verifies SHA-256 hashes. Backups and original paths are recorded under `artifacts/deployment-backup-*/manifest.json` in your local checkout.
 
 For a custom primary folder:
 
@@ -101,9 +101,11 @@ Backup folders are local to the machine that ran the installer; they are ignored
 1. Download this repository using **Code → Download ZIP** on GitHub.
 2. Extract it, then open `Preview.html` in a desktop browser.
 3. Select a studio and scene, adjust its controls, and click the visual for tap effects.
-4. To test audio response, enable both the effect’s audio setting and the preview’s **Test audio** button.
+4. In Music Studio, choose **Open song** and select a local audio file, or click **Test audio** for a simulated beat. Keep **React to music** enabled. Change **Genre and scene** while the song plays.
 
-The browser preview uses synthetic audio and does not control RGB devices. Physical keypress routing is provided by SignalRGB, and [its official guide lists Keytap effects as a Pro feature](https://docs.signalrgb.com/guides/effects-customization/how-to-customize-effects/#reactive-keytap-effects).
+![Offline listening room with song selection, simulated beat, scene settings and keyboard grid](media/listening-room.png)
+
+The browser preview processes audio locally and does not control RGB devices. Physical keypress routing is provided by SignalRGB, and [its official guide lists Keytap effects as a Pro feature](https://docs.signalrgb.com/guides/effects-customization/how-to-customize-effects/#reactive-keytap-effects).
 
 ## Still not showing up?
 

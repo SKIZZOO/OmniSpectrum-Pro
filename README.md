@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="docs/media/hero.png" alt="OmniSpectrum Pro: nine lighting studios, with real renders of SynthWave, Cosmic, Liquid and Kinetic scenes" width="100%">
+  <img src="docs/media/hero.png" alt="OmniSpectrum Pro: ten lighting studios featuring Music, SynthWave, Cosmic and Liquid" width="100%">
 </p>
 
 <h1 align="center">OmniSpectrum Pro</h1>
 
 <p align="center">
-  <strong>Nine custom lighting studios for SignalRGB.</strong><br>
-  Retro highways, living biomes, cosmic fields, flowing ink, and reactive energy.<br>
+  <strong>Ten lighting studios for SignalRGB.</strong><br>
+  Choose from 24 music scenes, retro highways, living biomes and cosmic fields.<br>
   Standalone effects with adjustable colors, motion, audio response, and keyboard sampling.
 </p>
 
@@ -16,6 +16,22 @@
   &nbsp; · &nbsp; <a href="#see-it-in-motion">Animated previews</a>
   &nbsp; · &nbsp; <a href="docs/GALLERY.md">Full gallery</a>
 </p>
+
+## Music Studio
+
+[**Download Music Studio**](https://github.com/SKIZZOO/OmniSpectrum-Pro/raw/refs/heads/main/Shareable_Packs/Music%20Studio.zip) · [All 24 scenes](docs/GALLERY.md#music-studio) · [Download the interactive preview](https://github.com/SKIZZOO/OmniSpectrum-Pro/raw/refs/heads/main/Preview.html)
+
+Try the same chorus with four different scenes. House opens an iris on the kick. Phonk pulls light through a bend. Metal traces a fracture across your keys. Jazz lets the notes linger. These clips use a simulated beat.
+
+| House · Disco Iris | Phonk · Drift Apex |
+| --- | --- |
+| ![Spinning cyan and pink iris](docs/media/house.gif) | ![Tail lights following a sweeping bend](docs/media/phonk.gif) |
+| **Metal · Fault Line** | **Jazz · Blue Note** |
+| ![Jagged crimson spectrum fracture](docs/media/metal.gif) | ![Gold notes drifting above blue horns](docs/media/jazz.gif) |
+
+**In SignalRGB**, select **Music Studio → Customize → Genre and scene**. Music response starts enabled. Turn **Light during silence** down to zero for a dark keyboard between tracks.
+
+**In a browser**, save [Preview.html](https://github.com/SKIZZOO/OmniSpectrum-Pro/raw/refs/heads/main/Preview.html), open it locally and choose **Open song**. Switch scenes while the song plays. The file stays on your device. **Test audio** supplies a beat without a music file.
 
 ## Install in 2 minutes
 
@@ -33,7 +49,7 @@ You need **SignalRGB on Windows**. Installing these effects does **not** require
 
 ![Three-step installation guide and an example of correctly paired HTML and PNG files in the user Effects folder](docs/media/install.png)
 
-**Install in one location only.** Copying the same effects into both the user folder and the application’s `Dynamic` folder can produce duplicate entries. Older OmniSpectrum and v1.0 files are historical references; use the curated ZIP above for the current nine-studio library.
+**Install in one location only.** Copying the same effects into both the user folder and the application’s `Dynamic` folder can produce duplicate entries. Older OmniSpectrum and v1.0 files are historical references; use the curated ZIP above for the current ten-studio library.
 
 The user folder above is listed in [SignalRGB’s official file-location guide](https://docs.signalrgb.com/guides/installation-setup/file-locations/). For screenshots of the customization controls, see [SignalRGB’s official customization guide](https://docs.signalrgb.com/guides/effects-customization/how-to-customize-effects/).
 
@@ -41,7 +57,7 @@ The user folder above is listed in [SignalRGB’s official file-location guide](
 
 ## See it in motion
 
-These are **actual Canvas renders of the effects**, including a simulated tap in each clip. They are not keyboard photographs. Audio visualizers elsewhere in the gallery use synthetic input; the four clips below run with audio off and increased motion speed for a compact preview.
+These four Canvas renders show a simulated tap with audio off and increased motion speed.
 
 | SynthWave · Highway Pursuit | Cosmic · Accretion Lens |
 | --- | --- |
@@ -67,6 +83,7 @@ Click a card to see its modes and download its individual pack.
 
 | Studio | What you get |
 | --- | --- |
+| **[Music](docs/GALLERY.md#music-studio)** | 24 genre scenes with individual release times, bass accents, custom colors and tap ripples. |
 | **SynthWave** | 15 scenes and character engines. Outrun, Highway Pursuit, Arcade Portal, Night City Skyline, and dedicated character visuals. Palettes are selected separately. |
 | **Nature** | 12 biomes, from auroras and fireflies to magma, crystal caverns, and koi ponds. |
 | **Cosmic** | 6 scenes: nebulae, orbits, solar arcs, meteors, an accretion disk, and a pulsar. |
@@ -109,12 +126,12 @@ The rectangular keyboard view is an approximation. Real devices have different k
 
 ## Quality and source
 
-The current suite passed **3,873 instrumented simulation frames with zero failures**, metadata validation, real Canvas renders of the 18 Cosmic/Liquid/Kinetic scenes and 15 SynthWave scenes, isolated audio-band checks, and archive-content verification. The new default ambient runtimes also matched at equal elapsed time in the 30/120 FPS raster comparison.
+The current suite passed **4,392 instrumented simulation frames with zero failures**, metadata validation, real Canvas renders of 24 Music scenes, the 18 Cosmic/Liquid/Kinetic scenes and 15 SynthWave scenes, isolated audio-band checks, and archive-content verification. The new default ambient runtimes also matched at equal elapsed time in the 30/120 FPS raster comparison.
 
 These checks cover software behavior, not a measured guarantee for every physical device. [Read the verification scope and practical limits](artifacts/QA.md).
 
 - **[Developer guide](docs/DEVELOPMENT.md)** — build, validate, render, package, and contribute.
-- **[Effect source](effects.json)** — the nine active studios.
+- **[Effect source](effects.json)** — the ten active studios.
 - **[Historical references](releases/v1.0/)** — frozen v1.0 sources; excluded from current packs.
 
 <sub>Independent custom effect collection for SignalRGB. Preview media is generated from this repository’s effect code. SignalRGB is a separate product; this project is not an official SignalRGB release.</sub>

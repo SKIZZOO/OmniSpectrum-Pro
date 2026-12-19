@@ -1,10 +1,10 @@
-# Effect verification — 27 October 2026
+# Effect verification
 
 ## Results
 
-- Metadata and JavaScript syntax: all nine active effects pass.
-- Instrumented simulation: **3,873 frames, zero failures** across all nine effects. This run includes additional modes and powers, and excludes the retired identical OmniSpectrum runtime.
-- Real raster rendering: all nine defaults, eighteen Cosmic/Liquid/Kinetic scenes, and fifteen SynthWave scenes render successfully in Skia Canvas through `@napi-rs/canvas`.
+- Metadata and JavaScript syntax: all ten active effects pass.
+- Instrumented simulation: **4,392 frames, zero failures** across all ten effects. This run includes additional modes and powers, and excludes the retired identical OmniSpectrum runtime.
+- Real raster rendering: all ten defaults, 24 Music Studio scenes, eighteen Cosmic/Liquid/Kinetic scenes, and fifteen SynthWave scenes render successfully in Skia Canvas through `@napi-rs/canvas`.
 - Each tested studio's scene outputs have distinct hashes. Every exposed control in Cosmic, Liquid and Kinetic changes rendered pixels with its prerequisites enabled; audio release is checked after the signal falls. SynthWave's independent palette control also changes the rendered output.
 - Isolated bass, mid and treble ranges each produce visible changes in the three new studio defaults.
 - New studios produce pure black RGB at zero master brightness.
@@ -13,6 +13,10 @@
 - Frozen v1.0 files are unchanged.
 - A repeated generation pass produces identical source hashes.
 - Installer fixture tests pass for content verification, backup preservation, retired-name cleanup, preservation of unrelated effects, and repeat installation without duplicate regeneration.
+
+## Music Studio
+
+All 24 scenes were rendered with identical monochrome palettes to check for duplicate geometry. The test checks six keyboard rows, separate low, mid and high inputs, kick accents, idle animation and black output. A headless Chromium smoke test played a generated WAV through the offline preview and switched from House to Ambient during playback.
 
 ## Exercised cases
 
@@ -26,9 +30,9 @@ Raster tests use a real Canvas implementation, not SignalRGB's embedded Chromium
 
 The contact sheet and generated thumbnails are actual effect renders, without AI-generated artwork.
 
-## Local installation
+## Earlier nine-studio installation
 
-The active library is now installed only in the user effects folder. Nine canonical HTML/PNG pairs were copied with verified hashes. Thirty redundant/retired suite files were removed from the two scanned folders after backup verification. The identical user copy of Screen Ambience (HTML and PNG) was also archived; its built-in copy remains.
+The original library was installed only in the user effects folder. Nine canonical HTML/PNG pairs were copied with verified hashes. Thirty redundant/retired suite files were removed from the two scanned folders after backup verification. The identical user copy of Screen Ambience (HTML and PNG) was also archived; its built-in copy remains.
 
 The final installation was audited across both folders: there are no repeated HTML filenames, no retired suite entries, and each active suite effect exists in the primary user folder. This is a filesystem audit; SignalRGB must be restarted to refresh cached library entries.
 

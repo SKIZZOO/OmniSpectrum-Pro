@@ -32,12 +32,17 @@ function simulation(name, overrides = {}) {
       now += 1000 / 60;
       const data = new Uint8Array(128);
       for (let bin = 0; bin < data.length; bin++) data[bin] = (30 + 180 * Math.pow(0.5 + Math.sin(bin * 0.13 + now / 750) * 0.5, 2)) * Math.exp(-bin / 170);
-      sandbox.engine.audio.freq = data.buffer;
+      if (name === 'Music Studio') {
+        const beat=now/500;
+        sandbox.engine.audio.freq=Uint8Array.from({length:200}, (_,i)=>i<25 ? 215*Math.exp(-5*(beat%1)) :
+          i<91 ? 38+75*(1+Math.sin(i*.22+beat*2)) : 155*Math.exp(-7*((beat*2+.5)%1)));
+      } else sandbox.engine.audio.freq = data.buffer;
       assert.equal(queue.length, 1, name + ': unexpected animation loop count'); queue.shift()(now);
     }
   } };
 }
 const specs = [
+  ['house', 'Music Studio', 'House - Disco Iris', {}, '#6bf6e6'],
   ['synthwave', 'SynthWave Studio', 'Neon Highway Pursuit', { themePreset: 'Neon Highway Pursuit' }, '#FF639B'],
   ['nature', 'Nature Studio', 'Zen Koi Pond and Water Lilies', { themePreset: 'Zen Koi Pond and Water Lilies' }, '#50E5AA'],
   ['cosmic', 'Cosmic Studio', 'Accretion Lens', { scene: 'Accretion Lens' }, '#B699FF'],
@@ -64,9 +69,9 @@ const hero = createCanvas(1280, 680), h = hero.getContext('2d');
 const backdrop = h.createLinearGradient(0, 0, 1280, 680); backdrop.addColorStop(0, '#080D19'); backdrop.addColorStop(1, '#15233D');
 h.fillStyle = backdrop; h.fillRect(0, 0, 1280, 680);
 h.fillStyle = '#67DCEB'; h.font = 'bold 18px sans-serif'; h.fillText('OMNISPECTRUM PRO  /  FOR SIGNALRGB', 48, 58);
-h.fillStyle = '#F4F7FF'; h.font = 'bold 56px sans-serif'; h.fillText('A studio for every atmosphere.', 44, 135);
-h.fillStyle = '#A1B5D3'; h.font = '23px sans-serif'; h.fillText('Nine lighting studios. Living scenes. Interactive powers.', 48, 182);
-const panels = ['synthwave', 'cosmic', 'liquid', 'kinetic'];
+h.fillStyle = '#F4F7FF'; h.font = 'bold 56px sans-serif'; h.fillText('Light up your playlist.', 44, 135);
+h.fillStyle = '#A1B5D3'; h.font = '23px sans-serif'; h.fillText('24 music scenes  /  10 studios  /  One SignalRGB collection', 48, 182);
+const panels = ['house', 'synthwave', 'cosmic', 'liquid'];
 for (let i = 0; i < panels.length; i++) {
   const spec = specs.find(s => s[0] === panels[i]);
   const x = 48 + i * 300;
@@ -76,7 +81,7 @@ for (let i = 0; i < panels.length; i++) {
   h.fillStyle = '#91A6C5'; h.font = '15px sans-serif'; h.fillText(spec[2], x, 463);
 }
 const sample = createCanvas(22, 6), sc = sample.getContext('2d'); sc.imageSmoothingEnabled = true; sc.imageSmoothingQuality = 'high';
-sc.drawImage(renders.get('cosmic'), 0, 0, 22, 6); const colors = sc.getImageData(0, 0, 22, 6).data;
+sc.drawImage(renders.get('house'), 0, 0, 22, 6); const colors = sc.getImageData(0, 0, 22, 6).data;
 for (let i = 0; i < 132; i++) {
   h.fillStyle = `rgb(${colors[i * 4]},${colors[i * 4 + 1]},${colors[i * 4 + 2]})`;
   h.fillRect(48 + i % 22 * 24, 510 + Math.floor(i / 22) * 20, 20, 16);
@@ -103,15 +108,15 @@ ic.fillStyle = '#97AAC8'; ic.font = '15px sans-serif'; ic.fillText('Folder layou
 fs.writeFileSync(path.join(output, 'install.png'), install.toBuffer('image/png'));
 async function animate(slug, name, label, settings) {
   const width = 480, height = 338, frames = 48, delay = 80;
-  const s = simulation(name, { ...settings, engineSpeed: 70, tapEnable: 1, audioOn: 0 }); s.step(30);
+  const s = simulation(name, { engineSpeed: 70, tapEnable: 1, audioOn: 0, ...settings }); s.step(30);
   const frame = createCanvas(width, height), c = frame.getContext('2d'), buffer = Buffer.alloc(width * height * 4 * frames);
   for (let i = 0; i < frames; i++) {
-    if (i === 8 && s.sandbox.onCanvasTapped) s.sandbox.onCanvasTapped(115, 105);
+    if (name !== 'Music Studio' && i === 8 && s.sandbox.onCanvasTapped) s.sandbox.onCanvasTapped(115, 105);
     s.step(5);
     c.fillStyle = '#0D1525'; c.fillRect(0, 0, width, height); c.drawImage(s.canvas, 0, 0, width, 300);
     c.fillStyle = '#DCEAFF'; c.font = 'bold 15px sans-serif'; c.fillText(label, 12, 324);
     Buffer.from(c.getImageData(0, 0, width, height).data).copy(buffer, i * width * height * 4);
-    if (i === 16) fs.writeFileSync(path.join(output, slug + '-interaction.png'), frame.toBuffer('image/png'));
+    if (name !== 'Music Studio' && i === 16) fs.writeFileSync(path.join(output, slug + '-interaction.png'), frame.toBuffer('image/png'));
   }
   const target = path.join(output, slug + '.gif');
   await sharp(buffer, { raw: { width, height: height * frames, channels: 4, pageHeight: height } }).gif({ loop: 0, delay, colours: 128, dither: 0.3 }).toFile(target);
@@ -121,10 +126,14 @@ async function animate(slug, name, label, settings) {
 }
 (async () => {
   for (const [slug, name, label, settings] of [
+    ['house', 'Music Studio', 'HOUSE / Disco Iris', { audioOn:1, engineSpeed:50 }],
+    ['metal', 'Music Studio', 'METAL / Fault Line', { scene:'Metal - Fault Line', audioOn:1, engineSpeed:50 }],
+    ['jazz', 'Music Studio', 'JAZZ / Blue Note', { scene:'Jazz - Blue Note', audioOn:1, engineSpeed:50 }],
+    ['phonk', 'Music Studio', 'PHONK / Drift Apex', { scene:'Phonk - Drift Apex', audioOn:1, engineSpeed:50 }],
     ['synthwave', 'SynthWave Studio', 'HIGHWAY PURSUIT / road and traffic', { themePreset: 'Neon Highway Pursuit' }],
     ['cosmic', 'Cosmic Studio', 'ACCRETION LENS / gravity well', { scene: 'Accretion Lens' }],
     ['liquid', 'Liquid Studio', 'JELLYFISH BLOOM / fluid refraction', { scene: 'Jellyfish Bloom' }],
     ['kinetic', 'Kinetic Studio', 'CIRCUIT COURIERS / discharge', { scene: 'Circuit Couriers' }]
-  ]) await animate(slug, name, label, settings);
+  ]) if (!process.argv.includes('--music') || name === 'Music Studio') await animate(slug, name, label, settings);
   console.log('README media built from actual effect output.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

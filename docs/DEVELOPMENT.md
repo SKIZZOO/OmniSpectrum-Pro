@@ -24,7 +24,7 @@ npm run build:preview
 .\tools\verify_packs.ps1
 ```
 
-`npm run test:render` generates the contact sheet and render report, as well as the current thumbnails for Cosmic, Liquid, Kinetic, and SynthWave. Run it before syncing and packaging when visuals change. The metadata validator and instrumented simulation need no third-party modules.
+`npm run test:render` generates the contact sheet and render report, as well as the current Music Studio scene sheet and thumbnails for Music, Cosmic, Liquid, Kinetic, and SynthWave. Run it before syncing and packaging when visuals change. The metadata validator and instrumented simulation need no third-party modules.
 
 To exercise deployment and duplicate cleanup in temporary fixture folders:
 
@@ -38,8 +38,10 @@ The test saves its own backup manifests under the ignored local `artifacts/deplo
 
 | Path | Purpose |
 | --- | --- |
-| `effects.json` | Nine active studio names used by builds, preview, packaging, and deployment. |
+| `effects.json` | Ten active studio names used by builds, preview, packaging, and deployment. |
 | `retired-effects.json` | Old aliases and installed legacy names to archive during cleanup. |
+| `src/music.js` and `tools/build_music.js` | Music renderer and genre settings. The order of tracks matches the scene switch. |
+| `src/preview-player.js` | Local Web Audio playback and test beat embedded by the preview builder. |
 | `src/studio-runtime.js` | Shared authoring source for Cosmic, Liquid, and Kinetic. |
 | `tools/build_studios.js` | Studio definitions and controls; embeds the runtime into standalone HTML. |
 | `src/synthwave-scenes.js` | Highway, arcade portal, and skyline extension. |
@@ -67,7 +69,7 @@ Edit authoring sources, then rebuild their standalone outputs. Each installed ef
 
 The suite currently passes **3,873 instrumented frames** with no failures. Tests exercise controls, numeric extremes, string booleans, audio buffers, repeated readiness callbacks, taps, pauses, finite Canvas coordinates, and balanced state. Identical active scripts are rejected.
 
-Actual Skia Canvas tests render nine defaults, eighteen Cosmic/Liquid/Kinetic scenes, and fifteen SynthWave scenes. They check new controls for pixel changes, isolate audio bands, verify zero-brightness black, and compare new default ambient rendering at 30 and 120 FPS. ZIP verification compares entries to source files using SHA-256.
+Actual Skia Canvas tests render ten defaults, 24 Music Studio scenes, eighteen Cosmic/Liquid/Kinetic scenes, and fifteen SynthWave scenes. They check new controls for pixel changes, isolate audio bands, verify zero-brightness black, and compare new default ambient rendering at 30 and 120 FPS. ZIP verification compares entries to source files using SHA-256.
 
 Different hashes alone do not establish perceptual uniqueness after LED sampling. These are software and raster tests, not embedded SignalRGB profiling or physical hardware measurements. [Full recorded QA scope](../artifacts/QA.md).
 
@@ -78,7 +80,9 @@ npm run docs:media
 npm run docs:check
 ```
 
-`tools/build_readme_media.js` uses the real standalone effects, deterministic synthetic spectrum input where needed, Canvas composition, and Sharp GIF encoding. It generates the hero, installation diagram, nine gallery cards, and four 48-frame animations. It does not modify installed effects or their release thumbnails. The documentation checker verifies local links and anchors, gallery mode names, media dimensions, and animation frame counts.
+`tools/build_readme_media.js` uses the real standalone effects, deterministic synthetic spectrum input where needed, Canvas composition, and Sharp GIF encoding. It generates the hero, installation diagram, ten gallery cards, and eight 48-frame animations. It does not modify installed effects or their release thumbnails. The Listening room screenshot is captured separately in a browser with Test audio enabled. The documentation checker verifies local links and anchors, gallery mode names, media dimensions, and animation frame counts.
+
+Music Studio follows the [SignalRGB audio visualizer example](https://docs.signalrgb.com/developer/lightscripts/audio-visualizer/) for signed frequency buffers. The preview supplies unsigned typed arrays. Run the render checks from the repository root.
 
 ## Optional hardware bridge
 

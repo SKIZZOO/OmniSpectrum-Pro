@@ -15,6 +15,9 @@ INSTALL (ENGLISH)
 4. Fully close SignalRGB, including its tray instance, then reopen it.
 5. Select a studio from your Library and adjust its Customize controls.
 
+For music, select Music Studio and choose Genre and scene. Audio starts enabled.
+Use Open song in Preview.html to play a local track in your browser.
+
 Installing the effects does not require Node.js or a hardware bridge server.
 This INSTALL.txt file does not need to be copied into the Effects folder.
 
